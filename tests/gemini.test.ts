@@ -80,3 +80,23 @@ describe("choosing the AI from .env", () => {
     expect((clientFromEnv({ GEMINI_API_KEY: "a", GEMINI_MODEL: "gemini-x" }) as GeminiClient).model).toBe("gemini-x");
   });
 });
+
+describe("Gemini streaming with several tool calls", () => {
+  it("keeps two calls sent at the same index apart, and the backup's calls get the placeholder signature", async () => {
+    const sse = [
+      { choices: [{ delta: { tool_calls: [{ index: 0, id: "call_a", function: { name: "business_overview", arguments: "{}" }, extra_content: { google: { thought_signature: "sigA" } } }] } }] },
+      { choices: [{ delta: { tool_calls: [{ index: 0, id: "call_b", function: { name: "kitchen_orders", arguments: "{}" } }] } }] },
+      { choices: [{ delta: {}, finish_reason: "tool_calls" }] },
+    ].map((c) => `data: ${JSON.stringify(c)}\n\n`).join("") + "data: [DONE]\n\n";
+    const bodies: Record<string, unknown>[] = [];
+    vi.stubGlobal("fetch", async (_url: string, init: { body: string }) => {
+      bodies.push(JSON.parse(init.body));
+      return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+    });
+    const g = new GeminiClient("k", "m", "m", 5000, []);
+    const res = await g.stream({ system: "s", messages: [{ role: "assistant", content: [{ type: "tool_use", id: "x", name: "list_menu", input: {} }] }, { role: "user", content: [{ type: "tool_result", tool_use_id: "x", content: "{}" }] }], max_tokens: 100 } as never, () => undefined);
+    expect(res.content.map((b) => (b as { name?: string }).name)).toEqual(["business_overview", "kitchen_orders"]);
+    const sent = (bodies[0].messages as { tool_calls?: { extra_content?: unknown }[] }[]).find((m) => m.tool_calls)!;
+    expect(sent.tool_calls![0].extra_content).toEqual({ google: { thought_signature: "skip_thought_signature_validator" } });
+  });
+});

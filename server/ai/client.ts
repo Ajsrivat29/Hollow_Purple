@@ -147,7 +147,9 @@ export function toOpenAIMessages(system: string, messages: MessageParam[], keepE
       const text = m.content.filter((b): b is TextBlock => b.type === "text").map((b) => b.text).join("\n").trim();
       const calls = m.content
         .filter((b): b is ToolUseBlock => b.type === "tool_use")
-        .map((b) => ({ id: b.id, type: "function" as const, function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) }, ...(keepExtra && b.extra ? { extra_content: b.extra } : {}) }));
+        // Gemini needs its thought signature back on tool calls. A call made by the backup AI has
+        // none: Gemini's documented placeholder lets it accept that step instead of failing.
+        .map((b) => ({ id: b.id, type: "function" as const, function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) }, ...(keepExtra ? { extra_content: b.extra ?? { google: { thought_signature: "skip_thought_signature_validator" } } } : {}) }));
       out.push({ role: "assistant", content: text || null, ...(calls.length ? { tool_calls: calls } : {}) });
       continue;
     }
@@ -384,6 +386,9 @@ async function streamCall(
   let finish = "";
   let usage: { prompt_tokens?: number; completion_tokens?: number } | undefined;
   const calls = new Map<number, { id: string; name: string; args: string; extra?: Record<string, unknown> }>();
+  /** Which slot each call id went to, and the latest slot for each index the provider sent. */
+  const idOf = new Map<string, number>();
+  const lastOf = new Map<number, number>();
   const decoder = new TextDecoder();
   let buf = "";
   const handle = (line: string) => {
@@ -400,7 +405,13 @@ async function streamCall(
     const d = choice.delta;
     if (d?.content) { text += d.content; onText(d.content); }
     for (const [i, tc] of (d?.tool_calls ?? []).entries()) {
-      const idx = tc.index ?? i;
+      // Gemini sends each call whole, often all at index 0 with its own id: a new id is a new call.
+      let idx = tc.index ?? i;
+      if (tc.id && idOf.has(tc.id)) idx = idOf.get(tc.id)!;
+      else if (tc.id && calls.get(idx)?.id && calls.get(idx)!.id !== tc.id) idx = Math.max(...calls.keys()) + 1;
+      else if (!tc.id && lastOf.has(idx)) idx = lastOf.get(idx)!;
+      if (tc.id) idOf.set(tc.id, idx);
+      lastOf.set(tc.index ?? i, idx);
       const cur = calls.get(idx) ?? { id: "", name: "", args: "" };
       if (tc.id) cur.id = tc.id;
       if (tc.function?.name) cur.name += tc.function.name;

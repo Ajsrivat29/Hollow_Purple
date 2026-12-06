@@ -553,7 +553,7 @@ function toOpenAIMessages(system, messages, keepExtra = false) {
     }
     if (m.role === "assistant") {
       const text = m.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-      const calls = m.content.filter((b) => b.type === "tool_use").map((b) => ({ id: b.id, type: "function", function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) }, ...keepExtra && b.extra ? { extra_content: b.extra } : {} }));
+      const calls = m.content.filter((b) => b.type === "tool_use").map((b) => ({ id: b.id, type: "function", function: { name: b.name, arguments: JSON.stringify(b.input ?? {}) }, ...keepExtra ? { extra_content: b.extra ?? { google: { thought_signature: "skip_thought_signature_validator" } } } : {} }));
       out.push({ role: "assistant", content: text || null, ...calls.length ? { tool_calls: calls } : {} });
       continue;
     }
@@ -749,6 +749,8 @@ async function streamCall(client, model, req, onText) {
   let finish = "";
   let usage;
   const calls = /* @__PURE__ */ new Map();
+  const idOf = /* @__PURE__ */ new Map();
+  const lastOf = /* @__PURE__ */ new Map();
   const decoder = new TextDecoder();
   let buf = "";
   const handle = (line) => {
@@ -772,7 +774,12 @@ async function streamCall(client, model, req, onText) {
       onText(d.content);
     }
     for (const [i, tc] of (d?.tool_calls ?? []).entries()) {
-      const idx = tc.index ?? i;
+      let idx = tc.index ?? i;
+      if (tc.id && idOf.has(tc.id)) idx = idOf.get(tc.id);
+      else if (tc.id && calls.get(idx)?.id && calls.get(idx).id !== tc.id) idx = Math.max(...calls.keys()) + 1;
+      else if (!tc.id && lastOf.has(idx)) idx = lastOf.get(idx);
+      if (tc.id) idOf.set(tc.id, idx);
+      lastOf.set(tc.index ?? i, idx);
       const cur = calls.get(idx) ?? { id: "", name: "", args: "" };
       if (tc.id) cur.id = tc.id;
       if (tc.function?.name) cur.name += tc.function.name;
