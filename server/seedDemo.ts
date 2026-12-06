@@ -15,7 +15,7 @@ import { AI } from "./ai/client";
 import { Services } from "./services";
 import { setSetting } from "./db";
 import { MIN } from "../shared/scheduler";
-import { recommendedTools } from "../shared/platform";
+import { recommendedTools, type Hours } from "../shared/platform";
 import { demoMenu, seedOrderHistory, seedWorkspace, HISTORY_DAYS } from "./demoData";
 import { addDays, localDate, zonedToEpoch } from "../shared/time";
 import type { CreateOrderInput, OrderStatus } from "../shared/types";
@@ -62,6 +62,19 @@ function asOf<T>(t: number, fn: () => T): T {
 
 // ============================ Amicable ============================
 
+const AMICABLE_HOURS: Hours = { mon: { open: "11:00", close: "22:00" }, tue: { open: "11:00", close: "22:00" }, wed: { open: "11:00", close: "22:00" }, thu: { open: "11:00", close: "22:00" }, fri: { open: "11:00", close: "23:00" }, sat: { open: "11:00", close: "23:00" }, sun: { open: "12:00", close: "21:00" } };
+/**
+ * The kitchen is mid-rush only while the restaurant is open (and has been for half an hour); a
+ * demo seeded before opening or after closing has an idle kitchen, matching the public page's
+ * "Closed". DEMO_ALWAYS_LIVE=1 keeps the rush at any hour (the eval relies on those orders).
+ */
+function kitchenIsBusy(): boolean {
+  if (process.env.DEMO_ALWAYS_LIVE === "1") return true;
+  const dayKey = new Date(at(0, "12:00")).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }).toLowerCase();
+  const h = AMICABLE_HOURS[dayKey as keyof Hours];
+  return !!h && realNow >= at(0, h.open) + 30 * MIN && realNow < at(0, h.close);
+}
+
 const alex = await s.auth.createUser({ email: "owner@amicable.example", name: "Alex Moreno", password: DEMO_PASSWORD });
 const pizza = asOf(realNow - (DAYS + 2) * 86_400_000, () =>
   s.platform.createBusiness(alex.id, {
@@ -71,7 +84,7 @@ const pizza = asOf(realNow - (DAYS + 2) * 86_400_000, () =>
     description: "Neighborhood pizzeria making hand-stretched pies, garlic knots and wings since 2009. Pickup only.",
     services: "Pizza (small to extra-large, thin, deep dish and gluten-free crusts), wings, salads, garlic knots, cannoli, drinks. Pickup only; pay at pickup.",
     address: "214 Market Street", city: "Riverton, NJ", timezone: TZ, phone: "(555) 010-2200", email: "hello@amicable.example",
-    hours: { mon: { open: "11:00", close: "22:00" }, tue: { open: "11:00", close: "22:00" }, wed: { open: "11:00", close: "22:00" }, thu: { open: "11:00", close: "22:00" }, fri: { open: "11:00", close: "23:00" }, sat: { open: "11:00", close: "23:00" }, sun: { open: "12:00", close: "21:00" } },
+    hours: AMICABLE_HOURS,
   }, { isDemo: true }),
 );
 const P = pizza.id;
@@ -105,7 +118,7 @@ const LIVE: [number, string, CartLineInput[], number[]][] = [
   [-2, "Sofia", [{ itemId: "holiday_fig", size: "large", quantity: 1 }, { itemId: "eggnog_tiramisu", quantity: 1 }], []],
   [-1, "Raj", [{ itemId: "bbq_chicken", size: "large", quantity: 1 }, { itemId: "baked_ziti", quantity: 1 }], []],
 ];
-LIVE.forEach(([ago, name, cart, stepTimes], i) => {
+if (kitchenIsBusy()) LIVE.forEach(([ago, name, cart, stepTimes], i) => {
   const id = asOf(realNow + ago * MIN, () => kitchen.createOrder({ source: i % 3 === 1 ? "phone" : "web", customerName: name, phone: `+1856555015${i}`, lines: cart, idempotencyKey: `seed-live-${i}` }).order.id);
   const path: OrderStatus[] = ["preparing", "baking", "ready"];
   stepTimes.forEach((t, k) => asOf(realNow + t * MIN, () => kitchen.transition(id, path[k], { actor: "Kitchen" })));

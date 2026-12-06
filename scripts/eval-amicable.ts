@@ -46,7 +46,7 @@ const say = (...a: unknown[]) => process.stdout.write(`${a.map(String).join(" ")
 // ---------- one seeded demo, copied for every case ----------
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "amicable-eval-"));
 const template = path.join(dir, "template.db");
-execFileSync(process.execPath, ["--import", "tsx", "server/seedDemo.ts"], { env: { ...process.env, DATABASE_FILE: template, UPLOADS_DIR: path.join(dir, "uploads") }, stdio: "ignore" });
+execFileSync(process.execPath, ["--import", "tsx", "server/seedDemo.ts"], { env: { ...process.env, DEMO_ALWAYS_LIVE: "1", DATABASE_FILE: template, UPLOADS_DIR: path.join(dir, "uploads") }, stdio: "ignore" });
 const ai = new AI({ db: null });
 if (!ai.available) throw new Error("No GEMINI_API_KEY or GROQ_API_KEY: the eval needs the real model.");
 

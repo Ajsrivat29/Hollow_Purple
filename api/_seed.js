@@ -5930,6 +5930,13 @@ function asOf(t, fn) {
     clock = prev;
   }
 }
+var AMICABLE_HOURS = { mon: { open: "11:00", close: "22:00" }, tue: { open: "11:00", close: "22:00" }, wed: { open: "11:00", close: "22:00" }, thu: { open: "11:00", close: "22:00" }, fri: { open: "11:00", close: "23:00" }, sat: { open: "11:00", close: "23:00" }, sun: { open: "12:00", close: "21:00" } };
+function kitchenIsBusy() {
+  if (process.env.DEMO_ALWAYS_LIVE === "1") return true;
+  const dayKey = new Date(at(0, "12:00")).toLocaleDateString("en-US", { timeZone: TZ, weekday: "short" }).toLowerCase();
+  const h = AMICABLE_HOURS[dayKey];
+  return !!h && realNow >= at(0, h.open) + 30 * MIN2 && realNow < at(0, h.close);
+}
 var alex = await s.auth.createUser({ email: "owner@amicable.example", name: "Alex Moreno", password: DEMO_PASSWORD });
 var pizza = asOf(
   realNow - (DAYS2 + 2) * 864e5,
@@ -5944,7 +5951,7 @@ var pizza = asOf(
     timezone: TZ,
     phone: "(555) 010-2200",
     email: "hello@amicable.example",
-    hours: { mon: { open: "11:00", close: "22:00" }, tue: { open: "11:00", close: "22:00" }, wed: { open: "11:00", close: "22:00" }, thu: { open: "11:00", close: "22:00" }, fri: { open: "11:00", close: "23:00" }, sat: { open: "11:00", close: "23:00" }, sun: { open: "12:00", close: "21:00" } }
+    hours: AMICABLE_HOURS
   }, { isDemo: true })
 );
 var P = pizza.id;
@@ -5973,7 +5980,7 @@ var LIVE = [
   [-2, "Sofia", [{ itemId: "holiday_fig", size: "large", quantity: 1 }, { itemId: "eggnog_tiramisu", quantity: 1 }], []],
   [-1, "Raj", [{ itemId: "bbq_chicken", size: "large", quantity: 1 }, { itemId: "baked_ziti", quantity: 1 }], []]
 ];
-LIVE.forEach(([ago, name, cart, stepTimes], i) => {
+if (kitchenIsBusy()) LIVE.forEach(([ago, name, cart, stepTimes], i) => {
   const id = asOf(realNow + ago * MIN2, () => kitchen.createOrder({ source: i % 3 === 1 ? "phone" : "web", customerName: name, phone: `+1856555015${i}`, lines: cart, idempotencyKey: `seed-live-${i}` }).order.id);
   const path3 = ["preparing", "baking", "ready"];
   stepTimes.forEach((t, k) => asOf(realNow + t * MIN2, () => kitchen.transition(id, path3[k], { actor: "Kitchen" })));
