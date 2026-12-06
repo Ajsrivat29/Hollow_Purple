@@ -22,7 +22,10 @@ export function buildDashboard(s: Services, bid: string, userName: string): Dash
   const openTasks = on("tasks") ? ws.listTasks() : [];
   const appointmentsToday = on("appointments") ? ws.listAppointments(dayStart, dayEnd) : [];
   const upcomingCount = on("appointments") ? ws.listAppointments(dayEnd, dayEnd + 7 * DAY).length : 0;
-  const needsReply = on("inbox") || on("web_chat") || on("ai_receptionist") ? ws.listConversations({ status: "needs_reply", limit: 5 }) : [];
+  const inboxOn = on("inbox") || on("web_chat") || on("ai_receptionist");
+  const needsReply = inboxOn ? ws.listConversations({ status: "needs_reply", limit: 5 }) : [];
+  const needsReplyCount = inboxOn ? (db.prepare("SELECT COUNT(*) AS n FROM conversations WHERE business_id = ? AND status = 'needs_reply'").get(bid) as { n: number }).n : 0;
+  const overdue = openTasks.filter((t) => t.dueAt !== null && t.dueAt < now);
   const docsOn = on("documents") || on("doc_generator") || on("form_assistant");
 
   let kitchen: Dashboard["kitchen"] = null;
@@ -68,9 +71,9 @@ export function buildDashboard(s: Services, bid: string, userName: string): Dash
   return {
     business,
     greetingName: userName.split(" ")[0] || userName,
-    tasks: { open: openTasks.length, overdue: openTasks.filter((t) => t.dueAt !== null && t.dueAt < now).slice(0, 5), dueToday: openTasks.filter((t) => t.dueAt !== null && t.dueAt >= now && t.dueAt < dayEnd).slice(0, 5) },
+    tasks: { open: openTasks.length, overdue: overdue.slice(0, 5), overdueCount: overdue.length, dueToday: openTasks.filter((t) => t.dueAt !== null && t.dueAt >= now && t.dueAt < dayEnd).slice(0, 5) },
     appointments: { today: appointmentsToday, upcomingCount },
-    conversations: { needsReply },
+    conversations: { needsReply, needsReplyCount },
     documents: { expiringSoon: docsOn ? s.docs.expiringSoon(bid) : [], needsAttention: docsOn ? s.docs.needsAttention(bid) : [] },
     activity: platform.activity(bid, 12),
     notifications: platform.notifications(bid, 10),
@@ -87,9 +90,10 @@ export function briefingFacts(s: Services, bid: string): string {
   const tz = d.business.timezone;
   const clock = (t: number) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(t);
   const lines: string[] = [];
-  lines.push(`Open tasks: ${d.tasks.open}. Overdue: ${d.tasks.overdue.map((t) => t.title).join("; ") || "none"}. Due today: ${d.tasks.dueToday.map((t) => t.title).join("; ") || "none"}.`);
+  const more = (shown: number, total: number) => (total > shown ? ` (and ${total - shown} more)` : "");
+  lines.push(`Open tasks: ${d.tasks.open}. Overdue: ${d.tasks.overdueCount}${d.tasks.overdueCount ? ` — ${d.tasks.overdue.map((t) => t.title).join("; ")}${more(d.tasks.overdue.length, d.tasks.overdueCount)}` : ""}. Due today: ${d.tasks.dueToday.map((t) => t.title).join("; ") || "none"}.`);
   if (s.platform.isEnabled(bid, "appointments")) lines.push(`Appointments today: ${d.appointments.today.map((a) => `${clock(a.startsAt)} ${a.service} — ${a.customerName}`).join("; ") || "none"}. Next 7 days: ${d.appointments.upcomingCount}.`);
-  lines.push(`Customers waiting for a reply: ${d.conversations.needsReply.map((c) => `${c.customerName ?? "unknown"} (${c.summary ?? "no summary"})`).join("; ") || "none"}.`);
+  lines.push(`Customers waiting for a reply: ${d.conversations.needsReplyCount}${d.conversations.needsReplyCount ? ` — newest: ${d.conversations.needsReply.map((c) => `${c.customerName ?? "unknown"} (${c.summary ?? "no summary"})`).join("; ")}${more(d.conversations.needsReply.length, d.conversations.needsReplyCount)}` : ""}.`);
   if (d.documents.expiringSoon.length) lines.push(`Documents expiring soon: ${d.documents.expiringSoon.map((x) => `${x.title} on ${localDate(x.expiresAt!, tz)}`).join("; ")}.`);
   if (d.kitchen) lines.push(`Kitchen: ${d.kitchen.activeOrders} active orders, ${d.kitchen.readyForPickup} waiting for pickup.`);
   if (d.invoices) lines.push(`Unpaid invoices: ${formatCents(d.invoices.outstandingCents)} outstanding, ${d.invoices.overdueCount} overdue.`);

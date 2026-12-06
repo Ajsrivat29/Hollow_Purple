@@ -4866,10 +4866,12 @@ var WeatherService = class {
     const place = await this.place(bid);
     const tz = this.platform.getBusiness(bid).timezone;
     return this.cached(`wx:${place.lat},${place.lon}`, 15 * 6e4, async () => {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&forecast_days=2&timezone=${encodeURIComponent(tz)}`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&forecast_days=2&timezone=${encodeURIComponent(tz)}`;
       const res = await this.fetchFn(url);
       if (!res.ok) throw new Error(`Weather service answered HTTP ${res.status}`);
       const d = await res.json();
+      const dy = d.daily;
+      const tomorrow = dy.temperature_2m_max.length > 1 && dy.temperature_2m_min.length > 1 && dy.weather_code.length > 1 ? { highF: Math.round(dy.temperature_2m_max[1]), lowF: Math.round(dy.temperature_2m_min[1]), label: weatherLabel(dy.weather_code[1]), rainChance: dy.precipitation_probability_max?.[1] ?? null } : null;
       const now = this.clock();
       const next12 = [];
       d.hourly.time.forEach((t, i) => {
@@ -4892,6 +4894,7 @@ var WeatherService = class {
         place: place.name,
         now: { tempF, code: d.current.weather_code, label: weatherLabel(d.current.weather_code), windMph: Math.round(d.current.wind_speed_10m) },
         today: { highF: Math.round(d.daily.temperature_2m_max[0]), lowF: Math.round(d.daily.temperature_2m_min[0]), label: weatherLabel(d.daily.weather_code[0]) },
+        tomorrow,
         next12,
         kind
       };
@@ -5752,7 +5755,10 @@ function buildDashboard(s, bid, userName) {
   const openTasks = on("tasks") ? ws.listTasks() : [];
   const appointmentsToday = on("appointments") ? ws.listAppointments(dayStart, dayEnd) : [];
   const upcomingCount = on("appointments") ? ws.listAppointments(dayEnd, dayEnd + 7 * DAY2).length : 0;
-  const needsReply = on("inbox") || on("web_chat") || on("ai_receptionist") ? ws.listConversations({ status: "needs_reply", limit: 5 }) : [];
+  const inboxOn = on("inbox") || on("web_chat") || on("ai_receptionist");
+  const needsReply = inboxOn ? ws.listConversations({ status: "needs_reply", limit: 5 }) : [];
+  const needsReplyCount = inboxOn ? db.prepare("SELECT COUNT(*) AS n FROM conversations WHERE business_id = ? AND status = 'needs_reply'").get(bid).n : 0;
+  const overdue = openTasks.filter((t) => t.dueAt !== null && t.dueAt < now);
   const docsOn = on("documents") || on("doc_generator") || on("form_assistant");
   let kitchen = null;
   if (on("kitchen_display")) {
@@ -5792,9 +5798,9 @@ function buildDashboard(s, bid, userName) {
   return {
     business,
     greetingName: userName.split(" ")[0] || userName,
-    tasks: { open: openTasks.length, overdue: openTasks.filter((t) => t.dueAt !== null && t.dueAt < now).slice(0, 5), dueToday: openTasks.filter((t) => t.dueAt !== null && t.dueAt >= now && t.dueAt < dayEnd).slice(0, 5) },
+    tasks: { open: openTasks.length, overdue: overdue.slice(0, 5), overdueCount: overdue.length, dueToday: openTasks.filter((t) => t.dueAt !== null && t.dueAt >= now && t.dueAt < dayEnd).slice(0, 5) },
     appointments: { today: appointmentsToday, upcomingCount },
-    conversations: { needsReply },
+    conversations: { needsReply, needsReplyCount },
     documents: { expiringSoon: docsOn ? s.docs.expiringSoon(bid) : [], needsAttention: docsOn ? s.docs.needsAttention(bid) : [] },
     activity: platform.activity(bid, 12),
     notifications: platform.notifications(bid, 10),
@@ -5809,9 +5815,10 @@ function briefingFacts(s, bid) {
   const tz = d.business.timezone;
   const clock = (t) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).format(t);
   const lines = [];
-  lines.push(`Open tasks: ${d.tasks.open}. Overdue: ${d.tasks.overdue.map((t) => t.title).join("; ") || "none"}. Due today: ${d.tasks.dueToday.map((t) => t.title).join("; ") || "none"}.`);
+  const more = (shown, total) => total > shown ? ` (and ${total - shown} more)` : "";
+  lines.push(`Open tasks: ${d.tasks.open}. Overdue: ${d.tasks.overdueCount}${d.tasks.overdueCount ? ` \u2014 ${d.tasks.overdue.map((t) => t.title).join("; ")}${more(d.tasks.overdue.length, d.tasks.overdueCount)}` : ""}. Due today: ${d.tasks.dueToday.map((t) => t.title).join("; ") || "none"}.`);
   if (s.platform.isEnabled(bid, "appointments")) lines.push(`Appointments today: ${d.appointments.today.map((a) => `${clock(a.startsAt)} ${a.service} \u2014 ${a.customerName}`).join("; ") || "none"}. Next 7 days: ${d.appointments.upcomingCount}.`);
-  lines.push(`Customers waiting for a reply: ${d.conversations.needsReply.map((c) => `${c.customerName ?? "unknown"} (${c.summary ?? "no summary"})`).join("; ") || "none"}.`);
+  lines.push(`Customers waiting for a reply: ${d.conversations.needsReplyCount}${d.conversations.needsReplyCount ? ` \u2014 newest: ${d.conversations.needsReply.map((c) => `${c.customerName ?? "unknown"} (${c.summary ?? "no summary"})`).join("; ")}${more(d.conversations.needsReply.length, d.conversations.needsReplyCount)}` : ""}.`);
   if (d.documents.expiringSoon.length) lines.push(`Documents expiring soon: ${d.documents.expiringSoon.map((x) => `${x.title} on ${localDate(x.expiresAt, tz)}`).join("; ")}.`);
   if (d.kitchen) lines.push(`Kitchen: ${d.kitchen.activeOrders} active orders, ${d.kitchen.readyForPickup} waiting for pickup.`);
   if (d.invoices) lines.push(`Unpaid invoices: ${formatCents(d.invoices.outstandingCents)} outstanding, ${d.invoices.overdueCount} overdue.`);
@@ -6169,6 +6176,23 @@ function outsideHours(hours, date, time, durationMin) {
 var HOURS_NOTE = { closed: "That's a day the business is normally closed. It's booked anyway; you can mention that in a few words.", outside: "That's outside the usual opening hours. It's booked anyway; you can mention that in a few words." };
 var CACHEABLE = /* @__PURE__ */ new Set(["business_overview", "get_weather", "get_expected_crowd", "today_outlook"]);
 var CACHE_MS = 6e4;
+function fixYearSlips(input, today, ownerSaid) {
+  if (/\b(19|20)\d{2}\b/.test(ownerSaid) || !input || typeof input !== "object") return input;
+  const DAY3 = 864e5;
+  const t0 = Date.parse(`${today}T00:00:00Z`);
+  const year = Number(today.slice(0, 4));
+  const fix = (v) => {
+    if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    if (Math.abs(Date.parse(`${v}T00:00:00Z`) - t0) <= 45 * DAY3) return v;
+    for (const y of [year, year + 1, year - 1]) {
+      const c = `${y}${v.slice(4)}`;
+      const t = Date.parse(`${c}T00:00:00Z`);
+      if (!Number.isNaN(t) && Math.abs(t - t0) <= 45 * DAY3) return c;
+    }
+    return v;
+  };
+  return Array.isArray(input) ? input.map(fix) : Object.fromEntries(Object.entries(input).map(([k, v]) => [k, fix(v)]));
+}
 function multiStep(msg) {
   return MULTI_STEP.test(msg) || /,\s*(?:and\s+)?(?:put|add|send|email|text|call|book|remind|create|order|draft|schedule|change|update|cancel|mark)\b/i.test(msg);
 }
@@ -6484,7 +6508,7 @@ ${c}`.slice(-1200);
         late_minutes: { type: ["integer", "null"], description: "For running_late" }
       })
     });
-    t.push({ name: "get_weather", strict: true, description: "Weather where the business is: now, the next 12 hours (temperature, conditions, rain chance) and today's high/low.", input_schema: obj({}) });
+    t.push({ name: "get_weather", strict: true, description: "Weather where the business is: now, the next 12 hours (temperature, conditions, rain chance), today's high/low, and tomorrow's high/low, conditions and chance of rain.", input_schema: obj({}) });
     if (this.on(bid, "kitchen_display") || this.on(bid, "menu")) {
       t.push({ name: "get_expected_crowd", strict: true, description: "Expected customers per hour for the rest of today (Low/Normal/Busy/Rush), from past orders on the same weekday, adjusted for the weather, plus a staffing tip.", input_schema: obj({}) });
     }
@@ -6795,9 +6819,9 @@ ${businessContext(b)}${this.s.memory.promptBlock(b.id, userId, userName)}${this.
       if (k.activeOrders) bits.push(`${k.activeOrders} order${k.activeOrders === 1 ? "" : "s"} in the kitchen`);
       if (k.readyForPickup) bits.push(`${k.readyForPickup} waiting for pickup`);
     }
-    const waiting = d.conversations.needsReply.length;
+    const waiting = d.conversations.needsReplyCount;
     if (waiting) bits.push(`${waiting} customer${waiting === 1 ? "" : "s"} waiting on a reply`);
-    if (d.tasks.overdue.length) bits.push(`${d.tasks.overdue.length} overdue task${d.tasks.overdue.length === 1 ? "" : "s"}`);
+    if (d.tasks.overdueCount) bits.push(`${d.tasks.overdueCount} overdue task${d.tasks.overdueCount === 1 ? "" : "s"}`);
     if (d.appointments?.today?.length) bits.push(`${d.appointments.today.length} appointment${d.appointments.today.length === 1 ? "" : "s"} today`);
     const list = bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits[0];
     const tz = this.s.platform.getBusiness(bid).timezone;
@@ -6892,6 +6916,7 @@ ${businessContext(b)}${this.s.memory.promptBlock(b.id, userId, userName)}${this.
         return { sessionId: s.id, reply, actions, tools: used };
       };
       const runTimed = async (name, input) => {
+        input = fixYearSlips(input, localDate(this.s.clock(), b.timezone), msg);
         const t0 = Date.now();
         const row = { name, input, ms: 0, ok: false, result: "" };
         trace.tools.push(row);
@@ -7795,7 +7820,7 @@ ${body}`;
       case "get_weather": {
         const w = await this.s.weather.weather(bid).catch(() => null);
         if (!w) return { ok: false, error: "The weather service isn't answering right now." };
-        return { ok: true, place: w.place, now: w.now, today: w.today, next_hours: w.next12.map((h) => `${h.hour}: ${h.tempF}\xB0F ${h.label}${h.precipChance >= 30 ? ` (${h.precipChance}% rain)` : ""}`) };
+        return { ok: true, place: w.place, now: w.now, today: w.today, tomorrow: w.tomorrow ? { ...w.tomorrow, rainChance: w.tomorrow.rainChance == null ? "unknown" : `${w.tomorrow.rainChance}%` } : "not in the forecast", next_hours: w.next12.map((h) => `${h.hour}: ${h.tempF}\xB0F ${h.label}${h.precipChance >= 30 ? ` (${h.precipChance}% rain)` : ""}`) };
       }
       case "get_expected_crowd": {
         const c = await this.s.weather.crowd(bid);

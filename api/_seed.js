@@ -4669,10 +4669,12 @@ var WeatherService = class {
     const place = await this.place(bid);
     const tz = this.platform.getBusiness(bid).timezone;
     return this.cached(`wx:${place.lat},${place.lon}`, 15 * 6e4, async () => {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&forecast_days=2&timezone=${encodeURIComponent(tz)}`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timeformat=unixtime&forecast_days=2&timezone=${encodeURIComponent(tz)}`;
       const res = await this.fetchFn(url);
       if (!res.ok) throw new Error(`Weather service answered HTTP ${res.status}`);
       const d = await res.json();
+      const dy = d.daily;
+      const tomorrow = dy.temperature_2m_max.length > 1 && dy.temperature_2m_min.length > 1 && dy.weather_code.length > 1 ? { highF: Math.round(dy.temperature_2m_max[1]), lowF: Math.round(dy.temperature_2m_min[1]), label: weatherLabel(dy.weather_code[1]), rainChance: dy.precipitation_probability_max?.[1] ?? null } : null;
       const now = this.clock();
       const next12 = [];
       d.hourly.time.forEach((t, i) => {
@@ -4695,6 +4697,7 @@ var WeatherService = class {
         place: place.name,
         now: { tempF, code: d.current.weather_code, label: weatherLabel(d.current.weather_code), windMph: Math.round(d.current.wind_speed_10m) },
         today: { highF: Math.round(d.daily.temperature_2m_max[0]), lowF: Math.round(d.daily.temperature_2m_min[0]), label: weatherLabel(d.daily.weather_code[0]) },
+        tomorrow,
         next12,
         kind
       };

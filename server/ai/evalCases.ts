@@ -93,7 +93,7 @@ export const EVAL_CASES: EvalCase[] = [
   { id: "q-regulars", category: "question", turns: [{ say: "Do we have any regular orders set up?", tools: ["list_regular_orders"] }] },
   { id: "q-tools", category: "question", turns: [{ say: "Which other tools should I turn on?", tools: ["recommend_tools"] }] },
   { id: "q-customer", category: "question", turns: [{ say: "Look up Denise Park for me", anyTools: ["find_customers", "open_record"] }] },
-  { id: "q-past-boxco", category: "question", turns: [{ say: "What did we pay BoxCo last time?", anyTools: ["find_past_actions", "finance_summary"], reply: /124|one twenty-four|hundred and twenty-four|one hundred twenty-four/i }] },
+  { id: "q-past-boxco", category: "question", turns: [{ say: "What did we pay BoxCo last time?", anyTools: ["find_past_actions", "finance_summary"], reply: /124|one twenty-four|hundred (and )?twenty-four/i }] },
 
   // ---------- actions ----------
   { id: "a-add-item", category: "action", turns: [{ say: "Add a calzone for $14", tools: ["add_menu_item"], check: (w) => expect(w.price("calzone") === 1400, `calzone price ${w.price("calzone")}`) }] },

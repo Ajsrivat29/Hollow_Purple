@@ -84,7 +84,7 @@ export default function DashboardPage() {
 
       <div className="stat-row dash-stats">
         {data.stats.map((s) => <div className="stat" key={s.label}><b><CountUp value={s.value} /></b><span>{s.label}</span></div>)}
-        {on("tasks") && <div className="stat"><b><CountUp value={String(data.tasks.open)} /></b><span>Open tasks{data.tasks.overdue.length ? ` · ${data.tasks.overdue.length} overdue` : ""}</span></div>}
+        {on("tasks") && <div className="stat"><b><CountUp value={String(data.tasks.open)} /></b><span>Open tasks{data.tasks.overdueCount ? ` · ${data.tasks.overdueCount} overdue` : ""}</span></div>}
       </div>
 
       <div className="dash-grid">

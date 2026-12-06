@@ -104,6 +104,30 @@ const CACHEABLE = new Set(["business_overview", "get_weather", "get_expected_cro
 const CACHE_MS = 60_000;
 
 /**
+ * Models sometimes write the wrong year in a date ("2025-12-06" on 2026-12-06), which silently
+ * searches or books a year off. When the owner didn't name a year and the same month and day in
+ * this year (or the next/previous one, around New Year) is within 45 days of today, use that one.
+ * Far-off dates ("next September") are left alone.
+ */
+export function fixYearSlips<T>(input: T, today: string, ownerSaid: string): T {
+  if (/\b(19|20)\d{2}\b/.test(ownerSaid) || !input || typeof input !== "object") return input;
+  const DAY = 86_400_000;
+  const t0 = Date.parse(`${today}T00:00:00Z`);
+  const year = Number(today.slice(0, 4));
+  const fix = (v: unknown): unknown => {
+    if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    if (Math.abs(Date.parse(`${v}T00:00:00Z`) - t0) <= 45 * DAY) return v;
+    for (const y of [year, year + 1, year - 1]) {
+      const c = `${y}${v.slice(4)}`;
+      const t = Date.parse(`${c}T00:00:00Z`);
+      if (!Number.isNaN(t) && Math.abs(t - t0) <= 45 * DAY) return c;
+    }
+    return v;
+  };
+  return (Array.isArray(input) ? input.map(fix) : Object.fromEntries(Object.entries(input).map(([k, v]) => [k, fix(v)]))) as T;
+}
+
+/**
  * Several things in one breath ("add a calzone and put it on tomorrow's specials", "check the
  * dairy order, then email them"): the smart model plans those better. Everything else in voice
  * can go to the fast model.
@@ -460,7 +484,7 @@ export class Assistant {
         late_minutes: { type: ["integer", "null"], description: "For running_late" },
       }),
     });
-    t.push({ name: "get_weather", strict: true, description: "Weather where the business is: now, the next 12 hours (temperature, conditions, rain chance) and today's high/low.", input_schema: obj({}) });
+    t.push({ name: "get_weather", strict: true, description: "Weather where the business is: now, the next 12 hours (temperature, conditions, rain chance), today's high/low, and tomorrow's high/low, conditions and chance of rain.", input_schema: obj({}) });
     if (this.on(bid, "kitchen_display") || this.on(bid, "menu")) {
       t.push({ name: "get_expected_crowd", strict: true, description: "Expected customers per hour for the rest of today (Low/Normal/Busy/Rush), from past orders on the same weekday, adjusted for the weather, plus a staffing tip.", input_schema: obj({}) });
     }
@@ -734,9 +758,9 @@ ${businessContext(b)}${this.s.memory.promptBlock(b.id, userId, userName)}${this.
       if (k.activeOrders) bits.push(`${k.activeOrders} order${k.activeOrders === 1 ? "" : "s"} in the kitchen`);
       if (k.readyForPickup) bits.push(`${k.readyForPickup} waiting for pickup`);
     }
-    const waiting = d.conversations.needsReply.length;
+    const waiting = d.conversations.needsReplyCount;
     if (waiting) bits.push(`${waiting} customer${waiting === 1 ? "" : "s"} waiting on a reply`);
-    if (d.tasks.overdue.length) bits.push(`${d.tasks.overdue.length} overdue task${d.tasks.overdue.length === 1 ? "" : "s"}`);
+    if (d.tasks.overdueCount) bits.push(`${d.tasks.overdueCount} overdue task${d.tasks.overdueCount === 1 ? "" : "s"}`);
     if (d.appointments?.today?.length) bits.push(`${d.appointments.today.length} appointment${d.appointments.today.length === 1 ? "" : "s"} today`);
     const list = bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits[0];
     // A learned habit for today goes first ("You usually reorder mozzarella on Saturdays...").
@@ -848,6 +872,7 @@ ${businessContext(b)}${this.s.memory.promptBlock(b.id, userId, userName)}${this.
       // directly, without a model call: instant, and they don't use up the AI rate limit.
       /** Run a tool and record it in the trace. */
       const runTimed = async (name: string, input: unknown) => {
+        input = fixYearSlips(input, localDate(this.s.clock(), b.timezone), msg);
         const t0 = Date.now();
         const row: TurnTrace["tools"][number] = { name, input, ms: 0, ok: false, result: "" };
         trace.tools.push(row);
@@ -1764,7 +1789,7 @@ ${businessContext(b)}${this.s.memory.promptBlock(b.id, userId, userName)}${this.
       case "get_weather": {
         const w = await this.s.weather.weather(bid).catch(() => null);
         if (!w) return { ok: false, error: "The weather service isn't answering right now." };
-        return { ok: true, place: w.place, now: w.now, today: w.today, next_hours: w.next12.map((h) => `${h.hour}: ${h.tempF}°F ${h.label}${h.precipChance >= 30 ? ` (${h.precipChance}% rain)` : ""}`) };
+        return { ok: true, place: w.place, now: w.now, today: w.today, tomorrow: w.tomorrow ? { ...w.tomorrow, rainChance: w.tomorrow.rainChance == null ? "unknown" : `${w.tomorrow.rainChance}%` } : "not in the forecast", next_hours: w.next12.map((h) => `${h.hour}: ${h.tempF}°F ${h.label}${h.precipChance >= 30 ? ` (${h.precipChance}% rain)` : ""}`) };
       }
       case "get_expected_crowd": {
         const c = await this.s.weather.crowd(bid);

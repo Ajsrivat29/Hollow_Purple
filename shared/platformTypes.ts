@@ -212,9 +212,11 @@ export interface NotificationItem {
 export interface Dashboard {
   business: BusinessProfile;
   greetingName: string;
-  tasks: { open: number; overdue: Task[]; dueToday: Task[] };
+  /** overdue / dueToday list at most 5; overdueCount is the full number. */
+  tasks: { open: number; overdue: Task[]; overdueCount: number; dueToday: Task[] };
   appointments: { today: Appointment[]; upcomingCount: number };
-  conversations: { needsReply: Conversation[] };
+  /** needsReply lists the newest 5; needsReplyCount is how many are waiting in all. */
+  conversations: { needsReply: Conversation[]; needsReplyCount: number };
   documents: { expiringSoon: DocumentRecord[]; needsAttention: DocumentRecord[] };
   activity: ActivityItem[];
   notifications: NotificationItem[];
