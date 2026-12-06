@@ -82,6 +82,7 @@ function world(db: DB, s: Services, bid: string, userId: string, mails: Outgoing
       return it.kind === "pizza" ? it.priceCents[(size ?? "large") as keyof typeof it.priceCents] ?? null : it.priceCents;
     },
     orderStatus: (n) => (db.prepare("SELECT status FROM orders WHERE business_id = ? AND number = ?").get(bid, n) as { status: string } | undefined)?.status ?? null,
+    live: (i) => (db.prepare("SELECT number FROM orders WHERE business_id = ? AND idempotency_key = ?").get(bid, `seed-live-${i}`) as { number: number } | undefined)?.number ?? -1,
     day: (days) => localDate(s.clock() + days * 86_400_000, tz),
     specials: (date) => {
       const all = getSetting<Record<string, { itemIds: string[] }>>(db, bid, "specials") ?? {};

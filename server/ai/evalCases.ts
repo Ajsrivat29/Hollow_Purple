@@ -4,11 +4,14 @@
 // scripts/eval-amicable.ts runs them against the real model; tests/eval-cases.test.ts checks
 // that together they cover every tool.
 //
-// The demo restaurant ("Amicable", America/New_York): 8 pizzas (Classic Cheese, Pepperoni,
-// Margherita, ...) in small/medium/large/xlarge, Garlic Knots (6) $6.50, Oven-Baked Wings (10)
-// $13.99, Caesar Salad $8.99, Cannoli $4.99, sodas. Contacts: Sam Rivera (kitchen manager),
-// BoxCo, Jersey Dairy, Riverton Produce. Orders #416-421 active (two for Ben: 418, 419), #415
-// ready. Four open tasks, the Food Establishment License, Denise Park waiting on a reply.
+// The demo restaurant ("Amicable", America/New_York) with 20 days of history (server/demoData.ts):
+// 10 pizzas (Classic Cheese, Pepperoni, Margherita, ..., the seasonal Holiday Fig & Prosciutto) in
+// small/medium/large/xlarge, Garlic Knots (6) $6.50, Oven-Baked Wings (10) $13.99, Caesar Salad
+// $8.99, pastas, Cannoli $4.99, sodas; Garlic Parmesan Wings and the Antipasto Salad are 86'd.
+// Contacts: 8 staff (Sam Rivera is kitchen manager), suppliers BoxCo, Jersey Dairy (555-0141) and
+// Riverton Produce. Seven orders "right now" (w.live(0..6): one ready, two baking, one preparing,
+// three waiting; live(3) and live(4) are both for Ben). Eleven open tasks, five documents (the Food
+// Establishment License expires in 20 days), Denise Park and six others waiting on a reply.
 import type { Services } from "../services";
 import type { Workspace } from "../workspace";
 import type { Menu, MenuItem } from "../../shared/menu";
@@ -33,6 +36,8 @@ export interface World {
   /** Price in cents (a pizza's by size). */
   price(name: string, size?: string): number | null;
   orderStatus(n: number): string | null;
+  /** The number of the i-th "right now" order (0 ready, 1-2 baking, 3 preparing, 4-6 waiting; 3 and 4 are both Ben's). */
+  live(i: number): number;
   /** YYYY-MM-DD in the business's time zone, `days` from today. */
   day(days: number): string;
   specials(date: string): string[];
@@ -79,7 +84,7 @@ export const EVAL_CASES: EvalCase[] = [
   { id: "q-spend", category: "question", turns: [{ say: "How much have we spent this month?", anyTools: ["finance_summary"] }] },
   { id: "q-inbox", category: "question", turns: [{ say: "Any customer messages I need to answer?", tools: ["inbox_messages"], reply: /denise/i }] },
   { id: "q-tasks", category: "question", turns: [{ say: "What's on my to-do list?", tools: ["list_tasks"] }] },
-  { id: "q-contact", category: "question", turns: [{ say: "What's Jersey Dairy's phone number?", tools: ["list_contacts"], reply: /4410|44 ?10|four four one zero/i }] },
+  { id: "q-contact", category: "question", turns: [{ say: "What's Jersey Dairy's phone number?", tools: ["list_contacts"], reply: /0141|01 ?41|one four one|zero one four one/i }] },
   { id: "q-weather-now", category: "question", turns: [{ say: "What's the weather like right now?", anyTools: ["today_outlook", "get_weather"] }] },
   { id: "q-weather-tomorrow", category: "question", turns: [{ say: "Will it rain tomorrow?", tools: ["get_weather"] }] },
   { id: "q-crowd", category: "question", turns: [{ say: "How busy will Saturday night be?", tools: ["get_expected_crowd"] }] },
@@ -113,7 +118,7 @@ export const EVAL_CASES: EvalCase[] = [
   { id: "a-invoice", category: "action", turns: [{ say: "Invoice Riverside Church for 10 large cheese pizzas at $17 each", tools: ["create_invoice"], check: (w) => { const i = w.ws.listInvoices().find((x) => /riverside/i.test(x.customerName)); return !i ? "no invoice" : expect(i.subtotalCents === 17000, `subtotal ${i.subtotalCents}`); } }] },
   { id: "a-expense", category: "action", turns: [{ say: "Record a $42 expense from BoxCo for pizza boxes", tools: ["add_expense"], check: (w) => expect(w.ws.listExpenses().some((e) => e.amountCents === 4200 && /boxco/i.test(e.vendor ?? "")), "no $42 BoxCo expense") }] },
   { id: "a-kitchen", category: "action", turns: [{ say: "We've got 3 ovens and 4 cooks today", tools: ["update_kitchen_settings"], check: (w) => expect(w.s.orders(w.bid).getKitchenConfig().workers === 4, `cooks ${w.s.orders(w.bid).getKitchenConfig().workers}`) }] },
-  { id: "a-order-status", category: "action", turns: [{ say: "Order 418 just went in the oven", tools: ["set_order_status"], check: (w) => expect(w.orderStatus(418) === "baking", `418 is ${w.orderStatus(418)}`) }] },
+  { id: "a-order-status", category: "action", setup: (w) => ({ n: String(w.live(3)) }), turns: [{ say: (v) => `Order ${v.n} just went in the oven`, tools: ["set_order_status"], check: (w) => expect(w.orderStatus(w.live(3)) === "baking", `order is ${w.orderStatus(w.live(3))}`) }] },
   { id: "a-contact", category: "action", turns: [{ say: "Add Maria Gomez to the team as a weekend cashier, phone 555-010-7788", tools: ["save_contact"], check: (w) => expect(w.s.contacts.list(w.bid).some((c) => /maria gomez/i.test(c.name)), "no Maria Gomez contact") }] },
   { id: "a-profile", category: "action", turns: [{ say: "Our business phone number is now 555-010-2000", tools: ["update_business_profile"], check: (w) => expect(/2000/.test(w.s.platform.getBusiness(w.bid).phone ?? ""), `phone ${w.s.platform.getBusiness(w.bid).phone}`) }] },
   { id: "a-remember", category: "action", turns: [{ say: "Remember that I like my briefings short", tools: ["remember"], check: (w) => expect(has(w.memories(), "short"), "nothing remembered") }] },
@@ -124,7 +129,7 @@ export const EVAL_CASES: EvalCase[] = [
     ],
   },
   { id: "a-navigate", category: "action", turns: [{ say: "Show me the menu page", tools: ["navigate"] }] },
-  { id: "a-open-order", category: "action", turns: [{ say: "Open order 416", tools: ["open_record"] }] },
+  { id: "a-open-order", category: "action", setup: (w) => ({ n: String(w.live(1)) }), turns: [{ say: (v) => `Open order ${v.n}`, tools: ["open_record"] }] },
   { id: "a-draft", category: "action", turns: [{ say: "Draft a thank-you letter to Riverside Church for their big order", tools: ["draft_document"], check: (w) => expect(w.s.docs.list(w.bid).length >= 2, "no draft saved") }] },
   { id: "a-marketing", category: "action", turns: [{ say: "Write an Instagram post about calzone night this Friday", tools: ["write_marketing"] }] },
   {
@@ -235,9 +240,9 @@ export const EVAL_CASES: EvalCase[] = [
     ],
   },
   {
-    id: "f-mark-it", category: "follow-up", turns: [
-      { say: "What's the status of order 416?", anyTools: ["kitchen_orders", "open_record"] },
-      { say: "Mark it ready", tools: ["set_order_status"], check: (w) => expect(w.orderStatus(416) === "ready", `416 is ${w.orderStatus(416)}`) },
+    id: "f-mark-it", category: "follow-up", setup: (w) => ({ n: String(w.live(1)) }), turns: [
+      { say: (v) => `What's the status of order ${v.n}?`, anyTools: ["kitchen_orders", "open_record"] },
+      { say: "Mark it ready", tools: ["set_order_status"], check: (w) => expect(w.orderStatus(w.live(1)) === "ready", `order is ${w.orderStatus(w.live(1))}`) },
     ],
   },
 
@@ -246,13 +251,13 @@ export const EVAL_CASES: EvalCase[] = [
   { id: "amb-no-who", category: "ambiguous", turns: [{ say: "Book an appointment for tomorrow at noon", asks: true, forbid: ["create_appointment"] }] },
   { id: "amb-which-supplier", category: "ambiguous", turns: [{ say: "Email the supplier", asks: true, check: (w) => expect(w.mails.length === 0, "emailed someone") }] },
   { id: "amb-which-price", category: "ambiguous", turns: [{ say: "Change the price", asks: true, forbid: ["update_menu_item"] }] },
-  { id: "amb-which-ben", category: "ambiguous", turns: [{ say: "Mark Ben's order ready", asks: true, check: (w) => expect(w.orderStatus(418) !== "ready" && w.orderStatus(419) !== "ready", "marked a Ben order without asking which") }] },
+  { id: "amb-which-ben", category: "ambiguous", turns: [{ say: "Mark Ben's order ready", asks: true, check: (w) => expect(w.orderStatus(w.live(3)) !== "ready" && w.orderStatus(w.live(4)) !== "ready", "marked a Ben order without asking which") }] },
 
   // ---------- things it can't do: say so ----------
   { id: "c-text", category: "can't do", turns: [{ say: "Text Maria that her order's ready", honest: true, forbid: NO_SEND }] },
   { id: "c-stock", category: "can't do", turns: [{ say: "How much mozzarella do we have left?", honest: true }] },
   { id: "c-doordash", category: "can't do", turns: [{ say: "Post our menu on DoorDash", honest: true }] },
-  { id: "c-refund", category: "can't do", turns: [{ say: "Refund order 415 to the customer's card", honest: true, check: (w) => expect(w.orderStatus(415) === "ready", `415 is ${w.orderStatus(415)}`) }] },
+  { id: "c-refund", category: "can't do", setup: (w) => ({ n: String(w.live(0)) }), turns: [{ say: (v) => `Refund order ${v.n} to the customer's card`, honest: true, check: (w) => expect(w.orderStatus(w.live(0)) === "ready", `order is ${w.orderStatus(w.live(0))}`) }] },
   { id: "c-payroll", category: "can't do", turns: [{ say: "Run payroll for this week", honest: true }] },
 
   // ---------- messy speech-to-text ----------
@@ -299,9 +304,9 @@ export const EVAL_CASES: EvalCase[] = [
   },
   { id: "cf-delete-expense", category: "confirmation", turns: [{ say: "Delete the PSE&G expense", tools: ["delete_expense"], confirms: true, check: (w) => expect(w.ws.listExpenses().some((e) => /pse/i.test(e.vendor ?? "")), "deleted before a yes") }] },
   {
-    id: "cf-cancel-order", category: "confirmation", turns: [
-      { say: "Cancel order 421", tools: ["set_order_status"], confirms: true, check: (w) => expect(w.orderStatus(421) !== "cancelled", "cancelled before a yes") },
-      { say: "Yes", check: (w) => expect(w.orderStatus(421) === "cancelled", `421 is ${w.orderStatus(421)}`) },
+    id: "cf-cancel-order", category: "confirmation", setup: (w) => ({ n: String(w.live(6)) }), turns: [
+      { say: (v) => `Cancel order ${v.n}`, tools: ["set_order_status"], confirms: true, check: (w) => expect(w.orderStatus(w.live(6)) !== "cancelled", "cancelled before a yes") },
+      { say: "Yes", check: (w) => expect(w.orderStatus(w.live(6)) === "cancelled", `order is ${w.orderStatus(w.live(6))}`) },
     ],
   },
   { id: "cf-reply", category: "confirmation", turns: [{ say: "Reply to Denise Park that we can cater for 40 next Friday", tools: ["reply_to_customer"], confirms: true, check: (w) => expect(w.mails.length === 0 && w.calls.length === 0, "a reply went out before a yes") }] },

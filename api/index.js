@@ -10727,6 +10727,14 @@ import crypto16 from "node:crypto";
 var BUCKET = "amicable";
 var FRESH_MS = 3e3;
 var DEMO_KEEP_MS = 12 * 60 * 6e4;
+function demoSeedOf(snap) {
+  const row = (snap.tables.business_settings ?? []).find((r) => r.key === "demo_seed");
+  try {
+    return row ? JSON.parse(String(row.value)) : null;
+  } catch {
+    return null;
+  }
+}
 function cloudFromEnv(db, onReplaced) {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
   const key2 = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -10886,7 +10894,13 @@ var CloudSync = class {
     if (!remote || local2 && remote.ver <= (this.have.get(bid) ?? 0)) return;
     if (local2?.is_demo === 1 && remote.ver < now - DEMO_KEEP_MS) return;
     const snap = await this.get(`biz/${bid}/${remote.ver}.json`);
-    if (snap && snap.v === 1 && snap.bid === bid && snap.ver === remote.ver) this.restore(snap);
+    if (!snap || snap.v !== 1 || snap.bid !== bid || snap.ver !== remote.ver) return;
+    if (local2?.is_demo === 1 && demoSeedOf(snap) !== this.localDemoSeed(bid)) return;
+    this.restore(snap);
+  }
+  localDemoSeed(bid) {
+    const r = this.db.prepare("SELECT value FROM business_settings WHERE business_id = ? AND key = 'demo_seed'").get(bid);
+    return r ? JSON.parse(r.value) : null;
   }
   /** Bring an account up to date (password, Google link, reset links), then its businesses. */
   async ensureUser(uid, force = false) {

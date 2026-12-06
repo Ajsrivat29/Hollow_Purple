@@ -24,6 +24,12 @@ const FRESH_MS = 3000;
 /** The shared demo restaurant starts over from a fresh seed once its saved copy is this old. */
 export const DEMO_KEEP_MS = 12 * 60 * 60_000;
 
+/** The demo-data generation a snapshot was made from (null for a real business or an old demo). */
+function demoSeedOf(snap: Snapshot): string | null {
+  const row = (snap.tables.business_settings ?? []).find((r) => r.key === "demo_seed");
+  try { return row ? (JSON.parse(String(row.value)) as string) : null; } catch { return null; }
+}
+
 export interface CloudHooks {
   /** Before the session cookie is read: make sure the signed-in user and the business asked for are here. */
   beforeRequest(req: FastifyRequest): Promise<void>;
@@ -204,7 +210,15 @@ export class CloudSync implements CloudHooks {
     if (local?.is_demo === 1 && remote.ver < now - DEMO_KEEP_MS) return;
     // Each version has its own file that is never overwritten, so it can't be read stale.
     const snap = await this.get<Snapshot>(`biz/${bid}/${remote.ver}.json`);
-    if (snap && snap.v === 1 && snap.bid === bid && snap.ver === remote.ver) this.restore(snap);
+    if (!snap || snap.v !== 1 || snap.bid !== bid || snap.ver !== remote.ver) return;
+    // A saved copy of an older generation of the demo data never replaces the current one.
+    if (local?.is_demo === 1 && demoSeedOf(snap) !== this.localDemoSeed(bid)) return;
+    this.restore(snap);
+  }
+
+  private localDemoSeed(bid: string): string | null {
+    const r = this.db.prepare("SELECT value FROM business_settings WHERE business_id = ? AND key = 'demo_seed'").get(bid) as { value: string } | undefined;
+    return r ? (JSON.parse(r.value) as string) : null;
   }
 
   /** Bring an account up to date (password, Google link, reset links), then its businesses. */
