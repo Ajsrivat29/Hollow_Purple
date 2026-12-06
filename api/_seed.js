@@ -5356,7 +5356,7 @@ var Services = class {
 
 // server/demoData.ts
 import { createHash } from "node:crypto";
-var DEMO_SEED_TAG = "demo-2026-12-06.1";
+var DEMO_SEED_TAG = "demo-2026-12-06.2";
 var HISTORY_DAYS = 20;
 function generator(seed) {
   let a = seed >>> 0;

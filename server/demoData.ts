@@ -17,7 +17,7 @@ import { addDays, zonedToEpoch } from "../shared/time";
 import { createHash } from "node:crypto";
 
 /** Bump when the generated demo changes: a saved copy of an older demo is then ignored. */
-export const DEMO_SEED_TAG = "demo-2026-12-06.1";
+export const DEMO_SEED_TAG = "demo-2026-12-06.2";
 export const HISTORY_DAYS = 20;
 
 // ---------- deterministic randomness ----------

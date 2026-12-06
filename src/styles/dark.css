@@ -125,3 +125,5 @@ body.platform a.b, body.platform a.sb-link, body.platform a.list-item { color: v
 /* ---------- sign-in: keep Google's white button readable (dark text on white, per Google's guidelines) ---------- */
 .auth-form .b-google { background: #fff; color: #1f1f1f; }
 .auth-form .b-google:hover { background: #f2f2f2; color: #1f1f1f; }
+/* It's a link styled as a button, so the dark link-button color above (body.platform a.b) would win. */
+body.platform .auth-form a.b-google, body.platform .auth-form a.b-google:hover { color: #1f1f1f; }
