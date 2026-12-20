@@ -1,0 +1,822 @@
+{
+  "osm-node-10755941576": {
+    "name": "Queen Pizza II",
+    "imageUrl": "https://mypizza-assets-production.imgix.net/url-preview-background.png?mark64=aHR0cHM6Ly9hc3NldHMuaW1naXgubmV0L350ZXh0P2g9NDEwJnR4dDY0PVVWVkZSVTRnVUVsYVdrRWdTVWslM0QmdHh0LWNvbG9yPXdoaXRlJnR4dC1mb250PUFyaWFsLUJsYWNrJnR4dC1zaXplPTc1Jnc9ODQw&mark-x=86&mark-y=180",
+    "sourceUrl": "https://www.queenpizzaii.com/"
+  },
+  "osm-node-10867287071": {
+    "name": "Park Avenue Bridals",
+    "imageUrl": "https://www.parkavenuebridals.com/uploads/filemanager/meta_image.jpg",
+    "sourceUrl": "https://www.parkavenuebridals.com/"
+  },
+  "osm-node-11163123505": {
+    "name": "Anthony's Cheesecake",
+    "imageUrl": "https://s0.wp.com/i/blank.jpg",
+    "sourceUrl": "https://anthonyscheesecake.com/"
+  },
+  "osm-node-11225602728": {
+    "name": "Montclair Pediatric Dental Care",
+    "imageUrl": "https://cdcssl.ibsrv.net/ibimg/smb/800x800_80/webmgr/1v/d/1/manso-cloud-logo.jpg.webp?59b6ee10193b78cc91e418bcecac6506",
+    "sourceUrl": "https://www.montclairpediatricdental.com/"
+  },
+  "osm-node-11229106198": {
+    "name": "Bliss Nail Spa",
+    "imageUrl": "https://assets.vagaro.com/business/6kidc3u7kg4ffzeykyphb8/340x340/9uotG_temp_186745987_354334_$2025_01_08_00_49_07_2459.jpg",
+    "sourceUrl": "https://www.vagaro.com/blissnailspa"
+  },
+  "osm-node-11229106202": {
+    "name": "Faraj Enterprise",
+    "imageUrl": "https://img1.wsimg.com/isteam/stock/J4mZW5",
+    "sourceUrl": "https://farajenterprise.com/"
+  },
+  "osm-node-11233103265": {
+    "name": "New Jin Lin Restaurant",
+    "imageUrl": "https://imagedelivery.net/9lr8zq_Jvl7h6OFWqEi9IA/07b262c2-0abc-4a24-9e88-c4971dc59100/public",
+    "sourceUrl": "https://www.newjinlin-nj.com/"
+  },
+  "osm-node-11233103266": {
+    "name": "Stella Beauty",
+    "imageUrl": "https://static.wixstatic.com/media/77dd5f_ba9f7d5e68a34f39a4ff88a6df427a0d%7Emv2.png/v1/fit/w_2500,h_1330,al_c/77dd5f_ba9f7d5e68a34f39a4ff88a6df427a0d%7Emv2.png",
+    "sourceUrl": "https://www.imstellabeauty.com/about-2"
+  },
+  "osm-node-11234760783": {
+    "name": "Pilgrim Medical Center",
+    "imageUrl": "https://www.pilgrimmed.com/wp-content/uploads/2025/10/SMALL_JPEG300-e1760639715670.jpg",
+    "sourceUrl": "https://www.pilgrimmed.com/"
+  },
+  "osm-node-11234760784": {
+    "name": "Sweet T's Southern Eatery",
+    "imageUrl": "https://img.cdn4dd.com/cdn-cgi/image/fit=contain,width=1200,height=672,format=auto/https://doordash-static.s3-us-west-2.amazonaws.com/media/store/header/3d32ebe5-b05b-4c3c-b663-6563dee24e80.%20TEXAS%20BRAISED%20SHORT%20RIB",
+    "sourceUrl": "https://sweettseatery.com:443/"
+  },
+  "osm-node-11234760786": {
+    "name": "HOTBIRDS",
+    "imageUrl": "https://hotbirds.com/__l5e/assets-v1/88dfad82-ded6-4754-9ccc-ee0282406545/story-counter-share.jpg",
+    "sourceUrl": "https://www.hotbirds.com/"
+  },
+  "osm-node-11564860016": {
+    "name": "Santokh Yoga & Wellness",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/c9c47554-97a7-44c5-87b2-065669af17d1/blob-0002.png",
+    "sourceUrl": "https://santokhyoga.com/"
+  },
+  "osm-node-11832062105": {
+    "name": "Sihana Bistro",
+    "imageUrl": "https://sihanabistro.com/og/home.jpg",
+    "sourceUrl": "https://sihanabistro.com/"
+  },
+  "osm-node-11938685283": {
+    "name": "Caldwell Vision Center",
+    "imageUrl": "https://www.caldwellvisioncenter.com/wp-content/uploads/2016/08/dummy-1.jpg",
+    "sourceUrl": "https://www.caldwellvisioncenter.com/"
+  },
+  "osm-node-12194591416": {
+    "name": "Five Corners Ristorante",
+    "imageUrl": "https://fivecornersnewark.com/__l5e/assets-v1/08becac7-9900-4555-901a-12dec1d051b1/share-dining-room.jpg",
+    "sourceUrl": "https://fivecornersnewark.com/"
+  },
+  "osm-node-12211537809": {
+    "name": "Jackie and Sons",
+    "imageUrl": "https://static.wixstatic.com/media/a2e30f_709de4e188af454eaa33ecc2b2fb6218%7Emv2.png/v1/fit/w_2500,h_1330,al_c/a2e30f_709de4e188af454eaa33ecc2b2fb6218%7Emv2.png",
+    "sourceUrl": "https://www.jackieandsons.com/"
+  },
+  "osm-node-12584756277": {
+    "name": "Cubano X-Press",
+    "imageUrl": "https://static.wixstatic.com/media/7b54eb_7f06c6c2ef9c495d9e813c8e64621442~mv2.jpg/v1/fill/w_1559,h_897,al_c/7b54eb_7f06c6c2ef9c495d9e813c8e64621442~mv2.jpg",
+    "sourceUrl": "https://www.cubanoxpress.com/"
+  },
+  "osm-node-12618688570": {
+    "name": "Sign Post NJ",
+    "imageUrl": "https://signpostnj.com/wp-content/uploads/2024/05/sign-post-logo-768x501.webp",
+    "sourceUrl": "https://signpostnj.com/"
+  },
+  "osm-node-12618712024": {
+    "name": "Valenza Opticians",
+    "imageUrl": "https://valenzaopticians.com/wp-content/uploads/ValenzaLogo-png.webp",
+    "sourceUrl": "https://valenzaopticians.com/"
+  },
+  "osm-node-12618832502": {
+    "name": "Cafe Mobay",
+    "imageUrl": "https://cafemobaynj.com/wp-content/uploads/Cafe-Mobay-png.webp",
+    "sourceUrl": "https://cafemobaynj.com/"
+  },
+  "osm-node-12618832508": {
+    "name": "Stamna Tavern",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/159777_website_v1/social_share.jpg",
+    "sourceUrl": "https://stamnataverna.com/"
+  },
+  "osm-node-12618832509": {
+    "name": "Brookdale Wine Country",
+    "imageUrl": "https://cityhive-production-cdn.cityhive.net/app_assets/net.cityhive.store.brookdalewi/common/6005bc1319a7b12dc5b46c0b.png?1610988562",
+    "sourceUrl": "https://brookdalewineandliquor.com/"
+  },
+  "osm-node-12647479002": {
+    "name": "White Oak Pharmacy",
+    "imageUrl": "https://whiteoakrx.com/wp-content/uploads/2020/02/RPRx-Collateral-_0048-re.jpg",
+    "sourceUrl": "https://whiteoakrx.com/"
+  },
+  "osm-node-12707866839": {
+    "name": "Sakura Japan",
+    "imageUrl": "https://static.hungerrush.com/menufy/width=1920,height=1080,fit=scale-down,format=auto/637922906742530140+853347.png",
+    "sourceUrl": "https://www.ordersakurajapannewark.com/"
+  },
+  "osm-node-13070712439": {
+    "name": "Giannotto's Specialty Pharmacy",
+    "imageUrl": "https://giopharm.com/wp-content/uploads/2020/07/GSP_Specialty-Logo_2017_100.png",
+    "sourceUrl": "https://giopharm.com/"
+  },
+  "osm-node-13078319690": {
+    "name": "Bleu Coffee",
+    "imageUrl": "https://bleucoffee.com/cdn/shop/files/b_logo_2_1200x1200.jpg?v=1613537876",
+    "sourceUrl": "https://bleucoffee.com/"
+  },
+  "osm-node-13078326424": {
+    "name": "Montclair Bread Company",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/159375_website_v1/social.jpg",
+    "sourceUrl": "https://montclairbreadco.com/"
+  },
+  "osm-node-13115567501": {
+    "name": "Tortas Lokas",
+    "imageUrl": "https://tortaslokas.com/images/taco-tuesday.jpg",
+    "sourceUrl": "https://tortaslokas.com/"
+  },
+  "osm-node-13116666857": {
+    "name": "Pigeon Peas",
+    "imageUrl": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=1200",
+    "sourceUrl": "https://pigeonpeas.co/"
+  },
+  "osm-node-13128296679": {
+    "name": "Blue Star Pure Water",
+    "imageUrl": "https://bluestarpurewater.com/cdn/shop/files/BSC.jpg?v=1709155080&width=1200",
+    "sourceUrl": "https://bluestarpurewater.com/"
+  },
+  "osm-node-13136461524": {
+    "name": "Health & Spine Wellness Center",
+    "imageUrl": "https://www.healthspinewellness.com/wp-content/uploads/2022/11/Chiropractic-Belleville-NJ-Knee-Pain-Symptom.jpg",
+    "sourceUrl": "https://www.healthspinewellness.com/"
+  },
+  "osm-node-13136483875": {
+    "name": "Signature Health & Wellness Center",
+    "imageUrl": "https://cdcssl.ibsrv.net/ibimg/smb/125x125_80/webmgr/0i/5/b/S15_Chiro_logo_MASTER_20230216_2109.png.webp?fa351ed044ac5350000e204444769447",
+    "sourceUrl": "https://www.signaturewellnesscenter.com/"
+  },
+  "osm-node-13155172967": {
+    "name": "Algieri's Pizza",
+    "imageUrl": "https://mypizza-assets-production.imgix.net/url-preview-background.png?mark64=aHR0cHM6Ly9hc3NldHMuaW1naXgubmV0L350ZXh0P2g9NDEwJnR4dDY0PVFVeEhTVVZTU1NkVElGQkpXbHBCJnR4dC1jb2xvcj13aGl0ZSZ0eHQtZm9udD1BcmlhbC1CbGFjayZ0eHQtc2l6ZT03NSZ3PTg0MA%3D%3D&mark-x=86&mark-y=180",
+    "sourceUrl": "https://www.algierispizzamenu.com/"
+  },
+  "osm-node-13250252862": {
+    "name": "Jade Garden",
+    "imageUrl": "https://imagedelivery.net/9lr8zq_Jvl7h6OFWqEi9IA/f0711df8-2985-4ab3-7b62-38d1836ad700/public",
+    "sourceUrl": "https://www.jadegardeneastorange.com/"
+  },
+  "osm-node-13387698324": {
+    "name": "WholesomeHeart",
+    "imageUrl": "https://www.wholesomeheart.com/uploads/b/bcf32e70-0afb-11ea-955a-35fb5b4f5a00/4c58d620-0c0d-11ea-b2ba-3159f977cfb8%20(2)_MzM4MT.jpg",
+    "sourceUrl": "https://www.wholesomeheart.com/"
+  },
+  "osm-node-13509764472": {
+    "name": "Latino's Fresh Market",
+    "imageUrl": "https://www.latinosfreshmarketllc.com/assets/images/card.jpg?v=5d456017",
+    "sourceUrl": "https://www.latinosfreshmarketllc.com/"
+  },
+  "osm-node-13513506844": {
+    "name": "Roots Rocks Salon",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/16583e6d-de43-49e6-badf-572d4c9ef0d9/D5D35B66-E876-44D8-9ED1-00B1491C46A9.png",
+    "sourceUrl": "https://rootsrockssalon.com/"
+  },
+  "osm-node-13537603957": {
+    "name": "Luigino's Parmigiana",
+    "imageUrl": "https://images.getbento.com/accounts/e3f5170e112cbf303a56767c2480368a/media/images/44664LUIGINO_S_RGB.jpg?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
+    "sourceUrl": "https://www.luiginosrestaurant.com/"
+  },
+  "osm-node-14028022853": {
+    "name": "STEPHANIE MALLIOS TEAM",
+    "imageUrl": "https://media-production.lp-cdn.com/media/338f39a7-6442-4156-ada4-7b24c7489686",
+    "sourceUrl": "https://stephaniemallios.com/"
+  },
+  "osm-node-14069546397": {
+    "name": "GUACADO Mexican Grill",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/466389_website_v1/social_share.jpg",
+    "sourceUrl": "https://guacadomexican.com/"
+  },
+  "osm-node-14084712020": {
+    "name": "Jafajems",
+    "imageUrl": "https://jafajems.com/wp-content/uploads/2015/11/HomePage.jpg",
+    "sourceUrl": "https://jafajems.com/"
+  },
+  "osm-node-14084712022": {
+    "name": "Grape Collective",
+    "imageUrl": "https://www.grapecollective.com/wp-content/uploads/2026/08/grape-collective-logo-social.png",
+    "sourceUrl": "https://www.grapecollective.com/"
+  },
+  "osm-node-14084712024": {
+    "name": "Upper Montclair Barbers",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/043fd0be-5488-486c-9b88-ed511fa12777/barber%20image%202.jpg",
+    "sourceUrl": "https://uppermontclairbarbers.com/"
+  },
+  "osm-node-14084712030": {
+    "name": "Vesta Chocolate",
+    "imageUrl": "https://vestachocolate.com/cdn/shop/files/all_press_bars.jpg?v=1664553574&width=2048",
+    "sourceUrl": "https://vestachocolate.com/"
+  },
+  "osm-node-14084712035": {
+    "name": "Java Love Coffee Roasting Co.",
+    "imageUrl": "https://javaloveroasters.com/cdn/shop/files/Javalove-R1.jpg?v=1754597411",
+    "sourceUrl": "https://javaloveroasters.com/pages/coffee-bar-bellevue-ave-montclair-nj"
+  },
+  "osm-node-14084712036": {
+    "name": "Astra Jewelers",
+    "imageUrl": "https://astrajewelers.com/images/og-home.jpg",
+    "sourceUrl": "https://astrajewelers.com/"
+  },
+  "osm-node-14086063069": {
+    "name": "Charm Thai Cuisine",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/196583_website_v1/charm_thai.jpg",
+    "sourceUrl": "https://charmthaimontclair.com/"
+  },
+  "osm-node-14086063070": {
+    "name": "Jeeyune Nails & Spa",
+    "imageUrl": "https://static.wixstatic.com/media/323b33_3a4e7eb976074ec1902467a847993dcf%7Emv2.png/v1/fit/w_2500,h_1330,al_c/323b33_3a4e7eb976074ec1902467a847993dcf%7Emv2.png",
+    "sourceUrl": "https://www.jeeyunenailspa.com/"
+  },
+  "osm-node-14086126196": {
+    "name": "pastaRAMEN",
+    "imageUrl": "https://images.getbento.com/accounts/596125e4f07a934224aeae7466a25cc5/media/images/65853PR-logoblack.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
+    "sourceUrl": "https://www.pastaramen.com/"
+  },
+  "osm-node-14086126197": {
+    "name": "Tony Boy's",
+    "imageUrl": "https://tonyboysnj.com/wp-content/uploads/2024/03/best-sandwiches-nj-1-scaled.jpg",
+    "sourceUrl": "https://tonyboysnj.com/locations/montclair-nj/"
+  },
+  "osm-node-14086195734": {
+    "name": "Don Alex Restaurant",
+    "imageUrl": "https://donalexrestaurantnj.com/wp-content/uploads/2026/06/logo_DonAlex.webp",
+    "sourceUrl": "https://donalexrestaurantnj.com/"
+  },
+  "osm-node-14086301746": {
+    "name": "Olive Organic Tan Spa",
+    "imageUrl": "https://static.wixstatic.com/media/f1a439_84f7bbb0358c48ca9cfe2c620cc4f72a%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/f1a439_84f7bbb0358c48ca9cfe2c620cc4f72a%7Emv2.jpg",
+    "sourceUrl": "https://www.olivetanspa.com/"
+  },
+  "osm-node-14086301767": {
+    "name": "Crockett's Fish Fry",
+    "imageUrl": "https://static.wixstatic.com/media/10a04f_2fd8b65d2dd546aca639d88c67cd1560%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/10a04f_2fd8b65d2dd546aca639d88c67cd1560%7Emv2.jpg",
+    "sourceUrl": "https://www.crockettsfishfry.com/"
+  },
+  "osm-node-14086301768": {
+    "name": "Studio 5 Salon",
+    "imageUrl": "https://static.glossgenius.com/public/stockimage/20d69f4d9243f5031ddf55264b9f32258e6f05d4/image/fd26dda6e6e8ae30efe600828c27cd9c.png",
+    "sourceUrl": "https://studio5salonmontclair.glossgenius.com/"
+  },
+  "osm-node-14086301789": {
+    "name": "Precious Jewels Infant and Toddler Childcare Center",
+    "imageUrl": "https://img77.uenicdn.com/image/upload/v1575560656/service_images/shutterstock_1248701260.jpg",
+    "sourceUrl": "https://preciousjewelsinfantandtoddler.com/"
+  },
+  "osm-node-14088520160": {
+    "name": "Giftbar",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/3098/4276/files/giftbar_logo-fill_black.png?height=628&pad_color=fff&v=1629587202&width=1200",
+    "sourceUrl": "https://shopgiftbar.com/"
+  },
+  "osm-node-14088533234": {
+    "name": "BOOMCHIA",
+    "imageUrl": "https://static.wixstatic.com/media/da2f20_c4c3e06b8d2241eda30f813facd9b8ba%7Emv2.png/v1/fit/w_2500,h_1330,al_c/da2f20_c4c3e06b8d2241eda30f813facd9b8ba%7Emv2.png",
+    "sourceUrl": "https://www.boomchia.com/"
+  },
+  "osm-node-14088568038": {
+    "name": "Teglia Pizza Bar",
+    "imageUrl": "https://popmenucloud.com/cdn-cgi/image/width=1200,height=630,format=auto,fit=pad,background=transparent/hneqijsy/e32929f1-5a6a-41c0-9e05-a8c2e5acbb36.png",
+    "sourceUrl": "https://www.tegliapizzabar.com/"
+  },
+  "osm-node-14088889329": {
+    "name": "Edgemont Dental Arts",
+    "imageUrl": "https://edgemont.dental/wp-content/uploads/IMG_3453.jpeg",
+    "sourceUrl": "https://edgemont.dental/"
+  },
+  "osm-node-14088916533": {
+    "name": "The Quest Emporium",
+    "imageUrl": "https://thequestemporium.com/cdn/shop/files/IMG_0112_3024x4032.jpg?v=1742802665",
+    "sourceUrl": "https://thequestemporium.com/"
+  },
+  "osm-node-14088935397": {
+    "name": "Montclair Vacuum Center",
+    "imageUrl": "https://montclairvacuum.com/wp-content/uploads/2023/10/20000196431-300x300.jpg",
+    "sourceUrl": "https://montclairvacuum.com/"
+  },
+  "osm-node-14088945518": {
+    "name": "Prestige Barbering Co.",
+    "imageUrl": "https://prestigebarbering.square.site/uploads/b/8851de60-abb9-11eb-b1ab-93194cb9fa0e/Artboard%201.png",
+    "sourceUrl": "https://prestigebarbering.square.site/"
+  },
+  "osm-node-14088945528": {
+    "name": "Seams by Jenny",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/0dda226d-a23f-41f1-9ebd-35027e5ef31f/blob-1433489.png",
+    "sourceUrl": "https://seamsbyjenny.com/"
+  },
+  "osm-node-14088993636": {
+    "name": "The General Store at Cornerstone Montclair",
+    "imageUrl": "https://cornerstonegeneralstore.com/wp-content/uploads/2019/04/purple_scroll_above.png",
+    "sourceUrl": "https://cornerstonegeneralstore.com/"
+  },
+  "osm-node-14089002351": {
+    "name": "Skin & Brow Bar",
+    "imageUrl": "https://static.glossgenius.com/public/stockimage/d25f4751ee040005015269e3c33cf43d12f42228/image/4cad364cc14009270d3e7e3e1b95e4b2.png",
+    "sourceUrl": "https://skinnbrowbar.glossgenius.com/"
+  },
+  "osm-node-14089002370": {
+    "name": "Over the Moon",
+    "imageUrl": "https://overthemoonnj.com/wp-content/uploads/2025/04/newphoto.jpg",
+    "sourceUrl": "https://overthemoonnj.com/"
+  },
+  "osm-node-14089002372": {
+    "name": "Tortas Lokas",
+    "imageUrl": "https://tortaslokas.com/images/taco-tuesday.jpg",
+    "sourceUrl": "https://tortaslokas.com/"
+  },
+  "osm-node-14089033903": {
+    "name": "Tinga Taqueria",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/196598_website_v1/social_share.jpg",
+    "sourceUrl": "https://tingausa.com/"
+  },
+  "osm-node-14089033945": {
+    "name": "Crystals & Candle",
+    "imageUrl": "https://crystalsandcandle.com/cdn/shop/files/Logo_51_28_mm_Clear_and_gold.png?height=628&pad_color=ffffff&v=1716329219&width=1200",
+    "sourceUrl": "https://crystalsandcandle.com/"
+  },
+  "osm-node-14089093888": {
+    "name": "Millburn Deli",
+    "imageUrl": "https://doordash-static.s3.amazonaws.com/media/restaurant/cover/dddaca10-06e5-45c8-a555-9082eb40be76.png",
+    "sourceUrl": "https://millburndeli.com/location/millburn-deli-montclair-2554335"
+  },
+  "osm-node-14089093896": {
+    "name": "Watchung Booksellers",
+    "imageUrl": "https://cdn1.bookmanager.com/i/139231x//icons%20buttons%20etc/logo_title_.png?mtime=1726089701",
+    "sourceUrl": "https://www.watchungbooksellers.com/"
+  },
+  "osm-node-14089093897": {
+    "name": "Bánh Voyage",
+    "imageUrl": "https://cdn.prod.website-files.com/686bf6888039e780aa560168/68713bd7bf106e92400be4c9_share-image_banh-voyage.png",
+    "sourceUrl": "https://banhvoyagemontclair.com/"
+  },
+  "osm-node-14089111298": {
+    "name": "Montclair Animal Hospital",
+    "imageUrl": "https://www.vahmah.com/wp-content/uploads/2024/08/shutterstock_404137708-1-1.jpg",
+    "sourceUrl": "https://www.vahmah.com/"
+  },
+  "osm-node-14089111306": {
+    "name": "Studio D&G",
+    "imageUrl": "https://irp.cdn-website.com/d4b511c1/dms3rep/multi/opt/social+sharing-1920w.png",
+    "sourceUrl": "https://www.studiodandg.com/"
+  },
+  "osm-node-14089111313": {
+    "name": "Mr. Dino's Pizzeria",
+    "imageUrl": "https://mrdinospizza.com/assets/storefront.webp",
+    "sourceUrl": "https://mrdinospizza.com/"
+  },
+  "osm-node-14089111325": {
+    "name": "Sunrise Bagels",
+    "imageUrl": "https://sunrisebagelsdeli.com/assets/images/index-meta.jpg",
+    "sourceUrl": "https://sunrisebagelsdeli.com/"
+  },
+  "osm-node-14089111327": {
+    "name": "Wah-chung",
+    "imageUrl": "https://imagedelivery.net/9lr8zq_Jvl7h6OFWqEi9IA/3280f6aa-1632-4f65-8813-54c67c66db00/public",
+    "sourceUrl": "https://www.wahchungmontclair.com/"
+  },
+  "osm-node-14089926588": {
+    "name": "DollyMoo",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0087/7422/files/Logo_ColorB_73420cee-6de7-4330-a5ba-d3f6b70956c1.png?height=628&pad_color=fff&v=1613699255&width=1200",
+    "sourceUrl": "https://www.dollymoo.com/"
+  },
+  "osm-node-14089926593": {
+    "name": "Dawn Til Dusk Cosmetics",
+    "imageUrl": "https://www.dawntilduskcosmetics.com/cdn/shop/files/logo.png?v=1769718360",
+    "sourceUrl": "https://www.dawntilduskcosmetics.com/"
+  },
+  "osm-node-14089926594": {
+    "name": "Houss Freya Apothecary",
+    "imageUrl": "https://www.houssfreya.com/opengraph-image",
+    "sourceUrl": "https://www.houssfreya.com/"
+  },
+  "osm-node-14090029530": {
+    "name": "The Wine Guys",
+    "imageUrl": "https://cityhive-production-cdn.cityhive.net/app_assets/net.cityhive.store.wineguys/common/59e0e324e2511b3c060efd53.png?1507910436",
+    "sourceUrl": "https://wineguysnj.com/"
+  },
+  "osm-node-14090182202": {
+    "name": "Fusionista",
+    "imageUrl": "https://abijsgttguoyyamoqcxg.supabase.co/storage/v1/object/public/restaurant-assets/1789969523893-2ebknsl-full.webp",
+    "sourceUrl": "https://fusionistarestaurant.com/"
+  },
+  "osm-node-14090182210": {
+    "name": "New 2000 Nails",
+    "imageUrl": "https://static.wixstatic.com/media/1e031f_59f3b2f8308d4a6a91045917f152a88a%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/1e031f_59f3b2f8308d4a6a91045917f152a88a%7Emv2.jpg",
+    "sourceUrl": "https://www.new2000nailsnj.com/"
+  },
+  "osm-node-14090275938": {
+    "name": "Johari",
+    "imageUrl": "https://joharionline.com/airo-assets/images/pages/home/hero",
+    "sourceUrl": "https://joharionline.com/"
+  },
+  "osm-node-14090275939": {
+    "name": "Kate's Skin Revision Clinic",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/9ad40d85-2af6-42c7-936e-a6419de8f96f/61E498B0-1377-4A04-8ADB-DF9B1603238C.jpeg",
+    "sourceUrl": "https://katesskin.com/"
+  },
+  "osm-node-14090275944": {
+    "name": "Francis Henri",
+    "imageUrl": "https://www.francishenri.com/cdn/shopifycloud/storefront/assets/no-image-2048-a2addb12_1200x1200.gif",
+    "sourceUrl": "https://www.francishenri.com/"
+  },
+  "osm-node-14090275947": {
+    "name": "Milk N Cookies",
+    "imageUrl": "https://static.wixstatic.com/media/6818fc_7f17c9b52d2c44948db0cb5d0a28ac00%7Emv2.png/v1/fit/w_2500,h_1330,al_c/6818fc_7f17c9b52d2c44948db0cb5d0a28ac00%7Emv2.png",
+    "sourceUrl": "https://www.milkncookies.com/"
+  },
+  "osm-node-14090275948": {
+    "name": "Charmed Beading Studio",
+    "imageUrl": "https://static.wixstatic.com/media/e958d0_bec12e99606d429ea6f3a973e05e18af%7Emv2.png/v1/fit/w_2500,h_1330,al_c/e958d0_bec12e99606d429ea6f3a973e05e18af%7Emv2.png",
+    "sourceUrl": "https://www.charmedbeading.com/"
+  },
+  "osm-node-14090275949": {
+    "name": "Acorn General Store",
+    "imageUrl": "https://acorngeneralstore.com/cdn/shop/files/Pink_Red_Playful_Creative_Florist_Business_Card_f7d8be5d-d7f4-4d56-ab01-473d88d0d1be.jpg?v=1717256877",
+    "sourceUrl": "https://acorngeneralstore.com/"
+  },
+  "osm-node-14092102270": {
+    "name": "Dhamaal",
+    "imageUrl": "https://images.getbento.com/accounts/2ff74bedf0b845154c2e1dd8e01a53fa/media/images/15982Dhamaal_Logo_Transparent_Cropped.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
+    "sourceUrl": "https://www.dhamaalnj.com/"
+  },
+  "osm-node-14092102274": {
+    "name": "Aura Head Spa",
+    "imageUrl": "https://cdn.durable.co/services/etmoT8L8vERYmUixHzvOFzJQqi6rAo9vVtGknB0I7DHTA5OPWS4GHFJgb0x2tEB9.jpg",
+    "sourceUrl": "https://auraheadspanj.com/"
+  },
+  "osm-node-14098050087": {
+    "name": "Kai Yang",
+    "imageUrl": "https://images.getbento.com/gSKwNJtOTvKODpaJuv4Y_kai_yang_logo.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
+    "sourceUrl": "https://www.kaiyangnj.com/"
+  },
+  "osm-node-14110342364": {
+    "name": "Mister",
+    "imageUrl": "https://shopmonty.com/cdn/shop/collections/Mister_Script_with_shadow.png?v=1734008648",
+    "sourceUrl": "https://shopmonty.com/collections/mister"
+  },
+  "osm-node-14127244838": {
+    "name": "Van Hook Cheese & Grocery",
+    "imageUrl": "https://www.vanhookcheese.com/cdn/shop/files/vanhook-cheese-logo_450f5181-5e3d-4de3-a328-c900681afc7c.png?height=628&pad_color=ffffff&v=1614302987&width=1200",
+    "sourceUrl": "https://www.vanhookcheese.com/"
+  },
+  "osm-node-14129614601": {
+    "name": "Performance Flooring",
+    "imageUrl": "https://performancewoodflooring.com/wp-content/uploads/2026/08/logo.webp",
+    "sourceUrl": "https://performancewoodflooring.com/"
+  },
+  "osm-node-14135141603": {
+    "name": "Perch Home",
+    "imageUrl": "https://www.perchhome.com/cdn/shop/files/Perch_Home_logo_1200_x_628_px.png?v=1711471966",
+    "sourceUrl": "https://www.perchhome.com/"
+  },
+  "osm-node-14152312902": {
+    "name": "Fina Nail Bar",
+    "imageUrl": "https://finanailbar.com/wp-content/uploads/fina-logo-1.webp",
+    "sourceUrl": "https://finanailbar.com/"
+  },
+  "osm-node-14161603201": {
+    "name": "Jessica Income Tax LLC",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/e1df12b1-5236-4bb8-b6fb-f1419ed297e2/20200624_102716.jpg",
+    "sourceUrl": "https://jessicaincometaxllc.com/"
+  },
+  "osm-node-14162018268": {
+    "name": "LEM Entertainment",
+    "imageUrl": "https://lementertainment.com/wp-content/uploads/2019/02/AIPP_1504-190-1.jpg",
+    "sourceUrl": "https://lementertainment.com/"
+  },
+  "osm-node-14316244867": {
+    "name": "Baker Street Market",
+    "imageUrl": "https://www.bakerstmarket.com/cdn/shop/files/Baker_Street_Market_Logo_Altnerate_Smooth_1200x1200.jpg?v=1625329851",
+    "sourceUrl": "https://www.bakerstmarket.com/"
+  },
+  "osm-node-14372299708": {
+    "name": "Luso Glass",
+    "imageUrl": "https://lusoglass.com/wp-content/uploads/2026/11/glass-railing-open-loft-new-home.webp",
+    "sourceUrl": "https://lusoglass.com/"
+  },
+  "osm-node-14413592934": {
+    "name": "Clensy Cleaning",
+    "imageUrl": "https://clensy.com/images/clensy/social-share-team-lobby.jpg",
+    "sourceUrl": "https://clensy.com/locations/new-jersey/fairfield/"
+  },
+  "osm-node-2730340836": {
+    "name": "La Couronne Restaurant",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/196590_website_v1/food_pg_bg.jpg",
+    "sourceUrl": "https://lacouronnerestaurant.com/"
+  },
+  "osm-node-3473302772": {
+    "name": "Sapori Ristorante",
+    "imageUrl": "https://saporimontclair.com/wp-content/uploads/2026/10/Sapori-outdoor.png",
+    "sourceUrl": "https://saporimontclair.com/"
+  },
+  "osm-node-3743804456": {
+    "name": "Sabor Unido",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/159353_website/sabor.jpg",
+    "sourceUrl": "https://saborunido.com/"
+  },
+  "osm-node-4633791709": {
+    "name": "Motorcycle Mall",
+    "imageUrl": "https://www.motorcyclemall.com/images/motorcyclemall-logo-fb.png",
+    "sourceUrl": "https://www.motorcyclemall.com/"
+  },
+  "osm-node-4837022658": {
+    "name": "Antika Grill",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/196597_website_v1/share_image.jpg",
+    "sourceUrl": "https://antikagrill.com/"
+  },
+  "osm-node-4837022982": {
+    "name": "Java Love",
+    "imageUrl": "https://javaloveroasters.com/cdn/shop/files/Javalove-R1.jpg?v=1754597411",
+    "sourceUrl": "https://javaloveroasters.com/"
+  },
+  "osm-node-4837023081": {
+    "name": "Sweet Kitchen",
+    "imageUrl": "https://static.wixstatic.com/media/619c23_93ea999adbac414c8412fb3435bc0f21%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/619c23_93ea999adbac414c8412fb3435bc0f21%7Emv2.jpg",
+    "sourceUrl": "https://www.sweetkitchenmontclair.com/"
+  },
+  "osm-node-4837023082": {
+    "name": "Seoul Bistro",
+    "imageUrl": "https://cdn.prod.website-files.com/67d0999aa4116f9cab713e74/67d0a44fd5f7ee350e01df5d_Web%201920%20%E2%80%93%202.jpg",
+    "sourceUrl": "https://www.seoulbistronj.com/"
+  },
+  "osm-node-4837023083": {
+    "name": "Golden River",
+    "imageUrl": "https://static.hungerrush.com/menufy/width=1920,height=1080,fit=scale-down,format=auto/636512879058476308+37176.png",
+    "sourceUrl": "https://www.goldenrivermontclairnj.com/"
+  },
+  "osm-node-4837023085": {
+    "name": "Rocky's Crystals & Minerals",
+    "imageUrl": "https://www.rockyscrystalsonline.com/cdn/shop/files/labradoritecabo_1200x1200.jpg?v=1614716323",
+    "sourceUrl": "https://www.rockyscrystalsonline.com/"
+  },
+  "osm-node-4837099592": {
+    "name": "Jersey Boys Barbershop",
+    "imageUrl": "https://img1.wsimg.com/isteam/stock/WVPGn3g",
+    "sourceUrl": "https://jerseyboysbarber.com/"
+  },
+  "osm-node-4837099594": {
+    "name": "Mesob Ethiopian",
+    "imageUrl": "https://mesobrestaurant.com/images/og-mesob.jpg",
+    "sourceUrl": "https://mesobrestaurant.com/"
+  },
+  "osm-node-4837099596": {
+    "name": "Just Kidding Around",
+    "imageUrl": "https://cdn.shopify.com/s/files/1/0016/2745/5559/files/JKA-logo-forwebsite-temp.png?height=628&pad_color=ffffff&v=1613741505&width=1200",
+    "sourceUrl": "https://jkatoys.com/"
+  },
+  "osm-node-4837099613": {
+    "name": "L&B Healthy Pet Markets",
+    "imageUrl": "https://dhgf5mcbrms62.cloudfront.net/111977881/global/t6PV06a-1200x1200.webp",
+    "sourceUrl": "https://lbhealthypetmarkets.com/"
+  },
+  "osm-node-4837099618": {
+    "name": "The Connect Clothing Store",
+    "imageUrl": "https://theconnectclothingstore.com/cdn/shop/files/connect-clothing-og-1200x628.png?v=1792600618",
+    "sourceUrl": "https://theconnectclothingstore.com/"
+  },
+  "osm-node-4837099821": {
+    "name": "Haus of Hilights",
+    "imageUrl": "https://static.wixstatic.com/media/cc3525_12f4191a687a408d856e52b9e63bde28%7Emv2.png/v1/fit/w_2500,h_1330,al_c/cc3525_12f4191a687a408d856e52b9e63bde28%7Emv2.png",
+    "sourceUrl": "https://www.hausofhilights.com/"
+  },
+  "osm-node-4837099823": {
+    "name": "V.Sosa Grooming Bar",
+    "imageUrl": "https://www.vsosagroomingbar.com/wp-content/uploads/2020/01/VSosa-Grooming-Bar-Montclair-NJ-300x300.jpg",
+    "sourceUrl": "https://www.vsosagroomingbar.com/"
+  },
+  "osm-node-4837099825": {
+    "name": "Cameron Animal Hospital",
+    "imageUrl": "https://cameronanimalhospitalnj.com/wp-content/uploads/2024/10/Veterinarian-and-animal-hospital-in-Montclair-NJ.jpg",
+    "sourceUrl": "https://cameronanimalhospitalnj.com/"
+  },
+  "osm-node-4837099828": {
+    "name": "Diamond Cycle",
+    "imageUrl": "https://www.sefiles.net/merchant/2796/images/site/DiamondCycleBikeSki5.jpg",
+    "sourceUrl": "https://www.diamondcycle.com/"
+  },
+  "osm-node-4837099845": {
+    "name": "Ah'Pizz Montclair",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/122103_website_v1/social_share_img.jpg",
+    "sourceUrl": "https://ahpizzmontclair.com/"
+  },
+  "osm-node-6914077718": {
+    "name": "Martin’s",
+    "imageUrl": "https://irp.cdn-website.com/fe3dd4cc/dms3rep/multi/opt/Martin-s+logo+new+1200-1920w.png",
+    "sourceUrl": "https://www.martinshfs.com/"
+  },
+  "osm-node-7320794529": {
+    "name": "Clementina",
+    "imageUrl": "https://clementinamontclair.com/images/hero.jpg",
+    "sourceUrl": "https://clementinamontclair.com/"
+  },
+  "osm-node-7320796322": {
+    "name": "Lalvay Nails & Spa",
+    "imageUrl": "https://assets.cdn.filesafe.space/F53QnYvw7KB6D7anCCWz/media/684ce4a651e5e5b420e0b298.png",
+    "sourceUrl": "https://lalvaynails.salon/"
+  },
+  "osm-node-7320801047": {
+    "name": "Bijoux French Pastry",
+    "imageUrl": "https://www.bijouxpastry.com/uploads/b/53c4f0a0-961c-11eb-87c5-0717e6afdc8f/Fancy%20B.jpg",
+    "sourceUrl": "https://www.bijouxpastry.com/"
+  },
+  "osm-node-7320801048": {
+    "name": "Fresco da Franco",
+    "imageUrl": "https://cdn.prod.website-files.com/64b048ea8c3b609915ebe27b/6516e06c6aad1b05aca29b3f_IMG_8114.webp",
+    "sourceUrl": "https://www.frescodafranco.com/"
+  },
+  "osm-node-7320801485": {
+    "name": "Serket Pharmacy",
+    "imageUrl": "https://static.wixstatic.com/media/36aa76_5f1b9a7ae0844139a53fe7ddb6d96861%7Emv2.png/v1/fit/w_2500,h_1330,al_c/36aa76_5f1b9a7ae0844139a53fe7ddb6d96861%7Emv2.png",
+    "sourceUrl": "https://www.serketpharmacy.com/"
+  },
+  "osm-node-7320801486": {
+    "name": "Noellery",
+    "imageUrl": "https://www.noellery.com/cdn/shop/files/black_078d6860-4e5b-4f67-802d-0ea310a52b9a.png?v=1692128444",
+    "sourceUrl": "https://www.noellery.com/"
+  },
+  "osm-node-7320801539": {
+    "name": "The Wooly Camel",
+    "imageUrl": "https://img1.wsimg.com/isteam/getty/1726661181",
+    "sourceUrl": "https://thewoolycamel.com/"
+  },
+  "osm-node-7320801556": {
+    "name": "Gioia Mia",
+    "imageUrl": "https://images.getbento.com/accounts/39a4dd4cf653beb2ad711d47f5607bee/media/images/60521gioia-mia_Logo.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=887b42&pad=100",
+    "sourceUrl": "https://www.gioiamianj.com/"
+  },
+  "osm-node-7837856419": {
+    "name": "Roast'd Coffee",
+    "imageUrl": "https://roastd.coffee/cdn/shop/files/Logo-FINAL_RGB_1200x1200.png?v=1614286298",
+    "sourceUrl": "https://roastd.coffee/"
+  },
+  "osm-node-7902927059": {
+    "name": "Giovanni Pizza & Grill",
+    "imageUrl": "https://mypizza-assets-production.imgix.net/url-preview-background.png?mark64=aHR0cHM6Ly9hc3NldHMuaW1naXgubmV0L350ZXh0P2g9NDEwJnR4dDY0PVIwbFBWa0ZPVGtrZ1VFbGFXa0VnSmlCSFVrbE1UQSUzRCUzRCZ0eHQtY29sb3I9d2hpdGUmdHh0LWZvbnQ9QXJpYWwtQmxhY2smdHh0LXNpemU9NzUmdz04NDA%3D&mark-x=86&mark-y=180",
+    "sourceUrl": "https://www.giovannipizzamenu.com/"
+  },
+  "osm-node-8047587649": {
+    "name": "Paper Plane Coffee",
+    "imageUrl": "https://www.paperplanecoffee.com/cdn/shop/files/SOCIALSHARE.jpg?v=1732642429",
+    "sourceUrl": "https://www.paperplanecoffee.com/"
+  },
+  "osm-node-8201651268": {
+    "name": "Greater Essex Counseling Services",
+    "imageUrl": "https://greateressexnj.com/wp-content/uploads/2021/01/geclogo.png",
+    "sourceUrl": "https://greateressexnj.com/"
+  },
+  "osm-node-8392425454": {
+    "name": "Queen Pizza",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/aed75480-1d5a-4dc8-84bf-e760a4714a43/f0bdba66-9253-48ba-a609-a8df57fbb028.jpg",
+    "sourceUrl": "https://queenpizzanewark.com/"
+  },
+  "osm-node-889040270": {
+    "name": "Village Marketplace",
+    "imageUrl": "https://villagemarketplacenj.com/wp-content/uploads/2026/03/Village_Marketplace_specials.png",
+    "sourceUrl": "https://villagemarketplacenj.com/"
+  },
+  "osm-node-8999402017": {
+    "name": "Antik Greek Kitchen",
+    "imageUrl": "https://static.spotapps.co/website_images/ab_websites/277783_website_v1/main.jpg",
+    "sourceUrl": "https://antikgreekkitchen.com/"
+  },
+  "osm-node-8999675482": {
+    "name": "Fairfield Farms",
+    "imageUrl": "https://irp.cdn-website.com/c5260d0a/dms3rep/multi/opt/Open+Graph-1920w.jpg",
+    "sourceUrl": "https://www.fairfieldfarms.net/"
+  },
+  "osm-node-9676480656": {
+    "name": "Ricciardi Enterprises",
+    "imageUrl": "https://ricciardienterprisesinc.com/assets/images/authors/author.png",
+    "sourceUrl": "https://ricciardienterprisesinc.com/"
+  },
+  "osm-node-9682486214": {
+    "name": "Anthony Paterno Air Duct Cleaning",
+    "imageUrl": "https://anthonypaternoairductcleaning.com/wp-content/uploads/2022/05/inside-edition-logo-BEC2DF2FE2-seeklogo.com_.png",
+    "sourceUrl": "https://anthonypaternoairductcleaning.com/"
+  },
+  "osm-node-9684875265": {
+    "name": "Elis Motors",
+    "imageUrl": "https://www.elismotorscorp.com/Dealer-Websites/ELIS-MOTORS-CORP-NJ/images/sharingLogoImg_145.png",
+    "sourceUrl": "https://www.elismotorscorp.com/"
+  },
+  "osm-node-9697831318": {
+    "name": "Salon 121",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/50a3fa8a-c684-4b2e-b4e4-7ec2b3e965ff/F53315EE-32B1-4A75-8807-037C6E2F4161.jpeg",
+    "sourceUrl": "https://salon121mc.com/"
+  },
+  "osm-node-9815338997": {
+    "name": "Bloomfield Best Bagels",
+    "imageUrl": "https://www.fbgcdn.com/pictures/fa23ae0a-d82c-48fe-87b7-277166690152.jpg",
+    "sourceUrl": "https://www.orderbloomfieldbagels.com/"
+  },
+  "osm-node-9934396967": {
+    "name": "Alli Surgical Associates",
+    "imageUrl": "https://allisurgicalassociates.weebly.com/uploads/1/2/5/3/125357661/published/pic_1.jpg?250",
+    "sourceUrl": "https://allisurgicalassociates.weebly.com/"
+  },
+  "osm-way-1180286546": {
+    "name": "Tacos La Gringa Broad St",
+    "imageUrl": "https://www.fbgcdn.com/pictures/c76281d9-01f5-4301-9634-771ccff7818f.jpg",
+    "sourceUrl": "https://www.tacoslagringabroadst.com/"
+  },
+  "osm-way-1180292433": {
+    "name": "Omnitherapy Center",
+    "imageUrl": "https://img1.wsimg.com/isteam/stock/9177",
+    "sourceUrl": "https://omnitherapycenter.com/"
+  },
+  "osm-way-1289150701": {
+    "name": "Dee's JFK Service",
+    "imageUrl": "https://le-cdn.hibuwebsites.com/b058087e4a7b4c96a7c9e84f69256544/dms3rep/multi/opt/100-1920w.jpg",
+    "sourceUrl": "https://www.deesautoservice.com/"
+  },
+  "osm-way-1319342007": {
+    "name": "The Order",
+    "imageUrl": "https://www.theordernj.com/uploads/b/659cc480-66e2-11ea-8fc9-51300952c5c1/NEW%20LOGO%20THE%20ORDER%202025-2-JPG.jpeg",
+    "sourceUrl": "https://www.theordernj.com/"
+  },
+  "osm-way-1350328359": {
+    "name": "Well Pet Animal Hospital",
+    "imageUrl": "https://www.wellpetanimalhospital.com/uploads/6/0/9/4/6094657/published/wpahlogolong.png?1593003330",
+    "sourceUrl": "https://www.wellpetanimalhospital.com/"
+  },
+  "osm-way-1427734201": {
+    "name": "Perla Oyster Bar",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/049720ca-7ed7-4a9a-b8d2-57d57df59ae2/IMG_2534.jpg",
+    "sourceUrl": "https://perlanj.com/"
+  },
+  "osm-way-1484419752": {
+    "name": "El Cafetal",
+    "imageUrl": "https://api.elcafetalnw.com/v1/media/m/c3a4f1a18e3e1169b80ae75889450263fc9bc4a33d75c848b6fec33f415ca5c7/logo-md.webp",
+    "sourceUrl": "https://elcafetalnw.com/"
+  },
+  "osm-way-1499599372": {
+    "name": "Truck Body East",
+    "imageUrl": "https://truckbodyeast.com/wp-content/uploads/2025/03/truck-collision-repairs.jpg",
+    "sourceUrl": "https://truckbodyeast.com/"
+  },
+  "osm-way-1526401073": {
+    "name": "Stephanie's BBQ III",
+    "imageUrl": "https://img1.wsimg.com/isteam/ip/81b27683-b0df-42b3-aba1-f7024b5269e1/spare%20ribs.jpg",
+    "sourceUrl": "https://stephaniesbbq.net/"
+  },
+  "osm-way-1553550378": {
+    "name": "Montclair Orthodontics",
+    "imageUrl": "https://s48650.pcdn.co/wp-content/uploads/sites/124/2026/04/Website_Theme_1-scaled-1-1600x667.jpg.optimal.jpg",
+    "sourceUrl": "https://montclair-orthodontics.com/"
+  },
+  "osm-way-381160770": {
+    "name": "La Rocca Osteria",
+    "imageUrl": "https://cdn.prod.website-files.com/68abe6b6fa1ac476b06c89b7/68b147b6c9bb3f248585e82b_Group%2042.png",
+    "sourceUrl": "https://laroccaosteria.com/"
+  },
+  "osm-way-416291120": {
+    "name": "Jimenez Tobacco",
+    "imageUrl": "https://i.vimeocdn.com/video/1703264894-dd003022b9ef42a0a3d7417c0f099a4179b4f5b1ce633986184d5eec45a1b286-d_1280x720?r=pad",
+    "sourceUrl": "https://jimeneztobacco.com/"
+  },
+  "osm-way-436709137": {
+    "name": "Playball Restaurant",
+    "imageUrl": "https://static.hungerrush.com/menufy/width=1920,height=1080,fit=scale-down,format=auto/638639062650461915+1564297.png",
+    "sourceUrl": "https://www.playballusarestaurant.com/"
+  },
+  "osm-way-440171310": {
+    "name": "Las Canastillas",
+    "imageUrl": "https://restaurantesalvadorenonj.com/images/social/og-image.jpg",
+    "sourceUrl": "https://restaurantesalvadorenonj.com/es"
+  },
+  "osm-way-474732152": {
+    "name": "Verona Inn",
+    "imageUrl": "https://images.getbento.com/MIy6N0KCQAubmdt3954U_logo.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
+    "sourceUrl": "https://www.veronainn.com/"
+  },
+  "osm-way-491624285": {
+    "name": "Vanity Salon",
+    "imageUrl": "https://vanitysalonnj.com/wp-content/uploads/2024/10/Voted-Best-Hair-Salon-In-Montclair-NJ-For-Haircuts-Balayage-Extensions-Keratin-Treatments.jpg",
+    "sourceUrl": "https://vanitysalonnj.com/"
+  },
+  "osm-way-491624286": {
+    "name": "Pazzazed Gift & Home",
+    "imageUrl": "https://pazzazed.com/cdn/shop/files/Pazzazed_logo_2B_7.6.2020_1200x1200.png?v=1614766462",
+    "sourceUrl": "https://pazzazed.com/"
+  },
+  "osm-way-771922808": {
+    "name": "Nori Sushi",
+    "imageUrl": "https://imagedelivery.net/9lr8zq_Jvl7h6OFWqEi9IA/43c9beb1-260f-4470-a9d8-f937379ee900/public",
+    "sourceUrl": "https://www.norisushinj.com/"
+  },
+  "osm-way-973968296": {
+    "name": "The Landmark",
+    "imageUrl": "https://images.getbento.com/accounts/10e3320b30cdda72d7e7e1bd26dae86f/media/images/26623logo.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=000&pad=100",
+    "sourceUrl": "https://www.landmarklivingston.com/"
+  }
+}

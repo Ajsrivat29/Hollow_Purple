@@ -1,0 +1,190 @@
+/**
+ * National and large regional chains excluded from the directory.
+ *
+ * Edit freely. Matching is case-insensitive, ignores punctuation, and only
+ * matches at the START of a business name (after an optional leading "The"),
+ * so "Subway" hides "Subway" and "Subway Restaurants" but not "Sal's Subway Deli".
+ * Add alternate spellings as separate entries.
+ */
+export const CHAIN_NAMES: string[] = [
+  "16 Handles",
+  "Amazing Savings",
+  "Bareburger",
+  "Chip City Cookies",
+  "Evolve Med Spa",
+  "Grace Loves Lace",
+  "Hummus Republic",
+  "Oasis Orthopedic & Spine",
+  "Playa Taqueria",
+  "Qahwah House",
+  "Ricciardi Brothers",
+  "Salad House",
+  "Schweiger Dermatology Group",
+  "The Learning Experience",
+  "The NOW Massage",
+  "Venture Studios",
+  "Yaya Tea",
+  "Blaze Pizza",
+  "Cap't Loui",
+  "ChillRx Cryotherapy",
+  "PJ's Coffee",
+  "Pigtails & Crewcuts",
+  "The Shade Store",
+  "The Tile Shop",
+  // Pharmacies & health
+  "CVS",
+  "Walgreens",
+  "Rite Aid",
+  "Duane Reade",
+  "CityMD",
+  "AFC Urgent Care",
+  "MedExpress",
+  "Concentra",
+  "Quest Diagnostics",
+  "Labcorp",
+  "Aspen Dental",
+  "Bright Now! Dental",
+  "Pearle Vision",
+  "LensCrafters",
+
+  // Groceries & big box
+  "ShopRite",
+  "Stop & Shop",
+  "Whole Foods",
+  "Trader Joe's",
+  "Wegmans",
+  "Acme Markets",
+  "Kings Food Markets",
+  "Aldi",
+  "Lidl",
+  "Costco",
+  "BJ's Wholesale",
+  "Target",
+  "Walmart",
+  "Home Depot",
+  "Lowe's",
+  "Best Buy",
+  "Staples",
+  "Petco",
+  "PetSmart",
+  "Barnes & Noble",
+  "Bed Bath & Beyond",
+  "HomeGoods",
+  "Marshalls",
+  "TJ Maxx",
+  "T.J. Maxx",
+  "Kohl's",
+  "Macy's",
+  "Nordstrom",
+  "Bloomingdale's",
+  "Ulta",
+  "Sephora",
+  "Bath & Body Works",
+  "Gap",
+  "Old Navy",
+  "Banana Republic",
+  "J.Crew",
+  "Nike",
+  "Lululemon",
+  "Dick's Sporting Goods",
+  "7-Eleven",
+  "Wawa",
+  "QuickChek",
+  "Dollar Tree",
+  "Five Below",
+  "GameStop",
+  "Verizon",
+  "AT&T",
+  "T-Mobile",
+  "UPS Store",
+  "FedEx",
+
+  // Food & coffee
+  "Starbucks",
+  "Dunkin",
+  "Dunkin'",
+  "Dunkin Donuts",
+  "McDonald's",
+  "Burger King",
+  "Wendy's",
+  "Taco Bell",
+  "Chipotle",
+  "Subway",
+  "Panera",
+  "Chick-fil-A",
+  "Domino's",
+  "Pizza Hut",
+  "Papa John's",
+  "Little Caesars",
+  "Five Guys",
+  "Shake Shack",
+  "Sweetgreen",
+  "CAVA",
+  "Panda Express",
+  "Popeyes",
+  "KFC",
+  "Dairy Queen",
+  "Baskin-Robbins",
+  "Applebee's",
+  "Olive Garden",
+  "The Cheesecake Factory",
+  "Cheesecake Factory",
+  "P.F. Chang's",
+  "Red Lobster",
+  "TGI Fridays",
+  "Ruby Tuesday",
+  "IHOP",
+  "Denny's",
+  "Buffalo Wild Wings",
+  "Jersey Mike's",
+  "Jimmy John's",
+  "Qdoba",
+  "Wingstop",
+  "Smoothie King",
+  "Tropical Smoothie Cafe",
+  "Auntie Anne's",
+  "Cinnabon",
+  "Crumbl",
+  "Insomnia Cookies",
+  "Kung Fu Tea",
+  "Playa Bowls",
+
+  // Salons & services
+  "Great Clips",
+  "Supercuts",
+  "Sport Clips",
+  "Fantastic Sams",
+  "Drybar",
+  "European Wax Center",
+  "Massage Envy",
+  "Hand & Stone",
+  "Planet Fitness",
+  "Orangetheory",
+  "Jiffy Lube",
+  "Midas",
+  "Meineke",
+  "Pep Boys",
+  "H&R Block",
+];
+
+/** Lowercase, drop accents/punctuation, "&" → "and", collapse spaces. */
+export function normalizeBusinessName(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/['’`.!]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .replace(/^the /, "");
+}
+
+const NORMALIZED_CHAINS = Array.from(new Set(CHAIN_NAMES.map(normalizeBusinessName))).filter(
+  Boolean,
+);
+
+export function isChainName(name: string): boolean {
+  const n = normalizeBusinessName(name);
+  return NORMALIZED_CHAINS.some((c) => n === c || n.startsWith(c + " "));
+}

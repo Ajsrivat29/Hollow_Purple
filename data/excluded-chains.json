@@ -1,0 +1,4692 @@
+[
+ {
+  "name": "Starbucks",
+  "town": "south-orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/1503438754"
+ },
+ {
+  "name": "Dunkin' Donuts",
+  "town": "belleville",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/1727242113"
+ },
+ {
+  "name": "Wendy's",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/1727242127"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/2406539782"
+ },
+ {
+  "name": "Dunkin' Donuts",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/2608931863"
+ },
+ {
+  "name": "Starbucks",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/2608932012"
+ },
+ {
+  "name": "Häagen-Dazs",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/2609735644"
+ },
+ {
+  "name": "Panera Bread",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/2610070898"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/2617883497"
+ },
+ {
+  "name": "Gong Cha",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/2618083025"
+ },
+ {
+  "name": "Rita's Italian Ice",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/2730322786"
+ },
+ {
+  "name": "Smashburger",
+  "town": "west-caldwell",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/3013615189"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/3234611024"
+ },
+ {
+  "name": "Starbucks",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/4630984029"
+ },
+ {
+  "name": "Burger King",
+  "town": "nutley",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/4633791189"
+ },
+ {
+  "name": "McDonald's",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/4633791190"
+ },
+ {
+  "name": "Dunkin' Donuts",
+  "town": "nutley",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/4633794694"
+ },
+ {
+  "name": "Starbucks",
+  "town": "nutley",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/4633802571"
+ },
+ {
+  "name": "Playa Bowls",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/4837022667"
+ },
+ {
+  "name": "Starbucks",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/4837022855"
+ },
+ {
+  "name": "Dunkin' Donuts",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/4837099868"
+ },
+ {
+  "name": "Popeyes",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/4837099869"
+ },
+ {
+  "name": "Starbucks",
+  "town": "west-caldwell",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/4984793943"
+ },
+ {
+  "name": "Qdoba",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/5005273954"
+ },
+ {
+  "name": "The Halal Guys",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/5005273955"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/5005273957"
+ },
+ {
+  "name": "Blaze Pizza",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/5005273958"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "south-orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/5110306421"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/5274424421"
+ },
+ {
+  "name": "Starbucks",
+  "town": "maplewood",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/5290790127"
+ },
+ {
+  "name": "Sarku Japan",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/5737138804"
+ },
+ {
+  "name": "Popeyes",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/5737138805"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/6040041187"
+ },
+ {
+  "name": "Wendy's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/6040118687"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/6040128293"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/6266793183"
+ },
+ {
+  "name": "Starbucks",
+  "town": "fairfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/6524987745"
+ },
+ {
+  "name": "McDonald's",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/6844930057"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/6991087099"
+ },
+ {
+  "name": "Domino's",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/7671121019"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/8392396743"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/8392407750"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/8392443192"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/8392461226"
+ },
+ {
+  "name": "Dunkin’",
+  "town": "fairfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/8999009317"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "livingston",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/9013554216"
+ },
+ {
+  "name": "Shake Shack",
+  "town": "livingston",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/9013562670"
+ },
+ {
+  "name": "Blimpie",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/9038219601"
+ },
+ {
+  "name": "Subway",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/9335326606"
+ },
+ {
+  "name": "Qdoba",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/9812716225"
+ },
+ {
+  "name": "Legal Sea Foods",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716226"
+ },
+ {
+  "name": "The Cheesecake Factory",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/9812716230"
+ },
+ {
+  "name": "Starbucks",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/9812716239"
+ },
+ {
+  "name": "McDonald's",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/9815382439"
+ },
+ {
+  "name": "Ruth's Chris Steak House",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/9876561794"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/9876672126"
+ },
+ {
+  "name": "Auntie Anne's",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/9876672127"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/10176103745"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/10178423957"
+ },
+ {
+  "name": "Kung Fu Tea",
+  "town": "millburn",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/10224841984"
+ },
+ {
+  "name": "Dunkin",
+  "town": "verona",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/10287704531"
+ },
+ {
+  "name": "Chipotle",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/10862763568"
+ },
+ {
+  "name": "Starbucks",
+  "town": "glen-ridge",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11163134605"
+ },
+ {
+  "name": "Sweetgreen",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11225615372"
+ },
+ {
+  "name": "Jersey Mike's Subs",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11229740804"
+ },
+ {
+  "name": "Kung Fu Tea",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11234760787"
+ },
+ {
+  "name": "Subway",
+  "town": "cedar-grove",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11244166472"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11245879053"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11247306367"
+ },
+ {
+  "name": "Baskin-Robbins",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11247306368"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "irvington",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11308441682"
+ },
+ {
+  "name": "Wingstop",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11308441683"
+ },
+ {
+  "name": "KFC",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11308441688"
+ },
+ {
+  "name": "Popeyes",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11308441714"
+ },
+ {
+  "name": "McDonald's",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11308498678"
+ },
+ {
+  "name": "Papa John's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11343840327"
+ },
+ {
+  "name": "IHOP",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11343840338"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11343840345"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11343871872"
+ },
+ {
+  "name": "Wendy's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11343907393"
+ },
+ {
+  "name": "Taco Bell",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11343907397"
+ },
+ {
+  "name": "California Pizza Kitchen",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/11402447821"
+ },
+ {
+  "name": "Auntie Anne's",
+  "town": "livingston",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11402447855"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11402503317"
+ },
+ {
+  "name": "Cinnabon",
+  "town": "livingston",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11403682627"
+ },
+ {
+  "name": "Popeyes",
+  "town": "livingston",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11403682651"
+ },
+ {
+  "name": "Starbucks",
+  "town": "livingston",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11403699733"
+ },
+ {
+  "name": "Domino's",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11406853599"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11503856076"
+ },
+ {
+  "name": "KFC",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11503856078"
+ },
+ {
+  "name": "Subway",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11504279915"
+ },
+ {
+  "name": "Carvel",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/11504279927"
+ },
+ {
+  "name": "Golden Krust",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/11631844240"
+ },
+ {
+  "name": "Popeyes",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11631844241"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "maplewood",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11636758802"
+ },
+ {
+  "name": "Blimpie",
+  "town": "maplewood",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/11636758803"
+ },
+ {
+  "name": "Burger King",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/11866969861"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "west-orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11866969862"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12177676107"
+ },
+ {
+  "name": "Domino's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12194965412"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12194965436"
+ },
+ {
+  "name": "Chipotle",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12199554838"
+ },
+ {
+  "name": "The Habit Burger Grill",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/12199556482"
+ },
+ {
+  "name": "Papa John's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12199646739"
+ },
+ {
+  "name": "Jersey Mike's Subs",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12199649962"
+ },
+ {
+  "name": "Pizza Hut",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12199673826"
+ },
+ {
+  "name": "Carvel",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/12199696350"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "belleville",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12205143216"
+ },
+ {
+  "name": "Panera Bread",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12207605367"
+ },
+ {
+  "name": "Smashburger",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/12207676467"
+ },
+ {
+  "name": "Popeyes",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12207685944"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12207907611"
+ },
+ {
+  "name": "Wingstop",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12214523806"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12216105239"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12244832657"
+ },
+ {
+  "name": "Starbucks",
+  "town": "roseland",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12270083195"
+ },
+ {
+  "name": "Jersey Mike's Subs",
+  "town": "roseland",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12270083196"
+ },
+ {
+  "name": "McDonald's",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12286202666"
+ },
+ {
+  "name": "McDonald's",
+  "town": "orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12286220825"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12357348100"
+ },
+ {
+  "name": "KFC",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12456143363"
+ },
+ {
+  "name": "Burger King",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12459493454"
+ },
+ {
+  "name": "Popeyes",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12459493455"
+ },
+ {
+  "name": "IHOP",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12619246388"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12633580481"
+ },
+ {
+  "name": "Panera Bread",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12707846800"
+ },
+ {
+  "name": "Cold Stone Creamery",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/12707858339"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12736530112"
+ },
+ {
+  "name": "Wendy's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12736538241"
+ },
+ {
+  "name": "Pizza Hut",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12736546484"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "east-orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12872490949"
+ },
+ {
+  "name": "Subway",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12872490950"
+ },
+ {
+  "name": "KFC",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12872490953"
+ },
+ {
+  "name": "Popeyes",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12872490954"
+ },
+ {
+  "name": "Red Mango",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/12884545965"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/12884658841"
+ },
+ {
+  "name": "Five Guys Burgers and Fries",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/12920200051"
+ },
+ {
+  "name": "Subway",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/13128296676"
+ },
+ {
+  "name": "Wingstop",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/13128364684"
+ },
+ {
+  "name": "Blimpie",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/13128364685"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/13330607002"
+ },
+ {
+  "name": "Papa John's",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/13458918214"
+ },
+ {
+  "name": "Wingstop",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/13745823622"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "nutley",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/13827774268"
+ },
+ {
+  "name": "Chick-fil-A",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/13859709654"
+ },
+ {
+  "name": "Starbucks",
+  "town": "livingston",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/14020053728"
+ },
+ {
+  "name": "Carvel",
+  "town": "nutley",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/14067258743"
+ },
+ {
+  "name": "Domino's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/14071235695"
+ },
+ {
+  "name": "Wendy's",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/14077194617"
+ },
+ {
+  "name": "Playa Bowls",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/14085579313"
+ },
+ {
+  "name": "Lenwich",
+  "town": "montclair",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/14086063939"
+ },
+ {
+  "name": "Smoothie King",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/14086195737"
+ },
+ {
+  "name": "Cold Stone Creamery",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/14089015693"
+ },
+ {
+  "name": "Raising Cane's",
+  "town": "fairfield",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "node/14090452229"
+ },
+ {
+  "name": "Starbucks",
+  "town": "fairfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/14090452230"
+ },
+ {
+  "name": "Gong Cha",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/14098050085"
+ },
+ {
+  "name": "Starbucks",
+  "town": "west-orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/14102488890"
+ },
+ {
+  "name": "Panera Bread",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/14102501629"
+ },
+ {
+  "name": "Rita's Italian Ice",
+  "town": "irvington",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/14137901197"
+ },
+ {
+  "name": "Starbucks",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/14202494902"
+ },
+ {
+  "name": "Taco Bell",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "node/14307781047"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/14368763849"
+ },
+ {
+  "name": "McDonald's",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/117435072"
+ },
+ {
+  "name": "Benihana",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/255267688"
+ },
+ {
+  "name": "Wendy's",
+  "town": "millburn",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/255312536"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/386947288"
+ },
+ {
+  "name": "Applebee's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/389068261"
+ },
+ {
+  "name": "Dunkin' Donuts",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/415936679"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/416637906"
+ },
+ {
+  "name": "Sonic",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/418202122"
+ },
+ {
+  "name": "Checkers",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/418876322"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/418878553"
+ },
+ {
+  "name": "Wendy's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/418878989"
+ },
+ {
+  "name": "IHOP",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/420024199"
+ },
+ {
+  "name": "Jollibee",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/420024200"
+ },
+ {
+  "name": "White Castle",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/429485187"
+ },
+ {
+  "name": "Wendy's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/430874820"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/431329428"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/434931345"
+ },
+ {
+  "name": "Taco Bell",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/440153677"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/440281369"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/444506567"
+ },
+ {
+  "name": "White Castle",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/444612076"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/445145966"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/445847754"
+ },
+ {
+  "name": "Burger King",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/445849933"
+ },
+ {
+  "name": "Domino's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/446035184"
+ },
+ {
+  "name": "Wingstop",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/446038282"
+ },
+ {
+  "name": "KFC",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/446706640"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "newark",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/447230574"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/525621806"
+ },
+ {
+  "name": "Burger King",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/593238221"
+ },
+ {
+  "name": "McDonald's",
+  "town": "newark",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/604691105"
+ },
+ {
+  "name": "McDonald's",
+  "town": "fairfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/622045909"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "fairfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/622125738"
+ },
+ {
+  "name": "Taco Bell",
+  "town": "orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/712659838"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/712659843"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "caldwell",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/725214796"
+ },
+ {
+  "name": "Taco Bell",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/727878634"
+ },
+ {
+  "name": "The Original Pancake House",
+  "town": "west-caldwell",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/864672854"
+ },
+ {
+  "name": "Starbucks",
+  "town": "livingston",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/973968269"
+ },
+ {
+  "name": "Dunkin Donuts",
+  "town": "cedar-grove",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1094391543"
+ },
+ {
+  "name": "McDonald's",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1102721741"
+ },
+ {
+  "name": "Wingstop",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1162563611"
+ },
+ {
+  "name": "Wendy's",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1201574967"
+ },
+ {
+  "name": "Starbucks",
+  "town": "belleville",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1202455113"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1202455662"
+ },
+ {
+  "name": "Dairy Queen",
+  "town": "irvington",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1210549903"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "irvington",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1210549904"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "irvington",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1220377704"
+ },
+ {
+  "name": "Popeyes",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1220377707"
+ },
+ {
+  "name": "Subway",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1230950927"
+ },
+ {
+  "name": "White Castle",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/1230966808"
+ },
+ {
+  "name": "IHOP",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1238387562"
+ },
+ {
+  "name": "Taco Bell",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1238458603"
+ },
+ {
+  "name": "Subway",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1239672683"
+ },
+ {
+  "name": "Popeyes",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1239672684"
+ },
+ {
+  "name": "IHOP",
+  "town": "irvington",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1248236230"
+ },
+ {
+  "name": "TGI Fridays",
+  "town": "west-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1249514082"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "irvington",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1251068843"
+ },
+ {
+  "name": "Popeyes",
+  "town": "bloomfield",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1318160704"
+ },
+ {
+  "name": "Domino's",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1320114170"
+ },
+ {
+  "name": "Wendy's",
+  "town": "belleville",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1323872472"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "belleville",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1323872818"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "bloomfield",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1426877033"
+ },
+ {
+  "name": "White Castle",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "brand:wikidata",
+  "osm": "way/1443974080"
+ },
+ {
+  "name": "Popeyes",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1443974087"
+ },
+ {
+  "name": "Burger King",
+  "town": "east-orange",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1499370204"
+ },
+ {
+  "name": "Wendy's",
+  "town": "west-caldwell",
+  "category": "restaurants",
+  "reason": "blocklist",
+  "osm": "way/1516732928"
+ },
+ {
+  "name": "Dunkin'",
+  "town": "nutley",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1526194762"
+ },
+ {
+  "name": "Starbucks",
+  "town": "west-orange",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "way/1550490879"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "millburn",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/1028013248"
+ },
+ {
+  "name": "Walgreens",
+  "town": "belleville",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/1727242106"
+ },
+ {
+  "name": "Walgreens",
+  "town": "west-caldwell",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/3482497499"
+ },
+ {
+  "name": "Walgreens",
+  "town": "east-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/4485768288"
+ },
+ {
+  "name": "Rite Aid",
+  "town": "east-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/4485772793"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "nutley",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/4633798173"
+ },
+ {
+  "name": "Rite Aid",
+  "town": "south-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/5584975733"
+ },
+ {
+  "name": "Walgreens",
+  "town": "newark",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/6231153142"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "montclair",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/7671121017"
+ },
+ {
+  "name": "Walgreens",
+  "town": "irvington",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/11308441695"
+ },
+ {
+  "name": "Walgreens",
+  "town": "verona",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/11867486865"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "livingston",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/12193782934"
+ },
+ {
+  "name": "Walgreens",
+  "town": "roseland",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/12270083200"
+ },
+ {
+  "name": "Walgreens",
+  "town": "millburn",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/12968860111"
+ },
+ {
+  "name": "AFC Urgent Care West Orange",
+  "town": "west-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/13619239388"
+ },
+ {
+  "name": "LabCorp",
+  "town": "montclair",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/14086354450"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "west-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/14102488889"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "montclair",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/327172086"
+ },
+ {
+  "name": "Walgreen's",
+  "town": "newark",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/374350762"
+ },
+ {
+  "name": "Montclair Pharmacy",
+  "town": "montclair",
+  "category": "medical",
+  "reason": "brand:wikidata",
+  "osm": "way/398216899"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "west-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/427293377"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "bloomfield",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/693398635"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "cedar-grove",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1094379993"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "cedar-grove",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1094390974"
+ },
+ {
+  "name": "CityMD",
+  "town": "bloomfield",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1238417713"
+ },
+ {
+  "name": "AFC Urgent Care",
+  "town": "belleville",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1323867119"
+ },
+ {
+  "name": "Acme",
+  "town": "montclair",
+  "category": "medical",
+  "reason": "brand:wikidata",
+  "osm": "node/14085874707"
+ },
+ {
+  "name": "Retro Fitness",
+  "town": "montclair",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/4837022857"
+ },
+ {
+  "name": "Planet Fitness",
+  "town": "fairfield",
+  "category": "fitness",
+  "reason": "blocklist",
+  "osm": "node/8999706811"
+ },
+ {
+  "name": "Planet Fitness",
+  "town": "irvington",
+  "category": "fitness",
+  "reason": "blocklist",
+  "osm": "node/9038219602"
+ },
+ {
+  "name": "Club Pilates",
+  "town": "millburn",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/9371390579"
+ },
+ {
+  "name": "SoulCycle",
+  "town": "millburn",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/9371390583"
+ },
+ {
+  "name": "Crunch Fitness",
+  "town": "verona",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/10585441085"
+ },
+ {
+  "name": "SafeSplash Swim School",
+  "town": "cedar-grove",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/10867287075"
+ },
+ {
+  "name": "Anytime Fitness",
+  "town": "montclair",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/11229106193"
+ },
+ {
+  "name": "Blink Fitness",
+  "town": "newark",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/12195195768"
+ },
+ {
+  "name": "Planet Fitness",
+  "town": "newark",
+  "category": "fitness",
+  "reason": "blocklist",
+  "osm": "node/13110630601"
+ },
+ {
+  "name": "Planet Fitness",
+  "town": "belleville",
+  "category": "fitness",
+  "reason": "blocklist",
+  "osm": "node/13128364683"
+ },
+ {
+  "name": "Club Pilates",
+  "town": "montclair",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/14086063072"
+ },
+ {
+  "name": "Rumble",
+  "town": "montclair",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/14086063079"
+ },
+ {
+  "name": "The Bar Method",
+  "town": "montclair",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/14090029524"
+ },
+ {
+  "name": "THE MAX Challenge",
+  "town": "montclair",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "node/14097834934"
+ },
+ {
+  "name": "YMCA",
+  "town": "livingston",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "way/487846769"
+ },
+ {
+  "name": "YMCA",
+  "town": "east-orange",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "way/753331673"
+ },
+ {
+  "name": "Bowlero",
+  "town": "belleville",
+  "category": "arts",
+  "reason": "brand:wikidata",
+  "osm": "way/1102721743"
+ },
+ {
+  "name": "Powerhouse Gym",
+  "town": "bloomfield",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "way/1202455666"
+ },
+ {
+  "name": "LA Fitness",
+  "town": "west-orange",
+  "category": "fitness",
+  "reason": "brand:wikidata",
+  "osm": "way/1382205210"
+ },
+ {
+  "name": "State Farm",
+  "town": "fairfield",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/8776848718"
+ },
+ {
+  "name": "KPMG",
+  "town": "millburn",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/10946617675"
+ },
+ {
+  "name": "H&R Block",
+  "town": "irvington",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/11308498751"
+ },
+ {
+  "name": "H&R Block",
+  "town": "bloomfield",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/11503856181"
+ },
+ {
+  "name": "State Farm",
+  "town": "newark",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/12191924089"
+ },
+ {
+  "name": "H&R Block",
+  "town": "newark",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/12191924092"
+ },
+ {
+  "name": "Allstate",
+  "town": "belleville",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/12207768400"
+ },
+ {
+  "name": "H&R Block",
+  "town": "belleville",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/12207821378"
+ },
+ {
+  "name": "Jackson Hewitt",
+  "town": "newark",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/13127806890"
+ },
+ {
+  "name": "RE/MAX Professionals",
+  "town": "belleville",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/13128261246"
+ },
+ {
+  "name": "State Farm",
+  "town": "belleville",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/13128261294"
+ },
+ {
+  "name": "Liberty Tax",
+  "town": "east-orange",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/13232920103"
+ },
+ {
+  "name": "United Healthcare",
+  "town": "newark",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/13509764471"
+ },
+ {
+  "name": "H&R Block",
+  "town": "newark",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/14070266607"
+ },
+ {
+  "name": "Farmers Insurance",
+  "town": "newark",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/14071235696"
+ },
+ {
+  "name": "H&R Block",
+  "town": "newark",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/14083927532"
+ },
+ {
+  "name": "Coldwell Banker Realty - Montclair Office",
+  "town": "montclair",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/14084712034"
+ },
+ {
+  "name": "Weichert Realtors - Upper Montclair Office",
+  "town": "montclair",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/14084712042"
+ },
+ {
+  "name": "H&R Block",
+  "town": "newark",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/14085821664"
+ },
+ {
+  "name": "Century 21 Gemini LLC",
+  "town": "montclair",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "node/14088993638"
+ },
+ {
+  "name": "H&R Block",
+  "town": "montclair",
+  "category": "professional",
+  "reason": "blocklist",
+  "osm": "node/14103276106"
+ },
+ {
+  "name": "Block Advisors",
+  "town": "millburn",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "way/256091996"
+ },
+ {
+  "name": "Freeway Insurance",
+  "town": "bloomfield",
+  "category": "professional",
+  "reason": "brand:wikidata",
+  "osm": "way/1319099567"
+ },
+ {
+  "name": "KinderCare",
+  "town": "roseland",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "node/357750353"
+ },
+ {
+  "name": "AMC DINE-IN Essex Green 9",
+  "town": "west-orange",
+  "category": "arts",
+  "reason": "brand:wikidata",
+  "osm": "node/6910638032"
+ },
+ {
+  "name": "The Goddard School",
+  "town": "montclair",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "node/11233131478"
+ },
+ {
+  "name": "Mathnasium",
+  "town": "montclair",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "node/13444638386"
+ },
+ {
+  "name": "School of Rock Montclair",
+  "town": "montclair",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "node/14088935390"
+ },
+ {
+  "name": "Mathnasium",
+  "town": "maplewood",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "way/262434992"
+ },
+ {
+  "name": "Sylvan",
+  "town": "caldwell",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "way/978245152"
+ },
+ {
+  "name": "Montessori Minds",
+  "town": "belleville",
+  "category": "education",
+  "reason": "brand:wikidata",
+  "osm": "way/1429233434"
+ },
+ {
+  "name": "Whole Foods Market",
+  "town": "west-orange",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/857949871"
+ },
+ {
+  "name": "Kings",
+  "town": "verona",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "node/857949885"
+ },
+ {
+  "name": "Trader Joe's",
+  "town": "millburn",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/1028012984"
+ },
+ {
+  "name": "PetSmart",
+  "town": "millburn",
+  "category": "pets",
+  "reason": "blocklist",
+  "osm": "node/1028013461"
+ },
+ {
+  "name": "Staples",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/1844771250"
+ },
+ {
+  "name": "Dollar General",
+  "town": "east-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/2003123746"
+ },
+ {
+  "name": "Bunchers True Value Hardware",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/2618093955"
+ },
+ {
+  "name": "Supercuts",
+  "town": "millburn",
+  "category": "salons",
+  "reason": "blocklist",
+  "osm": "node/2913487199"
+ },
+ {
+  "name": "Massage Envy",
+  "town": "millburn",
+  "category": "salons",
+  "reason": "blocklist",
+  "osm": "node/2913487200"
+ },
+ {
+  "name": "European Wax Center",
+  "town": "millburn",
+  "category": "salons",
+  "reason": "blocklist",
+  "osm": "node/2913492701"
+ },
+ {
+  "name": "Free People",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/3473385642"
+ },
+ {
+  "name": "Fleet Feet",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/3844012054"
+ },
+ {
+  "name": "Anthropologie",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/3844012483"
+ },
+ {
+  "name": "Save-A-Lot",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "node/4226500990"
+ },
+ {
+  "name": "ShopRite",
+  "town": "east-orange",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/4485772808"
+ },
+ {
+  "name": "ShopRite",
+  "town": "nutley",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/4633787689"
+ },
+ {
+  "name": "2nd STREET",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/4837022664"
+ },
+ {
+  "name": "bluemercury",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/4837022666"
+ },
+ {
+  "name": "Verizon Wireless",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/4837022856"
+ },
+ {
+  "name": "Firestone",
+  "town": "livingston",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/4863019323"
+ },
+ {
+  "name": "Whole Foods Market",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/5002391373"
+ },
+ {
+  "name": "Edible Arrangements",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/5005273972"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "livingston",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/5353571522"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "livingston",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/5353576321"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/5737138807"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/5737192068"
+ },
+ {
+  "name": "InMotion",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040041186"
+ },
+ {
+  "name": "Tumi",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040058086"
+ },
+ {
+  "name": "Johnston & Murphy",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040058385"
+ },
+ {
+  "name": "Coach",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040128290"
+ },
+ {
+  "name": "L'Occitane",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040128291"
+ },
+ {
+  "name": "Hudson Booksellers",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040128297"
+ },
+ {
+  "name": "Hudson Booksellers",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/6040128385"
+ },
+ {
+  "name": "bluemercury",
+  "town": "millburn",
+  "category": "salons",
+  "reason": "brand:wikidata",
+  "osm": "node/6093419710"
+ },
+ {
+  "name": "Compass Self Storage",
+  "town": "bloomfield",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "node/7024595603"
+ },
+ {
+  "name": "Kings",
+  "town": "livingston",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "node/7034817057"
+ },
+ {
+  "name": "Stop & Shop",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/7416292734"
+ },
+ {
+  "name": "Marshalls",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/7416292735"
+ },
+ {
+  "name": "Rainbow",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/7416292738"
+ },
+ {
+  "name": "The Children's Place",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/7416292739"
+ },
+ {
+  "name": "Verizon",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/8147515040"
+ },
+ {
+  "name": "Hudson Supply of Newark",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/8409498574"
+ },
+ {
+  "name": "Burlington",
+  "town": "west-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/8572378163"
+ },
+ {
+  "name": "Walgreens",
+  "town": "fairfield",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/8999099559"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "fairfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/8999706812"
+ },
+ {
+  "name": "Blinds to Go",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9002957308"
+ },
+ {
+  "name": "Men's Wearhouse",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9013562517"
+ },
+ {
+  "name": "Speedway",
+  "town": "fairfield",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "node/9242166149"
+ },
+ {
+  "name": "GNC",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9335326589"
+ },
+ {
+  "name": "Amazing Lash Studio",
+  "town": "millburn",
+  "category": "salons",
+  "reason": "brand:wikidata",
+  "osm": "node/9371390578"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "south-orange",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/9658857363"
+ },
+ {
+  "name": "Crate & Barrel",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716227"
+ },
+ {
+  "name": "Indigo",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716228"
+ },
+ {
+  "name": "Neiman Marcus",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716231"
+ },
+ {
+  "name": "Nordstrom",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/9812716232"
+ },
+ {
+  "name": "Lululemon",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/9812716233"
+ },
+ {
+  "name": "Warby Parker",
+  "town": "millburn",
+  "category": "medical",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716234"
+ },
+ {
+  "name": "Bloomingdale's",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/9812716235"
+ },
+ {
+  "name": "Talbots",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716236"
+ },
+ {
+  "name": "UNTUCKit",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716237"
+ },
+ {
+  "name": "White House Black Market",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9812716238"
+ },
+ {
+  "name": "Macy's",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/9812716240"
+ },
+ {
+  "name": "Brooks Brothers",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9876672128"
+ },
+ {
+  "name": "Ann Taylor",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9876672129"
+ },
+ {
+  "name": "Abercrombie & Fitch",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9876672130"
+ },
+ {
+  "name": "Lucky Brand",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/9876672131"
+ },
+ {
+  "name": "Lucid Motors",
+  "town": "millburn",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/9876672132"
+ },
+ {
+  "name": "AT&T",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/9934347168"
+ },
+ {
+  "name": "Nothing Bundt Cakes",
+  "town": "west-caldwell",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/10101042313"
+ },
+ {
+  "name": "Pep Boys",
+  "town": "verona",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "node/10724220016"
+ },
+ {
+  "name": "ALDI",
+  "town": "livingston",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/10745656100"
+ },
+ {
+  "name": "Paris Baguette",
+  "town": "livingston",
+  "category": "cafes",
+  "reason": "brand:wikidata",
+  "osm": "node/10745656102"
+ },
+ {
+  "name": "Massage Envy",
+  "town": "verona",
+  "category": "salons",
+  "reason": "blocklist",
+  "osm": "node/10858012962"
+ },
+ {
+  "name": "Petco",
+  "town": "verona",
+  "category": "pets",
+  "reason": "blocklist",
+  "osm": "node/10862546267"
+ },
+ {
+  "name": "Staples",
+  "town": "cedar-grove",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/10867287074"
+ },
+ {
+  "name": "Insomnia Cookies",
+  "town": "montclair",
+  "category": "cafes",
+  "reason": "blocklist",
+  "osm": "node/11229106197"
+ },
+ {
+  "name": "Madison Reed",
+  "town": "montclair",
+  "category": "salons",
+  "reason": "brand:wikidata",
+  "osm": "node/11233131474"
+ },
+ {
+  "name": "Total by Verizon",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11245834480"
+ },
+ {
+  "name": "AT&T",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11245834483"
+ },
+ {
+  "name": "Walgreens",
+  "town": "newark",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/11245907264"
+ },
+ {
+  "name": "Verizon",
+  "town": "cedar-grove",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11258082183"
+ },
+ {
+  "name": "Verizon",
+  "town": "cedar-grove",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11261307948"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11308369421"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11308401850"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11308498731"
+ },
+ {
+  "name": "Wawa",
+  "town": "maplewood",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/11308498772"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11343871874"
+ },
+ {
+  "name": "Walgreens",
+  "town": "newark",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/11343907395"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11343907398"
+ },
+ {
+  "name": "Macy's",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11402447856"
+ },
+ {
+  "name": "Staples",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11402503318"
+ },
+ {
+  "name": "Kids Foot Locker",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682628"
+ },
+ {
+  "name": "Foot Locker",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682629"
+ },
+ {
+  "name": "GameStop",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11403682630"
+ },
+ {
+  "name": "Skechers",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682631"
+ },
+ {
+  "name": "LensCrafters",
+  "town": "livingston",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/11403682632"
+ },
+ {
+  "name": "Famous Footwear",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682635"
+ },
+ {
+  "name": "Steve Madden",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682636"
+ },
+ {
+  "name": "Bath & Body Works",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11403682637"
+ },
+ {
+  "name": "The Children's Place",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682638"
+ },
+ {
+  "name": "Hollister",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682639"
+ },
+ {
+  "name": "H&M",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682640"
+ },
+ {
+  "name": "LOFT Outlet",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682642"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11403682643"
+ },
+ {
+  "name": "Verizon",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11403682644"
+ },
+ {
+  "name": "AT&T",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11403682645"
+ },
+ {
+  "name": "Zales",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682646"
+ },
+ {
+  "name": "Victoria's Secret",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682648"
+ },
+ {
+  "name": "Spencer's",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682649"
+ },
+ {
+  "name": "Express",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682650"
+ },
+ {
+  "name": "Zumiez",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682652"
+ },
+ {
+  "name": "Finish Line",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11403682653"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "bloomfield",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/11503856077"
+ },
+ {
+  "name": "Verizon",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11503856186"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "bloomfield",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/11504279940"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11504279941"
+ },
+ {
+  "name": "Aaron's",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11504279944"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11504279945"
+ },
+ {
+  "name": "Foot Locker",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11504740495"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11506675310"
+ },
+ {
+  "name": "AT&T",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11506675320"
+ },
+ {
+  "name": "Total by Verizon",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11506675335"
+ },
+ {
+  "name": "Gap Factory",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11507656005"
+ },
+ {
+  "name": "Verizon",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11516912010"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11601323645"
+ },
+ {
+  "name": "Rainbow",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11629735846"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11631709367"
+ },
+ {
+  "name": "Rent-A-Center",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11631844238"
+ },
+ {
+  "name": "Snipes",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11631844242"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11631844248"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11633584907"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11636747542"
+ },
+ {
+  "name": "Dollar General",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663260262"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "nutley",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11663260263"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663260264"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "east-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663260265"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11663260267"
+ },
+ {
+  "name": "Dollar General",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663260268"
+ },
+ {
+  "name": "Five Below",
+  "town": "west-orange",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11663319469"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "west-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319470"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "orange",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11663319471"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319472"
+ },
+ {
+  "name": "Dollar General",
+  "town": "orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319473"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "east-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319474"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11663319475"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "maplewood",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/11663319476"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319518"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319519"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319520"
+ },
+ {
+  "name": "Dollar General",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319521"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319522"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319523"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11663319527"
+ },
+ {
+  "name": "Lidl",
+  "town": "belleville",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/11663319529"
+ },
+ {
+  "name": "Snipes",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/11756936410"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12191924086"
+ },
+ {
+  "name": "Goodwill",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12191924090"
+ },
+ {
+  "name": "TJ Maxx",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/12193782932"
+ },
+ {
+  "name": "DSW",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12193782933"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/12199576140"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "newark",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/12199703421"
+ },
+ {
+  "name": "Mavis Discount Tire",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/12201492905"
+ },
+ {
+  "name": "Advance Auto Parts",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/12201501774"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "montclair",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/12207672907"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/12207678864"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/12207795363"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12241872697"
+ },
+ {
+  "name": "Walgreens",
+  "town": "roseland",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/12270083199"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "newark",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/12357369501"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12360501247"
+ },
+ {
+  "name": "Lidl",
+  "town": "livingston",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "node/12607215301"
+ },
+ {
+  "name": "Optimum",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12707862570"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "south-orange",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/12738959001"
+ },
+ {
+  "name": "MAC Cosmetics",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12884596418"
+ },
+ {
+  "name": "InMotion",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12884625477"
+ },
+ {
+  "name": "Johnston & Murphy",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/12884645588"
+ },
+ {
+  "name": "Walgreens",
+  "town": "belleville",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/13116642464"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/13128364686"
+ },
+ {
+  "name": "AutoZone",
+  "town": "belleville",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/13136398826"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "newark",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/13277508973"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/13328426713"
+ },
+ {
+  "name": "Hermès",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/13454957751"
+ },
+ {
+  "name": "Advance Auto Parts",
+  "town": "livingston",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/13458540293"
+ },
+ {
+  "name": "Advance Auto Parts",
+  "town": "irvington",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/13458594064"
+ },
+ {
+  "name": "Sherwin-Williams",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/13703847261"
+ },
+ {
+  "name": "Honda",
+  "town": "west-caldwell",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "node/14049545029"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14067958101"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14070266611"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "bloomfield",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/14071152284"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14071515241"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14074771163"
+ },
+ {
+  "name": "Boost Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14079251395"
+ },
+ {
+  "name": "Talbots",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14085789193"
+ },
+ {
+  "name": "Supercuts",
+  "town": "montclair",
+  "category": "salons",
+  "reason": "blocklist",
+  "osm": "node/14085789195"
+ },
+ {
+  "name": "Total Wireless",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14085821662"
+ },
+ {
+  "name": "Avis",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14089002357"
+ },
+ {
+  "name": "Budget",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14089002358"
+ },
+ {
+  "name": "J. McLaughlin",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14089015696"
+ },
+ {
+  "name": "Christian Science Reading Room",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14089093899"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "montclair",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/14089111320"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14089986233"
+ },
+ {
+  "name": "Target",
+  "town": "west-orange",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/14102464339"
+ },
+ {
+  "name": "Petco",
+  "town": "west-orange",
+  "category": "pets",
+  "reason": "blocklist",
+  "osm": "node/14102484555"
+ },
+ {
+  "name": "Target Optical",
+  "town": "west-orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "node/14102488891"
+ },
+ {
+  "name": "Xfinity",
+  "town": "west-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14102501630"
+ },
+ {
+  "name": "The UPS Store",
+  "town": "west-orange",
+  "category": "services",
+  "reason": "blocklist",
+  "osm": "node/14104221396"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14112622869"
+ },
+ {
+  "name": "Verizon",
+  "town": "nutley",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "node/14113807360"
+ },
+ {
+  "name": "Edible Arrangements",
+  "town": "nutley",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "node/14113807362"
+ },
+ {
+  "name": "ShopRite",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/96520748"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/231777442"
+ },
+ {
+  "name": "ShopRite",
+  "town": "millburn",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/255265769"
+ },
+ {
+  "name": "Pet Supplies Plus",
+  "town": "millburn",
+  "category": "pets",
+  "reason": "brand:wikidata",
+  "osm": "way/256091390"
+ },
+ {
+  "name": "Mattress Firm",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/287420409"
+ },
+ {
+  "name": "AT&T",
+  "town": "millburn",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/287420410"
+ },
+ {
+  "name": "Firestone",
+  "town": "montclair",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/290695636"
+ },
+ {
+  "name": "The Home Depot",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/298611491"
+ },
+ {
+  "name": "Walgreens",
+  "town": "verona",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/306191603"
+ },
+ {
+  "name": "Meineke",
+  "town": "newark",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "way/310456445"
+ },
+ {
+  "name": "Kings",
+  "town": "montclair",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/317221900"
+ },
+ {
+  "name": "Williams-Sonoma",
+  "town": "montclair",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/317221912"
+ },
+ {
+  "name": "Stop & Shop",
+  "town": "south-orange",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/377922098"
+ },
+ {
+  "name": "Whole Foods Market",
+  "town": "montclair",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/381150574"
+ },
+ {
+  "name": "The Home Depot",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/389068262"
+ },
+ {
+  "name": "Nike Factory Store",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/413213011"
+ },
+ {
+  "name": "Burlington",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/413425216"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "newark",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/416705501"
+ },
+ {
+  "name": "ShopRite",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/420718108"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "newark",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/422095160"
+ },
+ {
+  "name": "Paul Miller Honda of West Caldwell",
+  "town": "west-caldwell",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/426931886"
+ },
+ {
+  "name": "Mavis Discount Tire",
+  "town": "west-orange",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/427293389"
+ },
+ {
+  "name": "Verizon",
+  "town": "west-orange",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/427293393"
+ },
+ {
+  "name": "C-Town",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/428935103"
+ },
+ {
+  "name": "AutoZone",
+  "town": "newark",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/429097160"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "newark",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/429418054"
+ },
+ {
+  "name": "Sunoco",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/429473696"
+ },
+ {
+  "name": "Mobil Mart",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/436834903"
+ },
+ {
+  "name": "Sunoco",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/438158323"
+ },
+ {
+  "name": "AutoZone",
+  "town": "newark",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/438208079"
+ },
+ {
+  "name": "AutoZone",
+  "town": "newark",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/440153680"
+ },
+ {
+  "name": "Prime Storage",
+  "town": "newark",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/440503082"
+ },
+ {
+  "name": "Meineke",
+  "town": "newark",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "way/441754293"
+ },
+ {
+  "name": "Barnes & Noble",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/443374947"
+ },
+ {
+  "name": "Dollar General",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/444764615"
+ },
+ {
+  "name": "U-Haul",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/445145972"
+ },
+ {
+  "name": "Pueblo",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/445308063"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/445852978"
+ },
+ {
+  "name": "Metro by T-Mobile",
+  "town": "newark",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/446463675"
+ },
+ {
+  "name": "Ashley HomeStore",
+  "town": "fairfield",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/482744728"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "fairfield",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/540022736"
+ },
+ {
+  "name": "Walgreens",
+  "town": "millburn",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/542270138"
+ },
+ {
+  "name": "Target",
+  "town": "fairfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/553157381"
+ },
+ {
+  "name": "Mavis Discount Tire",
+  "town": "north-caldwell",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/619416355"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "west-caldwell",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/622369681"
+ },
+ {
+  "name": "Stripes",
+  "town": "west-orange",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/690337259"
+ },
+ {
+  "name": "QuickChek",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/693400044"
+ },
+ {
+  "name": "The Container Store",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/713114396"
+ },
+ {
+  "name": "Aldi",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/746508373"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "east-orange",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/753335182"
+ },
+ {
+  "name": "ShopRite",
+  "town": "livingston",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/782565568"
+ },
+ {
+  "name": "ShopRite",
+  "town": "west-orange",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/923461982"
+ },
+ {
+  "name": "QuickChek",
+  "town": "maplewood",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/948538663"
+ },
+ {
+  "name": "Walgreens",
+  "town": "maplewood",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/948538695"
+ },
+ {
+  "name": "Mattress Firm",
+  "town": "livingston",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/973968255"
+ },
+ {
+  "name": "BP Shop",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/998561830"
+ },
+ {
+  "name": "Kings",
+  "town": "millburn",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1015998401"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "millburn",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1017291281"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "nutley",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1050019164"
+ },
+ {
+  "name": "Wawa",
+  "town": "fairfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1056524579"
+ },
+ {
+  "name": "QuickChek",
+  "town": "fairfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1056524581"
+ },
+ {
+  "name": "Meineke",
+  "town": "cedar-grove",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "way/1094399577"
+ },
+ {
+  "name": "ShopRite",
+  "town": "belleville",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1102721744"
+ },
+ {
+  "name": "Pilot",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1112517704"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1180284685"
+ },
+ {
+  "name": "KeyMe",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1180284686"
+ },
+ {
+  "name": "Walgreens",
+  "town": "bloomfield",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1201574972"
+ },
+ {
+  "name": "AutoZone",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1201574983"
+ },
+ {
+  "name": "Lynnes Subaru",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1202338397"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "bloomfield",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1202338404"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "belleville",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1202455116"
+ },
+ {
+  "name": "T-Mobile",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/1220371967"
+ },
+ {
+  "name": "Walgreens",
+  "town": "irvington",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1220377706"
+ },
+ {
+  "name": "Audi",
+  "town": "maplewood",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1229776391"
+ },
+ {
+  "name": "Mobil Mart",
+  "town": "irvington",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1230036271"
+ },
+ {
+  "name": "Speedway",
+  "town": "irvington",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1230965773"
+ },
+ {
+  "name": "Rainbow",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1237589288"
+ },
+ {
+  "name": "BMW",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1238387550"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1238417704"
+ },
+ {
+  "name": "AutoZone",
+  "town": "irvington",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1238682890"
+ },
+ {
+  "name": "Family Dollar",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1239672672"
+ },
+ {
+  "name": "Dollar General",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1245720926"
+ },
+ {
+  "name": "Benjamin Moore Newark Paint",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1245720953"
+ },
+ {
+  "name": "Midas",
+  "town": "irvington",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "way/1245720955"
+ },
+ {
+  "name": "AutoZone",
+  "town": "orange",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1250666103"
+ },
+ {
+  "name": "AutoZone",
+  "town": "irvington",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1251279650"
+ },
+ {
+  "name": "Dollar General",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1251279688"
+ },
+ {
+  "name": "Dollar General",
+  "town": "irvington",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1251884363"
+ },
+ {
+  "name": "Home Depot Garden Center",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/1254220153"
+ },
+ {
+  "name": "Dollar General",
+  "town": "maplewood",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1273219833"
+ },
+ {
+  "name": "Shell",
+  "town": "montclair",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1288480944"
+ },
+ {
+  "name": "Wawa",
+  "town": "belleville",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1308263031"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "belleville",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1318155562"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1318162763"
+ },
+ {
+  "name": "Sunoco",
+  "town": "bloomfield",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1318163421"
+ },
+ {
+  "name": "RISE",
+  "town": "bloomfield",
+  "category": "retail",
+  "reason": "brand:wikidata",
+  "osm": "way/1318167417"
+ },
+ {
+  "name": "Walgreens",
+  "town": "belleville",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1319111566"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "maplewood",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1319369282"
+ },
+ {
+  "name": "Wawa",
+  "town": "orange",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1319876240"
+ },
+ {
+  "name": "U-Haul",
+  "town": "newark",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1319884221"
+ },
+ {
+  "name": "Jiffy Lube",
+  "town": "belleville",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "way/1320112636"
+ },
+ {
+  "name": "Walgreens",
+  "town": "belleville",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1320115401"
+ },
+ {
+  "name": "QuickChek",
+  "town": "belleville",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1323871533"
+ },
+ {
+  "name": "Dollar Tree",
+  "town": "belleville",
+  "category": "retail",
+  "reason": "blocklist",
+  "osm": "way/1324111942"
+ },
+ {
+  "name": "Nutley Auto Kia",
+  "town": "nutley",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1324993982"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "newark",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1346939480"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "belleville",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1383687871"
+ },
+ {
+  "name": "Pep Boys",
+  "town": "verona",
+  "category": "auto-home",
+  "reason": "blocklist",
+  "osm": "way/1422662750"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "newark",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1423071270"
+ },
+ {
+  "name": "Advance Auto Parts",
+  "town": "nutley",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1427096766"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "belleville",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1443995558"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "irvington",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1499066134"
+ },
+ {
+  "name": "Speedway",
+  "town": "orange",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1499599374"
+ },
+ {
+  "name": "Extra Space Storage",
+  "town": "south-orange",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "way/1513134964"
+ },
+ {
+  "name": "CVS Pharmacy",
+  "town": "west-caldwell",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1516636225"
+ },
+ {
+  "name": "ShopRite",
+  "town": "west-caldwell",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1516636234"
+ },
+ {
+  "name": "Lynnes Hyundai",
+  "town": "bloomfield",
+  "category": "auto-home",
+  "reason": "brand:wikidata",
+  "osm": "way/1534598083"
+ },
+ {
+  "name": "BP Shop",
+  "town": "newark",
+  "category": "groceries",
+  "reason": "brand:wikidata",
+  "osm": "way/1547366295"
+ },
+ {
+  "name": "7-Eleven",
+  "town": "nutley",
+  "category": "groceries",
+  "reason": "blocklist",
+  "osm": "way/1551070749"
+ },
+ {
+  "name": "Walgreens",
+  "town": "orange",
+  "category": "medical",
+  "reason": "blocklist",
+  "osm": "way/1572322823"
+ },
+ {
+  "name": "Storage Rentals of America",
+  "town": "belleville",
+  "category": "services",
+  "reason": "brand:wikidata",
+  "osm": "relation/19298875"
+ },
+ {
+  "name": "Ramada by Wyndham Fairfield NJ",
+  "town": "fairfield",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "node/4137166213"
+ },
+ {
+  "name": "Marriott Newark Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/51653646"
+ },
+ {
+  "name": "Courtyard Downtown Newark",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/259492801"
+ },
+ {
+  "name": "DoubleTree",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/259492807"
+ },
+ {
+  "name": "Best Western Plus",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/277480665"
+ },
+ {
+  "name": "Hilton Short Hills",
+  "town": "millburn",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/287201282"
+ },
+ {
+  "name": "Holiday Inn",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/321754283"
+ },
+ {
+  "name": "SpringHill Suites Newark Liberty International Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/338216419"
+ },
+ {
+  "name": "Fairfield Inn & Suites Newark Liberty International Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/397405482"
+ },
+ {
+  "name": "Best Western Robert Treat Hotel",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/413234884"
+ },
+ {
+  "name": "TRYP Newark",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/413234888"
+ },
+ {
+  "name": "Courtyard Newark Liberty International Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/420672888"
+ },
+ {
+  "name": "Americas Best Value Inn",
+  "town": "irvington",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/420954690"
+ },
+ {
+  "name": "Comfort Inn & Suites",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/429476420"
+ },
+ {
+  "name": "Comfort Suites Newark - Harrison",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/440501052"
+ },
+ {
+  "name": "Hampton Inn & Suites",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/475902822"
+ },
+ {
+  "name": "Home2 Suites by Hilton Newark Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/481832767"
+ },
+ {
+  "name": "Howard Johnson by Wyndham Newark Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/481833155"
+ },
+ {
+  "name": "Hilton",
+  "town": "millburn",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/548457136"
+ },
+ {
+  "name": "DoubleTree",
+  "town": "fairfield",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/624259202"
+ },
+ {
+  "name": "Rodeway Inn",
+  "town": "belleville",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/955247012"
+ },
+ {
+  "name": "Comfort Inn",
+  "town": "fairfield",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/955251241"
+ },
+ {
+  "name": "Ramada East Orange",
+  "town": "east-orange",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/957172957"
+ },
+ {
+  "name": "Cambria Hotel West Orange",
+  "town": "west-orange",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1040992638"
+ },
+ {
+  "name": "DoubleTree by Hilton Hotel Newark Airport",
+  "town": "newark",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1051952840"
+ },
+ {
+  "name": "Courtyard West Orange",
+  "town": "west-orange",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1059942568"
+ },
+ {
+  "name": "Hampton Inn & Suites Fairfield",
+  "town": "fairfield",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1059943706"
+ },
+ {
+  "name": "Best Western Plus Fairfield Executive Inn",
+  "town": "fairfield",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1109195180"
+ },
+ {
+  "name": "Americas Best Value Inn",
+  "town": "irvington",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1238458589"
+ },
+ {
+  "name": "Rodeway Inn",
+  "town": "belleville",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "way/1429020157"
+ },
+ {
+  "name": "Residence Inn",
+  "town": "west-orange",
+  "category": "lodging",
+  "reason": "brand:wikidata",
+  "osm": "relation/8473253"
+ }
+]

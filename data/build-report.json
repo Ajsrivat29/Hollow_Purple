@@ -1,0 +1,77 @@
+{
+  "builtAt": "2026-12-01T22:00:01.565Z",
+  "osmDataTimestamp": "2026-12-01T21:57:39Z",
+  "rawFiles": [
+    "crafts.json",
+    "food-drink.json",
+    "health-pets.json",
+    "healthcare.json",
+    "leisure-tourism.json",
+    "offices.json",
+    "services.json",
+    "shops.json",
+    "tourism.json"
+  ],
+  "rawElements": 3219,
+  "dropped": {
+    "noCoordinates": 0,
+    "outsideCounty": 8,
+    "publicOperator": 12,
+    "uncategorized": 1,
+    "duplicateElements": 154,
+    "chains": 670
+  },
+  "mergedDuplicates": 16,
+  "kept": 2358,
+  "missingTownBoundaries": [],
+  "possibleChains": [
+    {
+      "name": "Jacks Laundromat",
+      "count": 6
+    },
+    {
+      "name": "Jack's Laundromat",
+      "count": 6
+    },
+    {
+      "name": "Cibo Express",
+      "count": 4
+    },
+    {
+      "name": "Brighter Tomorrows",
+      "count": 3
+    },
+    {
+      "name": "Summit Medical Group",
+      "count": 3
+    },
+    {
+      "name": "Salad House",
+      "count": 3
+    },
+    {
+      "name": "The Salad House",
+      "count": 3
+    },
+    {
+      "name": "PureGym",
+      "count": 3
+    },
+    {
+      "name": "Krauszer's Food Store",
+      "count": 3
+    },
+    {
+      "name": "Crown Fried Chicken",
+      "count": 3
+    },
+    {
+      "name": "Puregym",
+      "count": 3
+    },
+    {
+      "name": "Dufry Duty Free",
+      "count": 3
+    }
+  ]
+}

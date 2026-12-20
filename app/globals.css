@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+/* ── Design tokens ───────────────────────────────────────────────────────── */
+:root {
+  --bg: #f9f4e9;
+  --surface: #fffdf7;
+  --surface-2: #f2ead9;
+  --surface-3: #e7deca;
+  --fg: #242b21;
+  --fg-muted: #625d51;
+  --line: rgb(76 61 39 / 0.17);
+  --line-strong: rgb(76 61 39 / 0.34);
+  --accent: #30533f;
+  --accent-hover: #234032;
+  --accent-fg: #fffaf0;
+  --accent-soft: #e6ecdc;
+  --clay: #a13e25;
+  --clay-hover: #84321e;
+  --on-clay: #fffaf0;
+  --hero-glow: #f3dfb8;
+  --danger: #a8322d;
+  --glass: rgb(249 244 233 / 0.95);
+  --glass-strong: rgb(255 253 247 / 0.94);
+  --shadow-color: 52 39 19;
+  --gm-attribution: #5e5e5e;
+  /* Charts. The pair was checked for colour-blind and contrast separation on these surfaces. */
+  --viz-1: #0a7a5a;
+  --viz-2: #e8710a;
+  --viz-muted: #c7c7cc;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c231d;
+    --surface: #252e25;
+    --surface-2: #2d372c;
+    --surface-3: #384537;
+    --fg: #faf0dd;
+    --fg-muted: #c4bdac;
+    --line: rgb(250 240 221 / 0.16);
+    --line-strong: rgb(250 240 221 / 0.30);
+    --accent: #b3d3a9;
+    --accent-hover: #cde5c3;
+    --accent-fg: #1a2d20;
+    --accent-soft: #354936;
+    --clay: #eea583;
+    --clay-hover: #ffc2a5;
+    --on-clay: #341d15;
+    --hero-glow: #39392b;
+    --danger: #ff847b;
+    --glass: rgb(28 35 29 / 0.95);
+    --glass-strong: rgb(37 46 37 / 0.94);
+    --shadow-color: 0 0 0;
+    --gm-attribution: #fff;
+    --viz-1: #1f9e74;
+    --viz-2: #e76624;
+    --viz-muted: #48484a;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-clay: var(--clay);
+  --color-clay-hover: var(--clay-hover);
+  --color-on-clay: var(--on-clay);
+  --color-danger: var(--danger);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial,
+    sans-serif;
+  --font-display: var(--essex-display, Georgia), "Times New Roman", serif;
+
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-color) / 0.04), 0 4px 16px rgb(var(--shadow-color) / 0.05);
+  --shadow-lift: 0 2px 6px rgb(var(--shadow-color) / 0.05), 0 18px 40px rgb(var(--shadow-color) / 0.1);
+  --shadow-float: 0 8px 30px rgb(var(--shadow-color) / 0.14), 0 2px 8px rgb(var(--shadow-color) / 0.08);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.55s var(--ease-out-soft) both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes shimmer {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 3.5rem;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Utilities ─────────────────────────────────────────────────────────── */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* Fade the edges of horizontally scrolling chip rows. */
+@utility fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+}
+
+/* Google Maps text attribution, per Places API policies:
+   Roboto/sans-serif, weight 400, 12–16px, #5E5E5E or white, no wrapping. */
+.gm-attribution {
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: var(--gm-attribution);
+}
+
+.local-hero {
+  background: radial-gradient(ellipse at 85% 26%, var(--hero-glow), transparent 62%);
+}
+
+.local-postcard {
+  position: relative;
+  isolation: isolate;
+  height: clamp(9.75rem, 49vw, 14rem);
+  width: 100%;
+  padding: 0.65rem 0.75rem 0.85rem 0.4rem;
+}
+
+.local-postcard::before {
+  content: "";
+  position: absolute;
+  inset: 0.65rem 0.5rem 0.55rem 1.1rem;
+  border-radius: 0.4rem;
+  background: #3a5b45;
+  transform: rotate(2.5deg);
+  box-shadow: 0 6px 13px rgb(23 35 25 / 0.12);
+}
+
+.local-postcard-frame {
+  position: relative;
+  height: 100%;
+  padding: 0.45rem 0.45rem 0.62rem;
+  border: 1px solid #e4d8c0;
+  border-radius: 0.4rem;
+  background: #fff8e9;
+  box-shadow: 0 10px 30px rgb(47 30 13 / 0.20);
+  transform: rotate(-2deg);
+}
+
+@media (min-width: 48rem) {
+  .local-postcard {
+    height: auto;
+    aspect-ratio: 1.56;
+    padding: 0.6rem 1.4rem 1.15rem 0.35rem;
+  }
+
+  .local-postcard::before {
+    inset: 0.85rem 0.95rem 0.85rem 1.1rem;
+    transform: rotate(4deg);
+  }
+
+  .local-postcard-frame {
+    padding: 0.6rem 0.6rem 0.85rem;
+    transform: rotate(-3deg);
+  }
+}
+
+.directory-filters {
+  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+@media (min-width: 64rem) {
+  .directory-results {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  }
+}
+
+.site-footer {
+  --fg: #fff5e2;
+  --fg-muted: #d7ddce;
+  --accent: #d5e3c8;
+  --accent-fg: #203b2c;
+  --line: rgb(255 245 226 / 0.20);
+  color: var(--fg);
+  background: #234233;
+}
+
+/* Map credit and zoom buttons, themed to match the page. */
+.maplibregl-map {
+  font-family: inherit;
+}
+/* Leave room for the zoom buttons on narrow screens. */
+.maplibregl-map .maplibregl-ctrl-top-left {
+  max-width: calc(100% - 3.5rem);
+}
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: var(--surface);
+  color: var(--fg-muted);
+}
+
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  color: var(--fg);
+}
+@media (prefers-color-scheme: dark) {
+  .maplibregl-map .maplibregl-ctrl-group {
+    background: var(--surface-3);
+  }
+  .maplibregl-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+    filter: invert(1);
+  }
+}

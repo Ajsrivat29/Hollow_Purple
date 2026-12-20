@@ -1,0 +1,160 @@
+[
+  {
+    "id": "local-crave-and-co-livingston",
+    "location": { "lat": 40.789660, "lng": -74.314140 },
+    "sourceUrl": "https://craveandconj.com/contact/",
+    "tags": {
+      "name": "Crave & Co.",
+      "amenity": "restaurant",
+      "cuisine": "breakfast",
+      "addr:housenumber": "184",
+      "addr:street": "South Livingston Avenue",
+      "addr:city": "Livingston",
+      "addr:postcode": "07039",
+      "phone": "+1 908-573-1106",
+      "website": "https://craveandconj.com/",
+      "opening_hours": "Tu-Su 08:00-16:00",
+      "description": "Breakfast and lunch spot serving eggs, pancakes, sandwiches, salads and shawarma bowls."
+    }
+  },
+  {
+    "id": "local-dilli-dilli-millburn",
+    "location": { "lat": 40.724774, "lng": -74.307706 },
+    "sourceUrl": "https://resy.com/cities/millburn-nj/venues/dilli-dilli-millburn",
+    "replaces": { "id": "osm-way-255458875", "name": "Common Lot" },
+    "tags": {
+      "name": "Dilli Dilli",
+      "amenity": "restaurant",
+      "cuisine": "indian",
+      "addr:housenumber": "27",
+      "addr:street": "Main Street",
+      "addr:city": "Millburn",
+      "addr:postcode": "07041",
+      "phone": "+1 973-518-0022",
+      "website": "https://www.dilli-dilli.com/",
+      "description": "Indian restaurant inspired by the cooking of Old and New Delhi."
+    }
+  },
+  {
+    "id": "local-la-pergola-millburn",
+    "location": { "lat": 40.725191, "lng": -74.305438 },
+    "sourceUrl": "https://lapergolanj.com/contact/",
+    "tags": {
+      "name": "La Pergola",
+      "amenity": "restaurant",
+      "cuisine": "italian",
+      "addr:housenumber": "120",
+      "addr:street": "Essex Street",
+      "addr:city": "Millburn",
+      "addr:postcode": "07041",
+      "phone": "+1 973-376-6838",
+      "website": "https://lapergolanj.com/",
+      "opening_hours": "Mo-Su 11:30-22:00",
+      "description": "Italian restaurant serving lunch and dinner near the Paper Mill Playhouse."
+    }
+  },
+  {
+    "id": "local-montclair-juicerie",
+    "location": { "lat": 40.810752, "lng": -74.213986 },
+    "sourceUrl": "https://maps.roadtrippers.com/us/montclair-nj/food-drink/the-montclair-juicerie",
+    "tags": {
+      "name": "The Montclair Juicerie",
+      "amenity": "cafe",
+      "cuisine": "juice",
+      "addr:housenumber": "292",
+      "addr:street": "Bloomfield Avenue",
+      "addr:city": "Montclair",
+      "addr:postcode": "07042",
+      "phone": "+1 973-653-6490",
+      "website": "https://montclairjuicerie.com/",
+      "opening_hours": "Mo 10:30-16:00; Tu,Sa 10:00-16:00; We,Fr 10:00-17:00; Th 10:00-15:00; Su 11:30-15:00",
+      "description": "Juice shop specializing in cold-pressed fruit and vegetable blends."
+    }
+  },
+  {
+    "id": "local-rozana-caldwell",
+    "location": { "lat": 40.8399137, "lng": -74.2759182 },
+    "sourceUrl": "https://rozananj.com/contact-us-2/",
+    "replaces": { "id": "osm-way-864685137", "name": "Pizza & Sandwich Barn" },
+    "tags": {
+      "name": "Rozana",
+      "amenity": "restaurant",
+      "cuisine": "indian;pizza",
+      "addr:housenumber": "323",
+      "addr:street": "Bloomfield Avenue",
+      "addr:city": "Caldwell",
+      "addr:postcode": "07006",
+      "phone": "+1 973-475-5575",
+      "website": "https://rozananj.com/",
+      "opening_hours": "Tu-Su 12:30-22:00",
+      "description": "Indian restaurant with regional dishes and sourdough pizza."
+    }
+  },
+  {
+    "id": "local-smith-and-company-caldwell",
+    "location": { "lat": 40.840314, "lng": -74.276757 },
+    "sourceUrl": "https://nzppjeihrj.pageonesites.com/",
+    "tags": {
+      "name": "Smith & Company",
+      "shop": "gift",
+      "addr:housenumber": "343",
+      "addr:street": "Bloomfield Avenue",
+      "addr:city": "Caldwell",
+      "addr:postcode": "07006",
+      "phone": "+1 973-228-1167",
+      "website": "https://nzppjeihrj.pageonesites.com/",
+      "description": "Gift shop with accessories, home and garden goods, and gifts for children."
+    }
+  },
+  {
+    "id": "local-sweet-kneads-livingston",
+    "location": { "lat": 40.794493, "lng": -74.315292 },
+    "sourceUrl": "https://www.sweetkneadsnj.com/",
+    "tags": {
+      "name": "Sweet Kneads by Ridhima",
+      "shop": "bakery",
+      "addr:housenumber": "38",
+      "addr:street": "South Livingston Avenue",
+      "addr:city": "Livingston",
+      "addr:postcode": "07039",
+      "phone": "+1 973-320-9030",
+      "website": "https://www.sweetkneadsnj.com/",
+      "opening_hours": "Tu-Fr 09:00-19:00; Sa 09:00-18:00; Su 09:00-15:00",
+      "description": "Neighborhood bakery offering custom cakes and desserts."
+    }
+  },
+  {
+    "id": "local-the-able-baker-south-orange",
+    "location": { "lat": 40.7422, "lng": -74.2623 },
+    "sourceUrl": "https://order.theablebaker.com/",
+    "tags": {
+      "name": "The Able Baker",
+      "shop": "bakery",
+      "addr:housenumber": "209",
+      "addr:street": "Valley Street",
+      "addr:city": "South Orange",
+      "addr:postcode": "07079",
+      "phone": "+1 973-767-1033",
+      "website": "https://order.theablebaker.com/",
+      "opening_hours": "Mo-Su 07:30-17:00",
+      "description": "South Orange location of the local bakery, serving cookies, cakes, pastries and coffee."
+    }
+  },
+  {
+    "id": "local-yk-salon-millburn",
+    "location": { "lat": 40.7244108, "lng": -74.3059894 },
+    "sourceUrl": "https://yksalons.com/contact",
+    "tags": {
+      "name": "YK Salon",
+      "shop": "hairdresser",
+      "addr:housenumber": "321 B",
+      "addr:street": "Millburn Avenue",
+      "addr:city": "Millburn",
+      "addr:postcode": "07041",
+      "phone": "+1 862-460-9700",
+      "website": "https://yksalons.com/",
+      "opening_hours": "Mo 10:00-18:00; Tu-We 09:00-19:00; Th-Fr 09:00-20:00; Sa 09:00-18:00; Su 10:00-16:00",
+      "description": "Hair salon in downtown Millburn offering cuts, color and styling."
+    }
+  }
+]

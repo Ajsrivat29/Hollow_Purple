@@ -1,0 +1,39 @@
+{
+  "_comment": "SAMPLE DATA — these offers are FAKE and exist only for testing. They are keyed to the fictional businesses in demo mode (PLACES_DEMO_MODE=true), so they won't appear next to real Google listings. To add a real offer, copy a business's Place ID from its detail panel ('Copy place ID'), add an entry below keyed by that ID, and remove these samples. Fields: title, description, expiresAt (ISO 8601), optional code. 'sample: true' shows a 'Sample' label in the UI.",
+  "offers": {
+    "demo-liv-bakery": {
+      "title": "SAMPLE: 10% off any dozen",
+      "description": "Fake test offer. Mix and match pastries, bagels or cookies; show the code at the counter.",
+      "expiresAt": "2027-12-31T23:59:59-05:00",
+      "code": "SAMPLE-CRUMB10",
+      "sample": true
+    },
+    "demo-mil-cafe": {
+      "title": "SAMPLE: Free pastry with any latte",
+      "description": "Fake test offer. Weekday mornings before 10 AM.",
+      "expiresAt": "2027-06-30T23:59:59-04:00",
+      "sample": true
+    },
+    "demo-wo-barber": {
+      "title": "SAMPLE: $5 off your first cut",
+      "description": "Fake test offer for new customers. Mention the code when booking.",
+      "expiresAt": "2027-09-30T23:59:59-04:00",
+      "code": "SAMPLE-FADE5",
+      "sample": true
+    },
+    "demo-map-ramen": {
+      "title": "SAMPLE: Free gyoza with two bowls",
+      "description": "Fake test offer. Dine-in only, Sunday through Thursday.",
+      "expiresAt": "2027-03-31T23:59:59-04:00",
+      "code": "SAMPLE-GYOZA",
+      "sample": true
+    },
+    "demo-mil-books": {
+      "title": "SAMPLE (expired): 20% off hardcovers",
+      "description": "Fake test offer that has already expired. It should never be shown; it's here to test expiry handling.",
+      "expiresAt": "2025-01-31T23:59:59-05:00",
+      "code": "SAMPLE-EXPIRED",
+      "sample": true
+    }
+  }
+}
