@@ -120,6 +120,8 @@ All are documented in [`.env.example`](.env.example). Never commit `.env`.
 | `DEMO_PASSWORD` | No | Password for the seeded demo accounts, default `demo-pass-2026`. |
 | `APP_URL` | No | Address people open the site at, used in password reset emails. Default `http://localhost:5173` (dev) or `http://localhost:PORT` (production). |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | No | Sends email (password reset links). Without them, reset links are printed in the server terminal. |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | On Vercel | Make accounts and businesses persist across Vercel's separate servers (Supabase Storage + tables). The key is the **secret** one (server-only, never the anon/publishable key). Setup and the `/api/health` check: [supabase/README.md](supabase/README.md). Ignored by `npm run dev` and Render. |
+| `SESSION_SECRET` | On Vercel | 16+ random characters (`openssl rand -hex 32`), the same on every deployment. Makes the sign-in cookie valid on any server; without it a sign-in only works on the server that made it. |
 | `TRUST_PROXY` | Behind a proxy | Set when the app runs behind a reverse proxy or hosting load balancer: `1` (one proxy in front) or the proxy addresses, e.g. `10.0.0.0/8`. Without it every visitor looks like the proxy, so one person can trip the rate limits for everyone. Leave it empty when visitors connect directly, or anyone could fake their address. |
 
 ## Sign in with Google

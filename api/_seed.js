@@ -1067,6 +1067,11 @@ var RESET_TTL_MS = 20 * 60 * 1e3;
 var MAX_RESETS_PER_HOUR = 3;
 var MAX_FAILED_LOGINS = 5;
 var LOCK_MS = 15 * 60 * 1e3;
+function sessionSecret() {
+  const s2 = process.env.SESSION_SECRET?.trim();
+  return s2 && s2.length >= 16 ? s2 : null;
+}
+var signSession = (payload, secret) => crypto.createHmac("sha256", secret).update(payload).digest("base64url");
 var AuthError = class extends Error {
   constructor(status, message) {
     super(message);
@@ -1192,11 +1197,10 @@ var Auth = class {
    * the session is a signed cookie any instance can check without a database row.
    */
   secret() {
-    const s2 = process.env.SESSION_SECRET?.trim();
-    return s2 && s2.length >= 16 ? s2 : null;
+    return sessionSecret();
   }
   sign(payload, secret) {
-    return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+    return signSession(payload, secret);
   }
   /** A new signed-in session (also records the sign-in time). remember: false = a short session. */
   createSession(userId, opts = {}) {

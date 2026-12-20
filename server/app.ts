@@ -164,7 +164,8 @@ export async function buildApp(deps: AppDeps): Promise<BuiltApp> {
     return reply.status(500).send({ error: "Something went wrong on our side. Please try again." });
   });
 
-  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available }));
+  // cloud: "off" (not configured), "ok", or "error" (Supabase unreachable, key refused, table missing, or a save just failed). Details go to the server log only.
+  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available, cloud: deps.cloud ? (await deps.cloud.health()).state : "off" }));
 
   const google = deps.google ? new GoogleSignIn(deps.google, deps.googleFetch ?? fetch, s.clock) : null;
   accountRoutes(app, s, assistant, { secureCookies: !!deps.secureCookies, google, appUrl: (deps.appUrl ?? "http://localhost:5173").replace(/\/+$/, ""), beforeAccount: deps.cloud ? (email) => deps.cloud!.ensureEmail(email) : undefined });

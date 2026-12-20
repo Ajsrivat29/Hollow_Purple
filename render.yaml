@@ -1,6 +1,7 @@
 # Render Blueprint: one always-on Node web service running Amicable (Fastify API + built React app).
 # Render dashboard → New → Blueprint → pick this repo. Paste the keys marked sync: false when asked.
 # The free plan has no lasting disk, so the demo data is reseeded fresh on every start.
+# Supabase storage (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) is for the Vercel deployment only; it is not used here.
 services:
   - type: web
     name: amicable

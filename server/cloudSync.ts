@@ -12,6 +12,8 @@ import crypto from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { DB } from "./db";
 import { tx } from "./db";
+import { signedSessionUser } from "./auth";
+import { HttpError } from "./http";
 
 type Row = Record<string, unknown>;
 interface Snapshot { v: 1; bid: string; ver: number; tables: Record<string, Row[]> }
@@ -23,8 +25,29 @@ const BUCKET = "amicable";
 const FRESH_MS = 3000;
 /** The shared demo restaurant starts over from a fresh seed once its saved copy is this old. */
 export const DEMO_KEEP_MS = 12 * 60 * 60_000;
+/** How long a health check is reused, and how long a failed save keeps the server reporting "error". */
+const PROBE_MS = 30_000;
+const FAILURE_MS = 5 * 60_000;
+const UNREACHABLE = "Can't reach the saved accounts right now, so this can't be checked. Please try again in a moment.";
+
+/** One read of the store: found, genuinely not there, or couldn't be told (key refused, outage, timeout). */
+type Read<T> = { kind: "hit"; value: T } | { kind: "miss" } | { kind: "error"; why: string };
+
+/**
+ * Headers for Supabase. Legacy keys are JWTs (eyJ...) and go in both headers. The newer sb_secret_
+ * keys are not JWTs: Supabase wants them in `apikey` only and rejects them as a Bearer token.
+ */
+export function supabaseHeaders(key: string, extra: Record<string, string> = {}): Record<string, string> {
+  const jwt = /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key);
+  return { apikey: key, ...(jwt ? { Authorization: `Bearer ${key}` } : {}), ...extra };
+}
+
+/** What /api/health says about cloud storage. "off" (not configured) is reported by the app, not here. */
+export interface CloudHealth { state: "ok" | "error"; detail?: string }
 
 export interface CloudHooks {
+  /** Can this server really reach Supabase (key accepted, bucket and tables there), and has a save failed lately? */
+  health(): Promise<CloudHealth>;
   /** Before the session cookie is read: make sure the signed-in user and the business asked for are here. */
   beforeRequest(req: FastifyRequest): Promise<void>;
   /** After the body is parsed: sign-in and sign-up need the account by email. */
@@ -54,7 +77,9 @@ export class CloudSync implements CloudHooks {
   /** The same for accounts. */
   private haveUser = new Map<string, number>();
   private checkedUser = new Map<string, number>();
-  private bucketReady: Promise<void> | null = null;
+  private bucketReady: Promise<string | null> | null = null;
+  private failure: { at: number; what: string } | null = null;
+  private probe: { at: number; result: CloudHealth } | null = null;
   private tables: { name: string; cols: string[]; intId: boolean; byBusiness: boolean }[];
 
   constructor(private db: DB, private url: string, private key: string, private onReplaced: (bid: string) => void) {
@@ -69,35 +94,98 @@ export class CloudSync implements CloudHooks {
   // ---------- storage ----------
 
   private headers(extra: Record<string, string> = {}) {
-    return { Authorization: `Bearer ${this.key}`, apikey: this.key, ...extra };
+    return supabaseHeaders(this.key, extra);
   }
 
-  private async get<T>(path: string): Promise<T | null> {
+  /** Something that should have worked didn't: say so loudly, and let /api/health show it for a few minutes. */
+  private noteFailure(what: string): void {
+    this.failure = { at: Date.now(), what };
+    console.error(`[cloud] ${what}`);
+  }
+
+  private async read<T>(path: string): Promise<Read<T>> {
     try {
       // Storage serves a cached copy for a few seconds after an overwrite; a unique query skips it.
       const bust = `cb=${Date.now().toString(36)}${crypto.randomBytes(4).toString("hex")}`;
       const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path}?${bust}`, { headers: this.headers(), signal: AbortSignal.timeout(6000) });
-      if (!res.ok) return null;
-      return (await res.json()) as T;
+      if (res.ok) return { kind: "hit", value: (await res.json()) as T };
+      const text = (await res.text().catch(() => "")).slice(0, 160);
+      // Storage says "not there" as 404, or as 400 with a not_found body. Anything else (401/403 = key refused, 5xx = outage) is a failure.
+      if (res.status === 404 || (res.status === 400 && /not.?found/i.test(text))) return { kind: "miss" };
+      const why = `read ${path}: HTTP ${res.status} ${text}`;
+      this.noteFailure(why);
+      return { kind: "error", why };
     } catch (err) {
-      console.warn(`[cloud] read ${path} failed:`, err instanceof Error ? err.message : err);
-      return null;
+      const why = `read ${path}: ${err instanceof Error ? err.message : err}`;
+      this.noteFailure(why);
+      return { kind: "error", why };
     }
   }
 
+  /** A found value, or null for both "not there" and "couldn't tell" (failures are logged and counted in read). */
+  private async get<T>(path: string): Promise<T | null> {
+    const r = await this.read<T>(path);
+    return r.kind === "hit" ? r.value : null;
+  }
+
+  /** Create the private bucket if it isn't there. Resolves to a problem description, or null when it's ready. A failure is not remembered, so the next save tries again. */
+  private ensureBucket(): Promise<string | null> {
+    this.bucketReady ??= (async () => {
+      try {
+        const res = await fetch(`${this.url}/storage/v1/bucket`, {
+          method: "POST", headers: this.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }), signal: AbortSignal.timeout(6000),
+        });
+        if (res.ok || res.status === 409) return null;
+        const text = (await res.text().catch(() => "")).slice(0, 160);
+        if (res.status === 400 && /already exists|duplicate/i.test(text)) return null;
+        return `bucket ${BUCKET}: HTTP ${res.status} ${text}`;
+      } catch (err) {
+        return `bucket ${BUCKET}: ${err instanceof Error ? err.message : err}`;
+      }
+    })().then((problem) => {
+      if (problem) {
+        this.bucketReady = null;
+        this.noteFailure(problem);
+      }
+      return problem;
+    });
+    return this.bucketReady;
+  }
+
   private async put(path: string, value: unknown): Promise<void> {
-    this.bucketReady ??= fetch(`${this.url}/storage/v1/bucket`, {
-      method: "POST", headers: this.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }),
-    }).then(() => undefined, () => undefined);
-    await this.bucketReady;
+    await this.ensureBucket(); // a problem is logged there; the write below still runs so the error names the real status
     const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path}`, {
       method: "POST", headers: this.headers({ "Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-store" }), body: JSON.stringify(value), signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) throw new Error(`save ${path}: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`save ${path}: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}`);
   }
 
   private async remove(path: string): Promise<void> {
     await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path}`, { method: "DELETE", headers: this.headers(), signal: AbortSignal.timeout(6000) }).catch(() => undefined);
+  }
+
+  // ---------- health ----------
+
+  private async runProbe(): Promise<CloudHealth> {
+    try {
+      const problem = await this.ensureBucket();
+      if (problem) return { state: "error", detail: problem };
+      const res = await fetch(`${this.url}/rest/v1/amicable_businesses?select=id&limit=1`, { headers: this.headers(), signal: AbortSignal.timeout(6000) });
+      if (res.ok) return { state: "ok" };
+      const text = (await res.text().catch(() => "")).slice(0, 160);
+      const hint = res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : res.status === 401 || res.status === 403 ? " (key refused: use the service_role / secret key, not the public one)" : "";
+      return { state: "error", detail: `table amicable_businesses: HTTP ${res.status} ${text}${hint}` };
+    } catch (err) {
+      return { state: "error", detail: `couldn't reach Supabase: ${err instanceof Error ? err.message : err}` };
+    }
+  }
+
+  async health(): Promise<CloudHealth> {
+    const now = Date.now();
+    if (!this.probe || now - this.probe.at >= PROBE_MS) this.probe = { at: now, result: await this.runProbe() };
+    if (this.probe.result.state === "error") return this.probe.result;
+    if (this.failure && now - this.failure.at < FAILURE_MS) return { state: "error", detail: `a recent save or read failed: ${this.failure.what}` };
+    return { state: "ok" };
   }
 
   // ---------- local database ----------
@@ -116,9 +204,13 @@ export class CloudSync implements CloudHooks {
       const res = await fetch(`${this.url}/rest/v1/${table}?on_conflict=${conflict}`, {
         method: "POST", headers: this.headers({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(rows), signal: AbortSignal.timeout(8000),
       });
-      if (!res.ok) console.warn(`[cloud] table ${table}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      if (res.ok) return;
+      const text = (await res.text().catch(() => "")).slice(0, 200);
+      // 409: a unique value (an email or a slug) already belongs to another row. A data clash, not a broken setup.
+      if (res.status === 409) console.warn(`[cloud] table ${table}: conflict, a unique value is already used by another row: ${text}`);
+      else this.noteFailure(`table ${table}: HTTP ${res.status} ${text}${res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : ""}`);
     } catch (err) {
-      console.warn(`[cloud] table ${table}:`, err instanceof Error ? err.message : err);
+      this.noteFailure(`table ${table}: ${err instanceof Error ? err.message : err}`);
     }
   }
 
@@ -208,14 +300,18 @@ export class CloudSync implements CloudHooks {
   }
 
   /** Bring an account up to date (password, Google link, reset links), then its businesses. */
-  private async ensureUser(uid: string, force = false): Promise<void> {
+  private async ensureUser(uid: string, force = false, strict = false): Promise<void> {
     if (!/^[0-9a-f-]{36}$/i.test(uid)) return;
     const local = this.db.prepare("SELECT 1 FROM users WHERE id = ?").get(uid);
     const now = Date.now();
     let rec: UserRecord | null = null;
     if (!local || force || now - (this.checkedUser.get(uid) ?? 0) >= FRESH_MS) {
       this.checkedUser.set(uid, now);
-      rec = await this.get<UserRecord>(`user/${uid}.json`);
+      const r = await this.read<UserRecord>(`user/${uid}.json`);
+      // Sign-in or sign-up for an account this server doesn't have, and the saved copy can't be read:
+      // saying "wrong password" (or making a second account with the same email) would be a lie.
+      if (r.kind === "error" && strict && !local) throw new HttpError(503, UNREACHABLE);
+      rec = r.kind === "hit" ? r.value : null;
       if (rec?.user && (!local || (rec.ver ?? 0) > (this.haveUser.get(uid) ?? 0))) this.restoreUser(rec);
     }
     const bids = (this.db.prepare("SELECT business_id FROM memberships WHERE user_id = ?").all(uid) as { business_id: string }[]).map((r) => r.business_id);
@@ -246,14 +342,24 @@ export class CloudSync implements CloudHooks {
     console.info(`[cloud] loaded account ${uid.slice(0, 8)} (version ${rec.ver})`);
   }
 
-  /** Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere. */
+  /**
+   * Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere.
+   * When the saved accounts can't be reached and this server doesn't have the account, it fails with a
+   * 503 instead of letting the visitor think the password is wrong (or create a duplicate account).
+   */
   async ensureEmail(email: string): Promise<void> {
     try {
       const e = email.trim().toLowerCase();
       const local = this.db.prepare("SELECT id FROM users WHERE email = ?").get(e) as { id: string } | undefined;
-      const uid = local?.id ?? (await this.get<{ uid: string }>(`email/${sha(e)}.json`))?.uid;
-      if (uid) await this.ensureUser(uid, true);
+      let uid = local?.id;
+      if (!uid) {
+        const r = await this.read<{ uid: string }>(`email/${sha(e)}.json`);
+        if (r.kind === "error") throw new HttpError(503, UNREACHABLE);
+        if (r.kind === "hit") uid = r.value.uid;
+      }
+      if (uid) await this.ensureUser(uid, true, true);
     } catch (err) {
+      if (err instanceof HttpError) throw err;
       console.warn("[cloud] couldn't look up the account:", err instanceof Error ? err.message : err);
     }
   }
@@ -303,12 +409,12 @@ export class CloudSync implements CloudHooks {
 
   // ---------- request hooks ----------
 
+  /** The signed-in user's id from a session cookie, only when the cookie's signature is genuine (a forged one gets no lookups). */
   private cookieUser(req: FastifyRequest): string | null {
     const raw = /(?:^|;\s*)sd_session=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
     if (!raw?.startsWith("v1.")) return null;
     try {
-      const claims = JSON.parse(Buffer.from(decodeURIComponent(raw).split(".")[1] ?? "", "base64url").toString("utf8")) as { u?: string };
-      return typeof claims.u === "string" ? claims.u : null;
+      return signedSessionUser(decodeURIComponent(raw));
     } catch {
       return null;
     }
@@ -336,7 +442,9 @@ export class CloudSync implements CloudHooks {
       const b = /^\/api\/b\/([0-9a-f-]{36})\//i.exec(req.url)?.[1];
       // Right after Amicable changed something (a booking, a menu edit), the page asks for a
       // fresh check, so a copy that looked a second ago doesn't show the old list.
-      if (b) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
+      // Only for a genuinely signed-in person, or a provider webhook (Twilio proves itself by signature
+      // later): a stranger asking for some business id doesn't make this server fetch and load it.
+      if (b && (uid || /^\/api\/b\/[^/]+\/hooks\//i.test(req.url))) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
       const slug = /^\/api\/public\/([a-z0-9-]{1,60})(?:[/?]|$)/i.exec(req.url)?.[1];
       if (slug) {
         const local = this.db.prepare("SELECT id FROM businesses WHERE slug = ?").get(slug) as { id: string } | undefined;
@@ -359,9 +467,13 @@ export class CloudSync implements CloudHooks {
     // A reset link opened on an instance that didn't send it.
     if (path === "/api/auth/reset" && typeof body.token === "string" && body.token.length <= 100) {
       try {
-        const hit = await this.get<{ uid: string }>(`reset/${sha256(body.token)}.json`);
-        if (hit?.uid) await this.ensureUser(hit.uid, true);
+        const hash = sha256(body.token);
+        const r = await this.read<{ uid: string }>(`reset/${hash}.json`);
+        // Can't tell whether the link is real, and this server hasn't seen it: "invalid link" would be a lie.
+        if (r.kind === "error" && !this.db.prepare("SELECT 1 FROM password_resets WHERE token_hash = ?").get(hash)) throw new HttpError(503, UNREACHABLE);
+        if (r.kind === "hit" && r.value.uid) await this.ensureUser(r.value.uid, true, true);
       } catch (err) {
+        if (err instanceof HttpError) throw err;
         console.warn("[cloud] couldn't look up the reset link:", err instanceof Error ? err.message : err);
       }
     }
@@ -423,7 +535,9 @@ export class CloudSync implements CloudHooks {
       }
       await Promise.all([...bids].map((id) => this.save(id)));
     } catch (err) {
-      console.error("[cloud] save failed:", err instanceof Error ? err.message : err);
+      // The change is saved on this server only. The person got their answer, but another server won't see it.
+      this.noteFailure(`save failed: ${err instanceof Error ? err.message : err}`);
+      if (typeof reply.header === "function") reply.header("x-amicable-cloud", "save-failed");
     }
   }
 }

@@ -13,6 +13,7 @@ import { notConnected } from "./ai/assistant";
 import { buildApp, parseTrustProxy } from "./app";
 import { googleConfigFromEnv } from "./googleAuth";
 import { cloudFromEnv } from "./cloudSync";
+import { deployWarnings } from "./deployCheck";
 
 const DB_FILE = process.env.DATABASE_FILE ?? "/tmp/amicable-demo.db";
 const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "/tmp/amicable-uploads";
@@ -73,13 +74,17 @@ async function boot() {
   console.info(ai.available ? `[config] AI: ${providerName(ai.client)}` : "[config] No GEMINI_API_KEY or GROQ_API_KEY — AI features are off.");
   for (const line of notConnected()) console.info(`[config] ${line}`);
   const services = new Services({ db, ai, uploadsDir: UPLOADS_DIR });
+  for (const w of deployWarnings(process.env, true)) console.error(`[config] ${w}`);
+  const cloud = cloudFromEnv(db, (bid) => services.forgetBusiness(bid));
+  // Say right away (in the function log) whether Supabase really works, instead of failing quietly on the first save.
+  void cloud?.health().then((h) => (h.state === "ok" ? console.info("[cloud] self-test passed: bucket and tables reachable") : console.error(`[cloud] SELF-TEST FAILED: ${h.detail}`)));
   const { app } = await buildApp({
     services,
     staticDir: null, // Vercel serves dist/ itself
     secureCookies: true,
     google: googleConfigFromEnv(),
     trustProxy: parseTrustProxy(process.env.TRUST_PROXY ?? "1"),
-    cloud: cloudFromEnv(db, (bid) => services.forgetBusiness(bid)),
+    cloud,
     // Links in emails (password reset) point at the live site.
     appUrl: process.env.APP_URL?.trim() || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://amicable-theta.vercel.app"),
   });

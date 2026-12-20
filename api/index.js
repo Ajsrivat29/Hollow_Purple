@@ -1078,6 +1078,26 @@ var RESET_TTL_MS = 20 * 60 * 1e3;
 var MAX_RESETS_PER_HOUR = 3;
 var MAX_FAILED_LOGINS = 5;
 var LOCK_MS = 15 * 60 * 1e3;
+function sessionSecret() {
+  const s = process.env.SESSION_SECRET?.trim();
+  return s && s.length >= 16 ? s : null;
+}
+var signSession = (payload, secret) => crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+function signedSessionUser(token) {
+  const secret = sessionSecret();
+  if (!secret || !token?.startsWith("v1.") || token.length > 400) return null;
+  const [, payload, sig] = token.split(".");
+  if (!payload || !sig) return null;
+  const want = Buffer.from(signSession(payload, secret));
+  const got = Buffer.from(sig);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return null;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return typeof claims.u === "string" ? claims.u : null;
+  } catch {
+    return null;
+  }
+}
 var AuthError = class extends Error {
   constructor(status, message) {
     super(message);
@@ -1203,11 +1223,10 @@ var Auth = class {
    * the session is a signed cookie any instance can check without a database row.
    */
   secret() {
-    const s = process.env.SESSION_SECRET?.trim();
-    return s && s.length >= 16 ? s : null;
+    return sessionSecret();
   }
   sign(payload, secret) {
-    return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+    return signSession(payload, secret);
   }
   /** A new signed-in session (also records the sign-in time). remember: false = a short session. */
   createSession(userId, opts = {}) {
@@ -10709,7 +10728,7 @@ async function buildApp(deps) {
     console.error("[api] unhandled error:", err);
     return reply.status(500).send({ error: "Something went wrong on our side. Please try again." });
   });
-  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available }));
+  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available, cloud: deps.cloud ? (await deps.cloud.health()).state : "off" }));
   const google = deps.google ? new GoogleSignIn(deps.google, deps.googleFetch ?? fetch, s.clock) : null;
   accountRoutes(app, s, assistant, { secureCookies: !!deps.secureCookies, google, appUrl: (deps.appUrl ?? "http://localhost:5173").replace(/\/+$/, ""), beforeAccount: deps.cloud ? (email) => deps.cloud.ensureEmail(email) : void 0 });
   workspaceRoutes(app, s);
@@ -10733,6 +10752,13 @@ import crypto16 from "node:crypto";
 var BUCKET = "amicable";
 var FRESH_MS = 3e3;
 var DEMO_KEEP_MS = 12 * 60 * 6e4;
+var PROBE_MS = 3e4;
+var FAILURE_MS = 5 * 6e4;
+var UNREACHABLE = "Can't reach the saved accounts right now, so this can't be checked. Please try again in a moment.";
+function supabaseHeaders(key2, extra = {}) {
+  const jwt = /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key2);
+  return { apikey: key2, ...jwt ? { Authorization: `Bearer ${key2}` } : {}, ...extra };
+}
 function cloudFromEnv(db, onReplaced) {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
   const key2 = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -10766,39 +10792,98 @@ var CloudSync = class {
   haveUser = /* @__PURE__ */ new Map();
   checkedUser = /* @__PURE__ */ new Map();
   bucketReady = null;
+  failure = null;
+  probe = null;
   tables;
   // ---------- storage ----------
   headers(extra = {}) {
-    return { Authorization: `Bearer ${this.key}`, apikey: this.key, ...extra };
+    return supabaseHeaders(this.key, extra);
   }
-  async get(path6) {
+  /** Something that should have worked didn't: say so loudly, and let /api/health show it for a few minutes. */
+  noteFailure(what) {
+    this.failure = { at: Date.now(), what };
+    console.error(`[cloud] ${what}`);
+  }
+  async read(path6) {
     try {
       const bust = `cb=${Date.now().toString(36)}${crypto16.randomBytes(4).toString("hex")}`;
       const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path6}?${bust}`, { headers: this.headers(), signal: AbortSignal.timeout(6e3) });
-      if (!res.ok) return null;
-      return await res.json();
+      if (res.ok) return { kind: "hit", value: await res.json() };
+      const text = (await res.text().catch(() => "")).slice(0, 160);
+      if (res.status === 404 || res.status === 400 && /not.?found/i.test(text)) return { kind: "miss" };
+      const why = `read ${path6}: HTTP ${res.status} ${text}`;
+      this.noteFailure(why);
+      return { kind: "error", why };
     } catch (err) {
-      console.warn(`[cloud] read ${path6} failed:`, err instanceof Error ? err.message : err);
-      return null;
+      const why = `read ${path6}: ${err instanceof Error ? err.message : err}`;
+      this.noteFailure(why);
+      return { kind: "error", why };
     }
   }
+  /** A found value, or null for both "not there" and "couldn't tell" (failures are logged and counted in read). */
+  async get(path6) {
+    const r = await this.read(path6);
+    return r.kind === "hit" ? r.value : null;
+  }
+  /** Create the private bucket if it isn't there. Resolves to a problem description, or null when it's ready. A failure is not remembered, so the next save tries again. */
+  ensureBucket() {
+    this.bucketReady ??= (async () => {
+      try {
+        const res = await fetch(`${this.url}/storage/v1/bucket`, {
+          method: "POST",
+          headers: this.headers({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }),
+          signal: AbortSignal.timeout(6e3)
+        });
+        if (res.ok || res.status === 409) return null;
+        const text = (await res.text().catch(() => "")).slice(0, 160);
+        if (res.status === 400 && /already exists|duplicate/i.test(text)) return null;
+        return `bucket ${BUCKET}: HTTP ${res.status} ${text}`;
+      } catch (err) {
+        return `bucket ${BUCKET}: ${err instanceof Error ? err.message : err}`;
+      }
+    })().then((problem) => {
+      if (problem) {
+        this.bucketReady = null;
+        this.noteFailure(problem);
+      }
+      return problem;
+    });
+    return this.bucketReady;
+  }
   async put(path6, value) {
-    this.bucketReady ??= fetch(`${this.url}/storage/v1/bucket`, {
-      method: "POST",
-      headers: this.headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false })
-    }).then(() => void 0, () => void 0);
-    await this.bucketReady;
+    await this.ensureBucket();
     const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path6}`, {
       method: "POST",
       headers: this.headers({ "Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-store" }),
       body: JSON.stringify(value),
       signal: AbortSignal.timeout(8e3)
     });
-    if (!res.ok) throw new Error(`save ${path6}: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`save ${path6}: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}`);
   }
   async remove(path6) {
     await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path6}`, { method: "DELETE", headers: this.headers(), signal: AbortSignal.timeout(6e3) }).catch(() => void 0);
+  }
+  // ---------- health ----------
+  async runProbe() {
+    try {
+      const problem = await this.ensureBucket();
+      if (problem) return { state: "error", detail: problem };
+      const res = await fetch(`${this.url}/rest/v1/amicable_businesses?select=id&limit=1`, { headers: this.headers(), signal: AbortSignal.timeout(6e3) });
+      if (res.ok) return { state: "ok" };
+      const text = (await res.text().catch(() => "")).slice(0, 160);
+      const hint = res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : res.status === 401 || res.status === 403 ? " (key refused: use the service_role / secret key, not the public one)" : "";
+      return { state: "error", detail: `table amicable_businesses: HTTP ${res.status} ${text}${hint}` };
+    } catch (err) {
+      return { state: "error", detail: `couldn't reach Supabase: ${err instanceof Error ? err.message : err}` };
+    }
+  }
+  async health() {
+    const now = Date.now();
+    if (!this.probe || now - this.probe.at >= PROBE_MS) this.probe = { at: now, result: await this.runProbe() };
+    if (this.probe.result.state === "error") return this.probe.result;
+    if (this.failure && now - this.failure.at < FAILURE_MS) return { state: "error", detail: `a recent save or read failed: ${this.failure.what}` };
+    return { state: "ok" };
   }
   // ---------- local database ----------
   isDemo(bid) {
@@ -10816,9 +10901,12 @@ var CloudSync = class {
         body: JSON.stringify(rows),
         signal: AbortSignal.timeout(8e3)
       });
-      if (!res.ok) console.warn(`[cloud] table ${table}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      if (res.ok) return;
+      const text = (await res.text().catch(() => "")).slice(0, 200);
+      if (res.status === 409) console.warn(`[cloud] table ${table}: conflict, a unique value is already used by another row: ${text}`);
+      else this.noteFailure(`table ${table}: HTTP ${res.status} ${text}${res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : ""}`);
     } catch (err) {
-      console.warn(`[cloud] table ${table}:`, err instanceof Error ? err.message : err);
+      this.noteFailure(`table ${table}: ${err instanceof Error ? err.message : err}`);
     }
   }
   userRow(u) {
@@ -10895,14 +10983,16 @@ var CloudSync = class {
     if (snap && snap.v === 1 && snap.bid === bid && snap.ver === remote.ver) this.restore(snap);
   }
   /** Bring an account up to date (password, Google link, reset links), then its businesses. */
-  async ensureUser(uid, force = false) {
+  async ensureUser(uid, force = false, strict = false) {
     if (!/^[0-9a-f-]{36}$/i.test(uid)) return;
     const local2 = this.db.prepare("SELECT 1 FROM users WHERE id = ?").get(uid);
     const now = Date.now();
     let rec = null;
     if (!local2 || force || now - (this.checkedUser.get(uid) ?? 0) >= FRESH_MS) {
       this.checkedUser.set(uid, now);
-      rec = await this.get(`user/${uid}.json`);
+      const r = await this.read(`user/${uid}.json`);
+      if (r.kind === "error" && strict && !local2) throw new HttpError(503, UNREACHABLE);
+      rec = r.kind === "hit" ? r.value : null;
       if (rec?.user && (!local2 || (rec.ver ?? 0) > (this.haveUser.get(uid) ?? 0))) this.restoreUser(rec);
     }
     const bids = this.db.prepare("SELECT business_id FROM memberships WHERE user_id = ?").all(uid).map((r) => r.business_id);
@@ -10930,14 +11020,24 @@ var CloudSync = class {
     this.haveUser.set(uid, rec.ver ?? 0);
     console.info(`[cloud] loaded account ${uid.slice(0, 8)} (version ${rec.ver})`);
   }
-  /** Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere. */
+  /**
+   * Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere.
+   * When the saved accounts can't be reached and this server doesn't have the account, it fails with a
+   * 503 instead of letting the visitor think the password is wrong (or create a duplicate account).
+   */
   async ensureEmail(email) {
     try {
       const e = email.trim().toLowerCase();
       const local2 = this.db.prepare("SELECT id FROM users WHERE email = ?").get(e);
-      const uid = local2?.id ?? (await this.get(`email/${sha(e)}.json`))?.uid;
-      if (uid) await this.ensureUser(uid, true);
+      let uid = local2?.id;
+      if (!uid) {
+        const r = await this.read(`email/${sha(e)}.json`);
+        if (r.kind === "error") throw new HttpError(503, UNREACHABLE);
+        if (r.kind === "hit") uid = r.value.uid;
+      }
+      if (uid) await this.ensureUser(uid, true, true);
     } catch (err) {
+      if (err instanceof HttpError) throw err;
       console.warn("[cloud] couldn't look up the account:", err instanceof Error ? err.message : err);
     }
   }
@@ -10982,12 +11082,12 @@ var CloudSync = class {
     ]);
   }
   // ---------- request hooks ----------
+  /** The signed-in user's id from a session cookie, only when the cookie's signature is genuine (a forged one gets no lookups). */
   cookieUser(req) {
     const raw = /(?:^|;\s*)sd_session=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
     if (!raw?.startsWith("v1.")) return null;
     try {
-      const claims = JSON.parse(Buffer.from(decodeURIComponent(raw).split(".")[1] ?? "", "base64url").toString("utf8"));
-      return typeof claims.u === "string" ? claims.u : null;
+      return signedSessionUser(decodeURIComponent(raw));
     } catch {
       return null;
     }
@@ -11009,7 +11109,7 @@ var CloudSync = class {
       const uid = this.cookieUser(req);
       if (uid) await this.ensureUser(uid);
       const b = /^\/api\/b\/([0-9a-f-]{36})\//i.exec(req.url)?.[1];
-      if (b) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
+      if (b && (uid || /^\/api\/b\/[^/]+\/hooks\//i.test(req.url))) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
       const slug = /^\/api\/public\/([a-z0-9-]{1,60})(?:[/?]|$)/i.exec(req.url)?.[1];
       if (slug) {
         const local2 = this.db.prepare("SELECT id FROM businesses WHERE slug = ?").get(slug);
@@ -11029,9 +11129,12 @@ var CloudSync = class {
     }
     if (path6 === "/api/auth/reset" && typeof body.token === "string" && body.token.length <= 100) {
       try {
-        const hit = await this.get(`reset/${sha256(body.token)}.json`);
-        if (hit?.uid) await this.ensureUser(hit.uid, true);
+        const hash = sha256(body.token);
+        const r = await this.read(`reset/${hash}.json`);
+        if (r.kind === "error" && !this.db.prepare("SELECT 1 FROM password_resets WHERE token_hash = ?").get(hash)) throw new HttpError(503, UNREACHABLE);
+        if (r.kind === "hit" && r.value.uid) await this.ensureUser(r.value.uid, true, true);
       } catch (err) {
+        if (err instanceof HttpError) throw err;
         console.warn("[cloud] couldn't look up the reset link:", err instanceof Error ? err.message : err);
       }
     }
@@ -11090,10 +11193,48 @@ var CloudSync = class {
       }
       await Promise.all([...bids].map((id2) => this.save(id2)));
     } catch (err) {
-      console.error("[cloud] save failed:", err instanceof Error ? err.message : err);
+      this.noteFailure(`save failed: ${err instanceof Error ? err.message : err}`);
+      if (typeof reply.header === "function") reply.header("x-amicable-cloud", "save-failed");
     }
   }
 };
+
+// server/deployCheck.ts
+function jwtRole(key2) {
+  const m = /^eyJ[\w-]+\.([\w-]+)\.[\w-]+$/.exec(key2);
+  if (!m) return null;
+  try {
+    return JSON.parse(Buffer.from(m[1], "base64url").toString("utf8")).role ?? null;
+  } catch {
+    return null;
+  }
+}
+function deployWarnings(env, onVercel) {
+  const out = [];
+  const url = env.SUPABASE_URL?.trim() ?? "";
+  const key2 = env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
+  const cloud = !!url && !!key2;
+  if (!url && !key2) {
+    if (onVercel) out.push("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set: accounts and businesses are kept on each Vercel server separately and are NOT shared between them.");
+  } else if (!url) {
+    out.push("SUPABASE_URL is missing (only the key is set): cloud storage is off.");
+  } else if (!key2) {
+    out.push("SUPABASE_SERVICE_ROLE_KEY is missing (only the URL is set): cloud storage is off.");
+  }
+  if (url) {
+    if (!/^https?:\/\//i.test(url)) out.push("SUPABASE_URL must start with https:// (use the project URL, like https://abcd1234.supabase.co).");
+    else if (/\/(rest|storage|auth)\/v1|\/dashboard/i.test(url)) out.push("SUPABASE_URL must be the project URL only, without /rest/v1, /storage/v1 or a dashboard path.");
+  }
+  if (key2) {
+    if (/^Bearer\s/i.test(key2)) out.push("SUPABASE_SERVICE_ROLE_KEY should be the bare key, without the word Bearer in front.");
+    else if (/^sb_publishable_/.test(key2) || jwtRole(key2) === "anon") out.push("SUPABASE_SERVICE_ROLE_KEY holds a public key (anon / publishable). The server needs the secret key (service_role or sb_secret_...), or every read and write is refused.");
+  }
+  const secret = env.SESSION_SECRET?.trim() ?? "";
+  if ((cloud || onVercel) && secret.length < 16) {
+    out.push("SESSION_SECRET is missing or shorter than 16 characters: a sign-in only works on the server that made it, so people get signed out as requests land on other servers.");
+  }
+  return out;
+}
 
 // server/vercel.ts
 var DB_FILE = process.env.DATABASE_FILE ?? "/tmp/amicable-demo.db";
@@ -11141,6 +11282,9 @@ async function boot() {
   console.info(ai.available ? `[config] AI: ${providerName(ai.client)}` : "[config] No GEMINI_API_KEY or GROQ_API_KEY \u2014 AI features are off.");
   for (const line of notConnected()) console.info(`[config] ${line}`);
   const services = new Services({ db, ai, uploadsDir: UPLOADS_DIR });
+  for (const w of deployWarnings(process.env, true)) console.error(`[config] ${w}`);
+  const cloud = cloudFromEnv(db, (bid) => services.forgetBusiness(bid));
+  void cloud?.health().then((h) => h.state === "ok" ? console.info("[cloud] self-test passed: bucket and tables reachable") : console.error(`[cloud] SELF-TEST FAILED: ${h.detail}`));
   const { app } = await buildApp({
     services,
     staticDir: null,
@@ -11148,7 +11292,7 @@ async function boot() {
     secureCookies: true,
     google: googleConfigFromEnv(),
     trustProxy: parseTrustProxy(process.env.TRUST_PROXY ?? "1"),
-    cloud: cloudFromEnv(db, (bid) => services.forgetBusiness(bid)),
+    cloud,
     // Links in emails (password reset) point at the live site.
     appUrl: process.env.APP_URL?.trim() || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://amicable-theta.vercel.app")
   });
