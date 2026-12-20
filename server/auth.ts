@@ -18,6 +18,33 @@ export const MAX_RESETS_PER_HOUR = 3;
 export const MAX_FAILED_LOGINS = 5;
 export const LOCK_MS = 15 * 60 * 1000;
 
+/** The key that signs session cookies on serverless hosting. Null when SESSION_SECRET is unset or shorter than 16 characters. */
+export function sessionSecret(): string | null {
+  const s = process.env.SESSION_SECRET?.trim();
+  return s && s.length >= 16 ? s : null;
+}
+const signSession = (payload: string, secret: string) => crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+
+/**
+ * The user id inside a signed ("v1.") session cookie, but only when its signature is genuine.
+ * Touches no database. Expiry is not checked here (the sign-in check does that).
+ */
+export function signedSessionUser(token: string | undefined): string | null {
+  const secret = sessionSecret();
+  if (!secret || !token?.startsWith("v1.") || token.length > 400) return null;
+  const [, payload, sig] = token.split(".");
+  if (!payload || !sig) return null;
+  const want = Buffer.from(signSession(payload, secret));
+  const got = Buffer.from(sig);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return null;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown };
+    return typeof claims.u === "string" ? claims.u : null;
+  } catch {
+    return null;
+  }
+}
+
 export class AuthError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -182,11 +209,10 @@ export class Auth {
    * the session is a signed cookie any instance can check without a database row.
    */
   private secret(): string | null {
-    const s = process.env.SESSION_SECRET?.trim();
-    return s && s.length >= 16 ? s : null;
+    return sessionSecret();
   }
   private sign(payload: string, secret: string) {
-    return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+    return signSession(payload, secret);
   }
 
   /** A new signed-in session (also records the sign-in time). remember: false = a short session. */
