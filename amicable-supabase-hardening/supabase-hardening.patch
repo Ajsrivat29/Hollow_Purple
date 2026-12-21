@@ -1,0 +1,1371 @@
+From 9c7bd04fe3cd8443430227a92fdf5a79f2fac717 Mon Sep 17 00:00:00 2001
+From: Joseph Koranyi <CapitaineHaddock67@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 18:43:16 -0500
+Subject: [PATCH] Supabase hardening: no more silent failures, safer key
+ handling, a migration on main
+
+Found by a read-only audit of the Supabase wiring (cloudSync).
+
+- Add supabase/migrations/0001_amicable.sql (idempotent; RLS on, no policies, public
+  roles revoked) and supabase/README.md. The tables the code writes had no schema on main.
+- Send the key as `apikey` always, and as a Bearer token only for legacy JWT keys.
+  New sb_secret_ keys are rejected as a Bearer token.
+- Make failures loud: /api/health now reports cloud: off | ok | error (a real probe of
+  the bucket and tables, plus any failed read or save in the last 5 minutes); failed
+  saves set `x-amicable-cloud: save-failed` and log an error; a missing table or refused
+  key on the table mirror is an error (a 409 unique clash stays a warning).
+- Boot-time self-test and deployWarnings(): say so in the log when SUPABASE_* are missing
+  or half set, the key is a public one, the URL has a path, or SESSION_SECRET is missing
+  or under 16 characters.
+- Tell "not there" (404) from "couldn't tell" (401/403/5xx/timeout). Sign-in, sign-up and
+  reset links for an account this server doesn't have answer 503 during an outage instead
+  of "wrong password" or creating a duplicate account.
+- A bucket-create failure is retried on the next save instead of being remembered forever.
+- Verify the session cookie's signature before any Supabase lookup (a forged cookie no
+  longer pulls a user's saved account), and only load a business for a signed-in person
+  or a provider webhook.
+- Document SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and SESSION_SECRET in README and
+  .env.example; note which server voice/ should point at.
+- Rebuild api/index.js and api/_seed.js (what Vercel runs).
+
+Not changed: the sign-in lockout counters (login_failures) are still per server.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+---
+ .env.example                          |   8 +
+ README.md                             |   2 +
+ api/_seed.js                          |  10 +-
+ api/index.js                          | 206 ++++++++++++---
+ render.yaml                           |   1 +
+ server/app.ts                         |   3 +-
+ server/auth.ts                        |  32 ++-
+ server/cloudSync.ts                   | 164 ++++++++++--
+ server/deployCheck.ts                 |  43 ++++
+ server/vercel.ts                      |   7 +-
+ supabase/README.md                    |  15 ++
+ supabase/migrations/0001_amicable.sql |  58 +++++
+ tests/cloud-hardening.test.ts         | 353 ++++++++++++++++++++++++++
+ voice/.env.example                    |   1 +
+ 14 files changed, 839 insertions(+), 64 deletions(-)
+ create mode 100644 server/deployCheck.ts
+ create mode 100644 supabase/README.md
+ create mode 100644 supabase/migrations/0001_amicable.sql
+ create mode 100644 tests/cloud-hardening.test.ts
+
+diff --git a/.env.example b/.env.example
+index 6497884..b27e354 100644
+--- a/.env.example
++++ b/.env.example
+@@ -81,3 +81,11 @@ TWILIO_FROM_NUMBER=
+ # the production URL is used automatically.
+ PUBLIC_URL=
+ # Weather uses Open-Meteo: free, no key needed.
++# --- Vercel only: keep accounts and businesses across Vercel's separate servers (Supabase) ---
++# Setup, the SQL to run once, and the /api/health check: supabase/README.md. Ignored by npm run dev and Render.
++# The project URL, like https://abcd1234.supabase.co (no /rest/v1 on the end).
++SUPABASE_URL=
++# The SECRET key (service_role, or sb_secret_...). Server-only: never the anon / publishable key, never a VITE_ variable.
++SUPABASE_SERVICE_ROLE_KEY=
++# 16+ random characters (openssl rand -hex 32), the same on every deployment, so a sign-in works on any server.
++SESSION_SECRET=
+diff --git a/README.md b/README.md
+index 6e2ea54..782503b 100644
+--- a/README.md
++++ b/README.md
+@@ -120,6 +120,8 @@ All are documented in [`.env.example`](.env.example). Never commit `.env`.
+ | `DEMO_PASSWORD` | No | Password for the seeded demo accounts, default `demo-pass-2026`. |
+ | `APP_URL` | No | Address people open the site at, used in password reset emails. Default `http://localhost:5173` (dev) or `http://localhost:PORT` (production). |
+ | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | No | Sends email (password reset links). Without them, reset links are printed in the server terminal. |
++| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | On Vercel | Make accounts and businesses persist across Vercel's separate servers (Supabase Storage + tables). The key is the **secret** one (server-only, never the anon/publishable key). Setup and the `/api/health` check: [supabase/README.md](supabase/README.md). Ignored by `npm run dev` and Render. |
++| `SESSION_SECRET` | On Vercel | 16+ random characters (`openssl rand -hex 32`), the same on every deployment. Makes the sign-in cookie valid on any server; without it a sign-in only works on the server that made it. |
+ | `TRUST_PROXY` | Behind a proxy | Set when the app runs behind a reverse proxy or hosting load balancer: `1` (one proxy in front) or the proxy addresses, e.g. `10.0.0.0/8`. Without it every visitor looks like the proxy, so one person can trip the rate limits for everyone. Leave it empty when visitors connect directly, or anyone could fake their address. |
+ 
+ ## Sign in with Google
+diff --git a/api/_seed.js b/api/_seed.js
+index c52e725..a6354de 100644
+--- a/api/_seed.js
++++ b/api/_seed.js
+@@ -1074,6 +1074,11 @@ var RESET_TTL_MS = 20 * 60 * 1e3;
+ var MAX_RESETS_PER_HOUR = 3;
+ var MAX_FAILED_LOGINS = 5;
+ var LOCK_MS = 15 * 60 * 1e3;
++function sessionSecret() {
++  const s2 = process.env.SESSION_SECRET?.trim();
++  return s2 && s2.length >= 16 ? s2 : null;
++}
++var signSession = (payload, secret) => crypto.createHmac("sha256", secret).update(payload).digest("base64url");
+ var AuthError = class extends Error {
+   constructor(status, message) {
+     super(message);
+@@ -1199,11 +1204,10 @@ var Auth = class {
+    * the session is a signed cookie any instance can check without a database row.
+    */
+   secret() {
+-    const s2 = process.env.SESSION_SECRET?.trim();
+-    return s2 && s2.length >= 16 ? s2 : null;
++    return sessionSecret();
+   }
+   sign(payload, secret) {
+-    return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
++    return signSession(payload, secret);
+   }
+   /** A new signed-in session (also records the sign-in time). remember: false = a short session. */
+   createSession(userId, opts = {}) {
+diff --git a/api/index.js b/api/index.js
+index c562f9a..3f5e665 100644
+--- a/api/index.js
++++ b/api/index.js
+@@ -1085,6 +1085,26 @@ var RESET_TTL_MS = 20 * 60 * 1e3;
+ var MAX_RESETS_PER_HOUR = 3;
+ var MAX_FAILED_LOGINS = 5;
+ var LOCK_MS = 15 * 60 * 1e3;
++function sessionSecret() {
++  const s = process.env.SESSION_SECRET?.trim();
++  return s && s.length >= 16 ? s : null;
++}
++var signSession = (payload, secret) => crypto.createHmac("sha256", secret).update(payload).digest("base64url");
++function signedSessionUser(token) {
++  const secret = sessionSecret();
++  if (!secret || !token?.startsWith("v1.") || token.length > 400) return null;
++  const [, payload, sig] = token.split(".");
++  if (!payload || !sig) return null;
++  const want = Buffer.from(signSession(payload, secret));
++  const got = Buffer.from(sig);
++  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return null;
++  try {
++    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
++    return typeof claims.u === "string" ? claims.u : null;
++  } catch {
++    return null;
++  }
++}
+ var AuthError = class extends Error {
+   constructor(status, message) {
+     super(message);
+@@ -1210,11 +1230,10 @@ var Auth = class {
+    * the session is a signed cookie any instance can check without a database row.
+    */
+   secret() {
+-    const s = process.env.SESSION_SECRET?.trim();
+-    return s && s.length >= 16 ? s : null;
++    return sessionSecret();
+   }
+   sign(payload, secret) {
+-    return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
++    return signSession(payload, secret);
+   }
+   /** A new signed-in session (also records the sign-in time). remember: false = a short session. */
+   createSession(userId, opts = {}) {
+@@ -10728,7 +10747,7 @@ async function buildApp(deps) {
+     console.error("[api] unhandled error:", err);
+     return reply.status(500).send({ error: "Something went wrong on our side. Please try again." });
+   });
+-  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available }));
++  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available, cloud: deps.cloud ? (await deps.cloud.health()).state : "off" }));
+   const google = deps.google ? new GoogleSignIn(deps.google, deps.googleFetch ?? fetch, s.clock) : null;
+   accountRoutes(app, s, assistant, { secureCookies: !!deps.secureCookies, google, appUrl: (deps.appUrl ?? "http://localhost:5173").replace(/\/+$/, ""), beforeAccount: deps.cloud ? (email) => deps.cloud.ensureEmail(email) : void 0 });
+   workspaceRoutes(app, s);
+@@ -10752,6 +10771,13 @@ import crypto16 from "node:crypto";
+ var BUCKET = "amicable";
+ var FRESH_MS = 3e3;
+ var DEMO_KEEP_MS = 12 * 60 * 6e4;
++var PROBE_MS = 3e4;
++var FAILURE_MS = 5 * 6e4;
++var UNREACHABLE = "Can't reach the saved accounts right now, so this can't be checked. Please try again in a moment.";
++function supabaseHeaders(key2, extra = {}) {
++  const jwt = /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key2);
++  return { apikey: key2, ...jwt ? { Authorization: `Bearer ${key2}` } : {}, ...extra };
++}
+ function demoSeedOf(snap) {
+   const row = (snap.tables.business_settings ?? []).find((r) => r.key === "demo_seed");
+   try {
+@@ -10793,40 +10819,99 @@ var CloudSync = class {
+   haveUser = /* @__PURE__ */ new Map();
+   checkedUser = /* @__PURE__ */ new Map();
+   bucketReady = null;
++  failure = null;
++  probe = null;
+   tables;
+   // ---------- storage ----------
+   headers(extra = {}) {
+-    return { Authorization: `Bearer ${this.key}`, apikey: this.key, ...extra };
++    return supabaseHeaders(this.key, extra);
+   }
+-  async get(path6) {
++  /** Something that should have worked didn't: say so loudly, and let /api/health show it for a few minutes. */
++  noteFailure(what) {
++    this.failure = { at: Date.now(), what };
++    console.error(`[cloud] ${what}`);
++  }
++  async read(path6) {
+     try {
+       const bust = `cb=${Date.now().toString(36)}${crypto16.randomBytes(4).toString("hex")}`;
+       const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path6}?${bust}`, { headers: this.headers(), signal: AbortSignal.timeout(6e3) });
+-      if (!res.ok) return null;
+-      return await res.json();
++      if (res.ok) return { kind: "hit", value: await res.json() };
++      const text = (await res.text().catch(() => "")).slice(0, 160);
++      if (res.status === 404 || res.status === 400 && /not.?found/i.test(text)) return { kind: "miss" };
++      const why = `read ${path6}: HTTP ${res.status} ${text}`;
++      this.noteFailure(why);
++      return { kind: "error", why };
+     } catch (err) {
+-      console.warn(`[cloud] read ${path6} failed:`, err instanceof Error ? err.message : err);
+-      return null;
++      const why = `read ${path6}: ${err instanceof Error ? err.message : err}`;
++      this.noteFailure(why);
++      return { kind: "error", why };
+     }
+   }
++  /** A found value, or null for both "not there" and "couldn't tell" (failures are logged and counted in read). */
++  async get(path6) {
++    const r = await this.read(path6);
++    return r.kind === "hit" ? r.value : null;
++  }
++  /** Create the private bucket if it isn't there. Resolves to a problem description, or null when it's ready. A failure is not remembered, so the next save tries again. */
++  ensureBucket() {
++    this.bucketReady ??= (async () => {
++      try {
++        const res = await fetch(`${this.url}/storage/v1/bucket`, {
++          method: "POST",
++          headers: this.headers({ "Content-Type": "application/json" }),
++          body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }),
++          signal: AbortSignal.timeout(6e3)
++        });
++        if (res.ok || res.status === 409) return null;
++        const text = (await res.text().catch(() => "")).slice(0, 160);
++        if (res.status === 400 && /already exists|duplicate/i.test(text)) return null;
++        return `bucket ${BUCKET}: HTTP ${res.status} ${text}`;
++      } catch (err) {
++        return `bucket ${BUCKET}: ${err instanceof Error ? err.message : err}`;
++      }
++    })().then((problem) => {
++      if (problem) {
++        this.bucketReady = null;
++        this.noteFailure(problem);
++      }
++      return problem;
++    });
++    return this.bucketReady;
++  }
+   async put(path6, value) {
+-    this.bucketReady ??= fetch(`${this.url}/storage/v1/bucket`, {
+-      method: "POST",
+-      headers: this.headers({ "Content-Type": "application/json" }),
+-      body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false })
+-    }).then(() => void 0, () => void 0);
+-    await this.bucketReady;
++    await this.ensureBucket();
+     const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path6}`, {
+       method: "POST",
+       headers: this.headers({ "Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-store" }),
+       body: JSON.stringify(value),
+       signal: AbortSignal.timeout(8e3)
+     });
+-    if (!res.ok) throw new Error(`save ${path6}: HTTP ${res.status}`);
++    if (!res.ok) throw new Error(`save ${path6}: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}`);
+   }
+   async remove(path6) {
+     await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path6}`, { method: "DELETE", headers: this.headers(), signal: AbortSignal.timeout(6e3) }).catch(() => void 0);
+   }
++  // ---------- health ----------
++  async runProbe() {
++    try {
++      const problem = await this.ensureBucket();
++      if (problem) return { state: "error", detail: problem };
++      const res = await fetch(`${this.url}/rest/v1/amicable_businesses?select=id&limit=1`, { headers: this.headers(), signal: AbortSignal.timeout(6e3) });
++      if (res.ok) return { state: "ok" };
++      const text = (await res.text().catch(() => "")).slice(0, 160);
++      const hint = res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : res.status === 401 || res.status === 403 ? " (key refused: use the service_role / secret key, not the public one)" : "";
++      return { state: "error", detail: `table amicable_businesses: HTTP ${res.status} ${text}${hint}` };
++    } catch (err) {
++      return { state: "error", detail: `couldn't reach Supabase: ${err instanceof Error ? err.message : err}` };
++    }
++  }
++  async health() {
++    const now = Date.now();
++    if (!this.probe || now - this.probe.at >= PROBE_MS) this.probe = { at: now, result: await this.runProbe() };
++    if (this.probe.result.state === "error") return this.probe.result;
++    if (this.failure && now - this.failure.at < FAILURE_MS) return { state: "error", detail: `a recent save or read failed: ${this.failure.what}` };
++    return { state: "ok" };
++  }
+   // ---------- local database ----------
+   isDemo(bid) {
+     const r = this.db.prepare("SELECT is_demo FROM businesses WHERE id = ?").get(bid);
+@@ -10843,9 +10928,12 @@ var CloudSync = class {
+         body: JSON.stringify(rows),
+         signal: AbortSignal.timeout(8e3)
+       });
+-      if (!res.ok) console.warn(`[cloud] table ${table}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
++      if (res.ok) return;
++      const text = (await res.text().catch(() => "")).slice(0, 200);
++      if (res.status === 409) console.warn(`[cloud] table ${table}: conflict, a unique value is already used by another row: ${text}`);
++      else this.noteFailure(`table ${table}: HTTP ${res.status} ${text}${res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : ""}`);
+     } catch (err) {
+-      console.warn(`[cloud] table ${table}:`, err instanceof Error ? err.message : err);
++      this.noteFailure(`table ${table}: ${err instanceof Error ? err.message : err}`);
+     }
+   }
+   userRow(u) {
+@@ -10928,14 +11016,16 @@ var CloudSync = class {
+     return r ? JSON.parse(r.value) : null;
+   }
+   /** Bring an account up to date (password, Google link, reset links), then its businesses. */
+-  async ensureUser(uid, force = false) {
++  async ensureUser(uid, force = false, strict = false) {
+     if (!/^[0-9a-f-]{36}$/i.test(uid)) return;
+     const local2 = this.db.prepare("SELECT 1 FROM users WHERE id = ?").get(uid);
+     const now = Date.now();
+     let rec = null;
+     if (!local2 || force || now - (this.checkedUser.get(uid) ?? 0) >= FRESH_MS) {
+       this.checkedUser.set(uid, now);
+-      rec = await this.get(`user/${uid}.json`);
++      const r = await this.read(`user/${uid}.json`);
++      if (r.kind === "error" && strict && !local2) throw new HttpError(503, UNREACHABLE);
++      rec = r.kind === "hit" ? r.value : null;
+       if (rec?.user && (!local2 || (rec.ver ?? 0) > (this.haveUser.get(uid) ?? 0))) this.restoreUser(rec);
+     }
+     const bids = this.db.prepare("SELECT business_id FROM memberships WHERE user_id = ?").all(uid).map((r) => r.business_id);
+@@ -10963,14 +11053,24 @@ var CloudSync = class {
+     this.haveUser.set(uid, rec.ver ?? 0);
+     console.info(`[cloud] loaded account ${uid.slice(0, 8)} (version ${rec.ver})`);
+   }
+-  /** Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere. */
++  /**
++   * Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere.
++   * When the saved accounts can't be reached and this server doesn't have the account, it fails with a
++   * 503 instead of letting the visitor think the password is wrong (or create a duplicate account).
++   */
+   async ensureEmail(email) {
+     try {
+       const e = email.trim().toLowerCase();
+       const local2 = this.db.prepare("SELECT id FROM users WHERE email = ?").get(e);
+-      const uid = local2?.id ?? (await this.get(`email/${sha(e)}.json`))?.uid;
+-      if (uid) await this.ensureUser(uid, true);
++      let uid = local2?.id;
++      if (!uid) {
++        const r = await this.read(`email/${sha(e)}.json`);
++        if (r.kind === "error") throw new HttpError(503, UNREACHABLE);
++        if (r.kind === "hit") uid = r.value.uid;
++      }
++      if (uid) await this.ensureUser(uid, true, true);
+     } catch (err) {
++      if (err instanceof HttpError) throw err;
+       console.warn("[cloud] couldn't look up the account:", err instanceof Error ? err.message : err);
+     }
+   }
+@@ -11015,12 +11115,12 @@ var CloudSync = class {
+     ]);
+   }
+   // ---------- request hooks ----------
++  /** The signed-in user's id from a session cookie, only when the cookie's signature is genuine (a forged one gets no lookups). */
+   cookieUser(req) {
+     const raw = /(?:^|;\s*)sd_session=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
+     if (!raw?.startsWith("v1.")) return null;
+     try {
+-      const claims = JSON.parse(Buffer.from(decodeURIComponent(raw).split(".")[1] ?? "", "base64url").toString("utf8"));
+-      return typeof claims.u === "string" ? claims.u : null;
++      return signedSessionUser(decodeURIComponent(raw));
+     } catch {
+       return null;
+     }
+@@ -11042,7 +11142,7 @@ var CloudSync = class {
+       const uid = this.cookieUser(req);
+       if (uid) await this.ensureUser(uid);
+       const b = /^\/api\/b\/([0-9a-f-]{36})\//i.exec(req.url)?.[1];
+-      if (b) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
++      if (b && (uid || /^\/api\/b\/[^/]+\/hooks\//i.test(req.url))) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
+       const slug = /^\/api\/public\/([a-z0-9-]{1,60})(?:[/?]|$)/i.exec(req.url)?.[1];
+       if (slug) {
+         const local2 = this.db.prepare("SELECT id FROM businesses WHERE slug = ?").get(slug);
+@@ -11062,9 +11162,12 @@ var CloudSync = class {
+     }
+     if (path6 === "/api/auth/reset" && typeof body.token === "string" && body.token.length <= 100) {
+       try {
+-        const hit = await this.get(`reset/${sha256(body.token)}.json`);
+-        if (hit?.uid) await this.ensureUser(hit.uid, true);
++        const hash = sha256(body.token);
++        const r = await this.read(`reset/${hash}.json`);
++        if (r.kind === "error" && !this.db.prepare("SELECT 1 FROM password_resets WHERE token_hash = ?").get(hash)) throw new HttpError(503, UNREACHABLE);
++        if (r.kind === "hit" && r.value.uid) await this.ensureUser(r.value.uid, true, true);
+       } catch (err) {
++        if (err instanceof HttpError) throw err;
+         console.warn("[cloud] couldn't look up the reset link:", err instanceof Error ? err.message : err);
+       }
+     }
+@@ -11123,11 +11226,49 @@ var CloudSync = class {
+       }
+       await Promise.all([...bids].map((id2) => this.save(id2)));
+     } catch (err) {
+-      console.error("[cloud] save failed:", err instanceof Error ? err.message : err);
++      this.noteFailure(`save failed: ${err instanceof Error ? err.message : err}`);
++      if (typeof reply.header === "function") reply.header("x-amicable-cloud", "save-failed");
+     }
+   }
+ };
+ 
++// server/deployCheck.ts
++function jwtRole(key2) {
++  const m = /^eyJ[\w-]+\.([\w-]+)\.[\w-]+$/.exec(key2);
++  if (!m) return null;
++  try {
++    return JSON.parse(Buffer.from(m[1], "base64url").toString("utf8")).role ?? null;
++  } catch {
++    return null;
++  }
++}
++function deployWarnings(env, onVercel) {
++  const out = [];
++  const url = env.SUPABASE_URL?.trim() ?? "";
++  const key2 = env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
++  const cloud = !!url && !!key2;
++  if (!url && !key2) {
++    if (onVercel) out.push("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set: accounts and businesses are kept on each Vercel server separately and are NOT shared between them.");
++  } else if (!url) {
++    out.push("SUPABASE_URL is missing (only the key is set): cloud storage is off.");
++  } else if (!key2) {
++    out.push("SUPABASE_SERVICE_ROLE_KEY is missing (only the URL is set): cloud storage is off.");
++  }
++  if (url) {
++    if (!/^https?:\/\//i.test(url)) out.push("SUPABASE_URL must start with https:// (use the project URL, like https://abcd1234.supabase.co).");
++    else if (/\/(rest|storage|auth)\/v1|\/dashboard/i.test(url)) out.push("SUPABASE_URL must be the project URL only, without /rest/v1, /storage/v1 or a dashboard path.");
++  }
++  if (key2) {
++    if (/^Bearer\s/i.test(key2)) out.push("SUPABASE_SERVICE_ROLE_KEY should be the bare key, without the word Bearer in front.");
++    else if (/^sb_publishable_/.test(key2) || jwtRole(key2) === "anon") out.push("SUPABASE_SERVICE_ROLE_KEY holds a public key (anon / publishable). The server needs the secret key (service_role or sb_secret_...), or every read and write is refused.");
++  }
++  const secret = env.SESSION_SECRET?.trim() ?? "";
++  if ((cloud || onVercel) && secret.length < 16) {
++    out.push("SESSION_SECRET is missing or shorter than 16 characters: a sign-in only works on the server that made it, so people get signed out as requests land on other servers.");
++  }
++  return out;
++}
++
+ // server/vercel.ts
+ var DB_FILE = process.env.DATABASE_FILE ?? "/tmp/amicable-demo.db";
+ var UPLOADS_DIR = process.env.UPLOADS_DIR ?? "/tmp/amicable-uploads";
+@@ -11174,6 +11315,9 @@ async function boot() {
+   console.info(ai.available ? `[config] AI: ${providerName(ai.client)}` : "[config] No GEMINI_API_KEY or GROQ_API_KEY \u2014 AI features are off.");
+   for (const line of notConnected()) console.info(`[config] ${line}`);
+   const services = new Services({ db, ai, uploadsDir: UPLOADS_DIR });
++  for (const w of deployWarnings(process.env, true)) console.error(`[config] ${w}`);
++  const cloud = cloudFromEnv(db, (bid) => services.forgetBusiness(bid));
++  void cloud?.health().then((h) => h.state === "ok" ? console.info("[cloud] self-test passed: bucket and tables reachable") : console.error(`[cloud] SELF-TEST FAILED: ${h.detail}`));
+   const { app } = await buildApp({
+     services,
+     staticDir: null,
+@@ -11181,7 +11325,7 @@ async function boot() {
+     secureCookies: true,
+     google: googleConfigFromEnv(),
+     trustProxy: parseTrustProxy(process.env.TRUST_PROXY ?? "1"),
+-    cloud: cloudFromEnv(db, (bid) => services.forgetBusiness(bid)),
++    cloud,
+     // Links in emails (password reset) point at the live site.
+     appUrl: process.env.APP_URL?.trim() || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://amicable-theta.vercel.app")
+   });
+diff --git a/render.yaml b/render.yaml
+index 0a613a6..01e7c89 100644
+--- a/render.yaml
++++ b/render.yaml
+@@ -1,6 +1,7 @@
+ # Render Blueprint: one always-on Node web service running Amicable (Fastify API + built React app).
+ # Render dashboard → New → Blueprint → pick this repo. Paste the keys marked sync: false when asked.
+ # The free plan has no lasting disk, so the demo data is reseeded fresh on every start.
++# Supabase storage (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) is for the Vercel deployment only; it is not used here.
+ services:
+   - type: web
+     name: amicable
+diff --git a/server/app.ts b/server/app.ts
+index b4defd4..b01e392 100644
+--- a/server/app.ts
++++ b/server/app.ts
+@@ -164,7 +164,8 @@ export async function buildApp(deps: AppDeps): Promise<BuiltApp> {
+     return reply.status(500).send({ error: "Something went wrong on our side. Please try again." });
+   });
+ 
+-  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available }));
++  // cloud: "off" (not configured), "ok", or "error" (Supabase unreachable, key refused, table missing, or a save just failed). Details go to the server log only.
++  app.get("/api/health", async () => ({ ok: true, aiAvailable: s.ai.available, cloud: deps.cloud ? (await deps.cloud.health()).state : "off" }));
+ 
+   const google = deps.google ? new GoogleSignIn(deps.google, deps.googleFetch ?? fetch, s.clock) : null;
+   accountRoutes(app, s, assistant, { secureCookies: !!deps.secureCookies, google, appUrl: (deps.appUrl ?? "http://localhost:5173").replace(/\/+$/, ""), beforeAccount: deps.cloud ? (email) => deps.cloud!.ensureEmail(email) : undefined });
+diff --git a/server/auth.ts b/server/auth.ts
+index dcff394..6f1d36e 100644
+--- a/server/auth.ts
++++ b/server/auth.ts
+@@ -18,6 +18,33 @@ export const MAX_RESETS_PER_HOUR = 3;
+ export const MAX_FAILED_LOGINS = 5;
+ export const LOCK_MS = 15 * 60 * 1000;
+ 
++/** The key that signs session cookies on serverless hosting. Null when SESSION_SECRET is unset or shorter than 16 characters. */
++export function sessionSecret(): string | null {
++  const s = process.env.SESSION_SECRET?.trim();
++  return s && s.length >= 16 ? s : null;
++}
++const signSession = (payload: string, secret: string) => crypto.createHmac("sha256", secret).update(payload).digest("base64url");
++
++/**
++ * The user id inside a signed ("v1.") session cookie, but only when its signature is genuine.
++ * Touches no database. Expiry is not checked here (the sign-in check does that).
++ */
++export function signedSessionUser(token: string | undefined): string | null {
++  const secret = sessionSecret();
++  if (!secret || !token?.startsWith("v1.") || token.length > 400) return null;
++  const [, payload, sig] = token.split(".");
++  if (!payload || !sig) return null;
++  const want = Buffer.from(signSession(payload, secret));
++  const got = Buffer.from(sig);
++  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return null;
++  try {
++    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown };
++    return typeof claims.u === "string" ? claims.u : null;
++  } catch {
++    return null;
++  }
++}
++
+ export class AuthError extends Error {
+   constructor(public status: number, message: string) {
+     super(message);
+@@ -182,11 +209,10 @@ export class Auth {
+    * the session is a signed cookie any instance can check without a database row.
+    */
+   private secret(): string | null {
+-    const s = process.env.SESSION_SECRET?.trim();
+-    return s && s.length >= 16 ? s : null;
++    return sessionSecret();
+   }
+   private sign(payload: string, secret: string) {
+-    return crypto.createHmac("sha256", secret).update(payload).digest("base64url");
++    return signSession(payload, secret);
+   }
+ 
+   /** A new signed-in session (also records the sign-in time). remember: false = a short session. */
+diff --git a/server/cloudSync.ts b/server/cloudSync.ts
+index 637d4d3..7b95dc3 100644
+--- a/server/cloudSync.ts
++++ b/server/cloudSync.ts
+@@ -12,6 +12,8 @@ import crypto from "node:crypto";
+ import type { FastifyReply, FastifyRequest } from "fastify";
+ import type { DB } from "./db";
+ import { tx } from "./db";
++import { signedSessionUser } from "./auth";
++import { HttpError } from "./http";
+ 
+ type Row = Record<string, unknown>;
+ interface Snapshot { v: 1; bid: string; ver: number; tables: Record<string, Row[]> }
+@@ -23,6 +25,25 @@ const BUCKET = "amicable";
+ const FRESH_MS = 3000;
+ /** The shared demo restaurant starts over from a fresh seed once its saved copy is this old. */
+ export const DEMO_KEEP_MS = 12 * 60 * 60_000;
++/** How long a health check is reused, and how long a failed save keeps the server reporting "error". */
++const PROBE_MS = 30_000;
++const FAILURE_MS = 5 * 60_000;
++const UNREACHABLE = "Can't reach the saved accounts right now, so this can't be checked. Please try again in a moment.";
++
++/** One read of the store: found, genuinely not there, or couldn't be told (key refused, outage, timeout). */
++type Read<T> = { kind: "hit"; value: T } | { kind: "miss" } | { kind: "error"; why: string };
++
++/**
++ * Headers for Supabase. Legacy keys are JWTs (eyJ...) and go in both headers. The newer sb_secret_
++ * keys are not JWTs: Supabase wants them in `apikey` only and rejects them as a Bearer token.
++ */
++export function supabaseHeaders(key: string, extra: Record<string, string> = {}): Record<string, string> {
++  const jwt = /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key);
++  return { apikey: key, ...(jwt ? { Authorization: `Bearer ${key}` } : {}), ...extra };
++}
++
++/** What /api/health says about cloud storage. "off" (not configured) is reported by the app, not here. */
++export interface CloudHealth { state: "ok" | "error"; detail?: string }
+ 
+ /** The demo-data generation a snapshot was made from (null for a real business or an old demo). */
+ function demoSeedOf(snap: Snapshot): string | null {
+@@ -31,6 +52,8 @@ function demoSeedOf(snap: Snapshot): string | null {
+ }
+ 
+ export interface CloudHooks {
++  /** Can this server really reach Supabase (key accepted, bucket and tables there), and has a save failed lately? */
++  health(): Promise<CloudHealth>;
+   /** Before the session cookie is read: make sure the signed-in user and the business asked for are here. */
+   beforeRequest(req: FastifyRequest): Promise<void>;
+   /** After the body is parsed: sign-in and sign-up need the account by email. */
+@@ -60,7 +83,9 @@ export class CloudSync implements CloudHooks {
+   /** The same for accounts. */
+   private haveUser = new Map<string, number>();
+   private checkedUser = new Map<string, number>();
+-  private bucketReady: Promise<void> | null = null;
++  private bucketReady: Promise<string | null> | null = null;
++  private failure: { at: number; what: string } | null = null;
++  private probe: { at: number; result: CloudHealth } | null = null;
+   private tables: { name: string; cols: string[]; intId: boolean; byBusiness: boolean }[];
+ 
+   constructor(private db: DB, private url: string, private key: string, private onReplaced: (bid: string) => void) {
+@@ -75,37 +100,100 @@ export class CloudSync implements CloudHooks {
+   // ---------- storage ----------
+ 
+   private headers(extra: Record<string, string> = {}) {
+-    return { Authorization: `Bearer ${this.key}`, apikey: this.key, ...extra };
++    return supabaseHeaders(this.key, extra);
+   }
+ 
+-  private async get<T>(path: string): Promise<T | null> {
++  /** Something that should have worked didn't: say so loudly, and let /api/health show it for a few minutes. */
++  private noteFailure(what: string): void {
++    this.failure = { at: Date.now(), what };
++    console.error(`[cloud] ${what}`);
++  }
++
++  private async read<T>(path: string): Promise<Read<T>> {
+     try {
+       // Storage serves a cached copy for a few seconds after an overwrite; a unique query skips it.
+       const bust = `cb=${Date.now().toString(36)}${crypto.randomBytes(4).toString("hex")}`;
+       const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path}?${bust}`, { headers: this.headers(), signal: AbortSignal.timeout(6000) });
+-      if (!res.ok) return null;
+-      return (await res.json()) as T;
++      if (res.ok) return { kind: "hit", value: (await res.json()) as T };
++      const text = (await res.text().catch(() => "")).slice(0, 160);
++      // Storage says "not there" as 404, or as 400 with a not_found body. Anything else (401/403 = key refused, 5xx = outage) is a failure.
++      if (res.status === 404 || (res.status === 400 && /not.?found/i.test(text))) return { kind: "miss" };
++      const why = `read ${path}: HTTP ${res.status} ${text}`;
++      this.noteFailure(why);
++      return { kind: "error", why };
+     } catch (err) {
+-      console.warn(`[cloud] read ${path} failed:`, err instanceof Error ? err.message : err);
+-      return null;
++      const why = `read ${path}: ${err instanceof Error ? err.message : err}`;
++      this.noteFailure(why);
++      return { kind: "error", why };
+     }
+   }
+ 
++  /** A found value, or null for both "not there" and "couldn't tell" (failures are logged and counted in read). */
++  private async get<T>(path: string): Promise<T | null> {
++    const r = await this.read<T>(path);
++    return r.kind === "hit" ? r.value : null;
++  }
++
++  /** Create the private bucket if it isn't there. Resolves to a problem description, or null when it's ready. A failure is not remembered, so the next save tries again. */
++  private ensureBucket(): Promise<string | null> {
++    this.bucketReady ??= (async () => {
++      try {
++        const res = await fetch(`${this.url}/storage/v1/bucket`, {
++          method: "POST", headers: this.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }), signal: AbortSignal.timeout(6000),
++        });
++        if (res.ok || res.status === 409) return null;
++        const text = (await res.text().catch(() => "")).slice(0, 160);
++        if (res.status === 400 && /already exists|duplicate/i.test(text)) return null;
++        return `bucket ${BUCKET}: HTTP ${res.status} ${text}`;
++      } catch (err) {
++        return `bucket ${BUCKET}: ${err instanceof Error ? err.message : err}`;
++      }
++    })().then((problem) => {
++      if (problem) {
++        this.bucketReady = null;
++        this.noteFailure(problem);
++      }
++      return problem;
++    });
++    return this.bucketReady;
++  }
++
+   private async put(path: string, value: unknown): Promise<void> {
+-    this.bucketReady ??= fetch(`${this.url}/storage/v1/bucket`, {
+-      method: "POST", headers: this.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ id: BUCKET, name: BUCKET, public: false }),
+-    }).then(() => undefined, () => undefined);
+-    await this.bucketReady;
++    await this.ensureBucket(); // a problem is logged there; the write below still runs so the error names the real status
+     const res = await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path}`, {
+       method: "POST", headers: this.headers({ "Content-Type": "application/json", "x-upsert": "true", "cache-control": "no-store" }), body: JSON.stringify(value), signal: AbortSignal.timeout(8000),
+     });
+-    if (!res.ok) throw new Error(`save ${path}: HTTP ${res.status}`);
++    if (!res.ok) throw new Error(`save ${path}: HTTP ${res.status} ${(await res.text().catch(() => "")).slice(0, 160)}`);
+   }
+ 
+   private async remove(path: string): Promise<void> {
+     await fetch(`${this.url}/storage/v1/object/${BUCKET}/${path}`, { method: "DELETE", headers: this.headers(), signal: AbortSignal.timeout(6000) }).catch(() => undefined);
+   }
+ 
++  // ---------- health ----------
++
++  private async runProbe(): Promise<CloudHealth> {
++    try {
++      const problem = await this.ensureBucket();
++      if (problem) return { state: "error", detail: problem };
++      const res = await fetch(`${this.url}/rest/v1/amicable_businesses?select=id&limit=1`, { headers: this.headers(), signal: AbortSignal.timeout(6000) });
++      if (res.ok) return { state: "ok" };
++      const text = (await res.text().catch(() => "")).slice(0, 160);
++      const hint = res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : res.status === 401 || res.status === 403 ? " (key refused: use the service_role / secret key, not the public one)" : "";
++      return { state: "error", detail: `table amicable_businesses: HTTP ${res.status} ${text}${hint}` };
++    } catch (err) {
++      return { state: "error", detail: `couldn't reach Supabase: ${err instanceof Error ? err.message : err}` };
++    }
++  }
++
++  async health(): Promise<CloudHealth> {
++    const now = Date.now();
++    if (!this.probe || now - this.probe.at >= PROBE_MS) this.probe = { at: now, result: await this.runProbe() };
++    if (this.probe.result.state === "error") return this.probe.result;
++    if (this.failure && now - this.failure.at < FAILURE_MS) return { state: "error", detail: `a recent save or read failed: ${this.failure.what}` };
++    return { state: "ok" };
++  }
++
+   // ---------- local database ----------
+ 
+   private isDemo(bid: string): boolean {
+@@ -122,9 +210,13 @@ export class CloudSync implements CloudHooks {
+       const res = await fetch(`${this.url}/rest/v1/${table}?on_conflict=${conflict}`, {
+         method: "POST", headers: this.headers({ "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(rows), signal: AbortSignal.timeout(8000),
+       });
+-      if (!res.ok) console.warn(`[cloud] table ${table}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
++      if (res.ok) return;
++      const text = (await res.text().catch(() => "")).slice(0, 200);
++      // 409: a unique value (an email or a slug) already belongs to another row. A data clash, not a broken setup.
++      if (res.status === 409) console.warn(`[cloud] table ${table}: conflict, a unique value is already used by another row: ${text}`);
++      else this.noteFailure(`table ${table}: HTTP ${res.status} ${text}${res.status === 404 ? " (table missing: run supabase/migrations/0001_amicable.sql)" : ""}`);
+     } catch (err) {
+-      console.warn(`[cloud] table ${table}:`, err instanceof Error ? err.message : err);
++      this.noteFailure(`table ${table}: ${err instanceof Error ? err.message : err}`);
+     }
+   }
+ 
+@@ -222,14 +314,18 @@ export class CloudSync implements CloudHooks {
+   }
+ 
+   /** Bring an account up to date (password, Google link, reset links), then its businesses. */
+-  private async ensureUser(uid: string, force = false): Promise<void> {
++  private async ensureUser(uid: string, force = false, strict = false): Promise<void> {
+     if (!/^[0-9a-f-]{36}$/i.test(uid)) return;
+     const local = this.db.prepare("SELECT 1 FROM users WHERE id = ?").get(uid);
+     const now = Date.now();
+     let rec: UserRecord | null = null;
+     if (!local || force || now - (this.checkedUser.get(uid) ?? 0) >= FRESH_MS) {
+       this.checkedUser.set(uid, now);
+-      rec = await this.get<UserRecord>(`user/${uid}.json`);
++      const r = await this.read<UserRecord>(`user/${uid}.json`);
++      // Sign-in or sign-up for an account this server doesn't have, and the saved copy can't be read:
++      // saying "wrong password" (or making a second account with the same email) would be a lie.
++      if (r.kind === "error" && strict && !local) throw new HttpError(503, UNREACHABLE);
++      rec = r.kind === "hit" ? r.value : null;
+       if (rec?.user && (!local || (rec.ver ?? 0) > (this.haveUser.get(uid) ?? 0))) this.restoreUser(rec);
+     }
+     const bids = (this.db.prepare("SELECT business_id FROM memberships WHERE user_id = ?").all(uid) as { business_id: string }[]).map((r) => r.business_id);
+@@ -260,14 +356,24 @@ export class CloudSync implements CloudHooks {
+     console.info(`[cloud] loaded account ${uid.slice(0, 8)} (version ${rec.ver})`);
+   }
+ 
+-  /** Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere. */
++  /**
++   * Before a sign-in or sign-up by email (password or Google): load that account if it exists anywhere.
++   * When the saved accounts can't be reached and this server doesn't have the account, it fails with a
++   * 503 instead of letting the visitor think the password is wrong (or create a duplicate account).
++   */
+   async ensureEmail(email: string): Promise<void> {
+     try {
+       const e = email.trim().toLowerCase();
+       const local = this.db.prepare("SELECT id FROM users WHERE email = ?").get(e) as { id: string } | undefined;
+-      const uid = local?.id ?? (await this.get<{ uid: string }>(`email/${sha(e)}.json`))?.uid;
+-      if (uid) await this.ensureUser(uid, true);
++      let uid = local?.id;
++      if (!uid) {
++        const r = await this.read<{ uid: string }>(`email/${sha(e)}.json`);
++        if (r.kind === "error") throw new HttpError(503, UNREACHABLE);
++        if (r.kind === "hit") uid = r.value.uid;
++      }
++      if (uid) await this.ensureUser(uid, true, true);
+     } catch (err) {
++      if (err instanceof HttpError) throw err;
+       console.warn("[cloud] couldn't look up the account:", err instanceof Error ? err.message : err);
+     }
+   }
+@@ -317,12 +423,12 @@ export class CloudSync implements CloudHooks {
+ 
+   // ---------- request hooks ----------
+ 
++  /** The signed-in user's id from a session cookie, only when the cookie's signature is genuine (a forged one gets no lookups). */
+   private cookieUser(req: FastifyRequest): string | null {
+     const raw = /(?:^|;\s*)sd_session=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
+     if (!raw?.startsWith("v1.")) return null;
+     try {
+-      const claims = JSON.parse(Buffer.from(decodeURIComponent(raw).split(".")[1] ?? "", "base64url").toString("utf8")) as { u?: string };
+-      return typeof claims.u === "string" ? claims.u : null;
++      return signedSessionUser(decodeURIComponent(raw));
+     } catch {
+       return null;
+     }
+@@ -350,7 +456,9 @@ export class CloudSync implements CloudHooks {
+       const b = /^\/api\/b\/([0-9a-f-]{36})\//i.exec(req.url)?.[1];
+       // Right after Amicable changed something (a booking, a menu edit), the page asks for a
+       // fresh check, so a copy that looked a second ago doesn't show the old list.
+-      if (b) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
++      // Only for a genuinely signed-in person, or a provider webhook (Twilio proves itself by signature
++      // later): a stranger asking for some business id doesn't make this server fetch and load it.
++      if (b && (uid || /^\/api\/b\/[^/]+\/hooks\//i.test(req.url))) await this.ensureBusiness(b, req.headers["x-amicable-fresh"] === "1");
+       const slug = /^\/api\/public\/([a-z0-9-]{1,60})(?:[/?]|$)/i.exec(req.url)?.[1];
+       if (slug) {
+         const local = this.db.prepare("SELECT id FROM businesses WHERE slug = ?").get(slug) as { id: string } | undefined;
+@@ -373,9 +481,13 @@ export class CloudSync implements CloudHooks {
+     // A reset link opened on an instance that didn't send it.
+     if (path === "/api/auth/reset" && typeof body.token === "string" && body.token.length <= 100) {
+       try {
+-        const hit = await this.get<{ uid: string }>(`reset/${sha256(body.token)}.json`);
+-        if (hit?.uid) await this.ensureUser(hit.uid, true);
++        const hash = sha256(body.token);
++        const r = await this.read<{ uid: string }>(`reset/${hash}.json`);
++        // Can't tell whether the link is real, and this server hasn't seen it: "invalid link" would be a lie.
++        if (r.kind === "error" && !this.db.prepare("SELECT 1 FROM password_resets WHERE token_hash = ?").get(hash)) throw new HttpError(503, UNREACHABLE);
++        if (r.kind === "hit" && r.value.uid) await this.ensureUser(r.value.uid, true, true);
+       } catch (err) {
++        if (err instanceof HttpError) throw err;
+         console.warn("[cloud] couldn't look up the reset link:", err instanceof Error ? err.message : err);
+       }
+     }
+@@ -437,7 +549,9 @@ export class CloudSync implements CloudHooks {
+       }
+       await Promise.all([...bids].map((id) => this.save(id)));
+     } catch (err) {
+-      console.error("[cloud] save failed:", err instanceof Error ? err.message : err);
++      // The change is saved on this server only. The person got their answer, but another server won't see it.
++      this.noteFailure(`save failed: ${err instanceof Error ? err.message : err}`);
++      if (typeof reply.header === "function") reply.header("x-amicable-cloud", "save-failed");
+     }
+   }
+ }
+diff --git a/server/deployCheck.ts b/server/deployCheck.ts
+new file mode 100644
+index 0000000..73aff3a
+--- /dev/null
++++ b/server/deployCheck.ts
+@@ -0,0 +1,43 @@
++// Setup mistakes that would otherwise fail quietly on serverless hosting. Pure (takes the
++// environment as an argument) so it can be tested; server/vercel.ts logs each line as an error at boot.
++/** Role claim inside a legacy Supabase JWT key ("anon" or "service_role"), or null if the key isn't one. */
++function jwtRole(key: string): string | null {
++  const m = /^eyJ[\w-]+\.([\w-]+)\.[\w-]+$/.exec(key);
++  if (!m) return null;
++  try {
++    return (JSON.parse(Buffer.from(m[1], "base64url").toString("utf8")) as { role?: string }).role ?? null;
++  } catch {
++    return null;
++  }
++}
++
++/** What's wrong with the cloud-storage and session settings, in plain words. Empty when all is well. */
++export function deployWarnings(env: NodeJS.ProcessEnv, onVercel: boolean): string[] {
++  const out: string[] = [];
++  const url = env.SUPABASE_URL?.trim() ?? "";
++  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? "";
++  const cloud = !!url && !!key;
++
++  if (!url && !key) {
++    if (onVercel) out.push("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are not set: accounts and businesses are kept on each Vercel server separately and are NOT shared between them.");
++  } else if (!url) {
++    out.push("SUPABASE_URL is missing (only the key is set): cloud storage is off.");
++  } else if (!key) {
++    out.push("SUPABASE_SERVICE_ROLE_KEY is missing (only the URL is set): cloud storage is off.");
++  }
++
++  if (url) {
++    if (!/^https?:\/\//i.test(url)) out.push("SUPABASE_URL must start with https:// (use the project URL, like https://abcd1234.supabase.co).");
++    else if (/\/(rest|storage|auth)\/v1|\/dashboard/i.test(url)) out.push("SUPABASE_URL must be the project URL only, without /rest/v1, /storage/v1 or a dashboard path.");
++  }
++  if (key) {
++    if (/^Bearer\s/i.test(key)) out.push("SUPABASE_SERVICE_ROLE_KEY should be the bare key, without the word Bearer in front.");
++    else if (/^sb_publishable_/.test(key) || jwtRole(key) === "anon") out.push("SUPABASE_SERVICE_ROLE_KEY holds a public key (anon / publishable). The server needs the secret key (service_role or sb_secret_...), or every read and write is refused.");
++  }
++
++  const secret = env.SESSION_SECRET?.trim() ?? ""; // same rule as sessionSecret() in auth.ts: 16+ characters
++  if ((cloud || onVercel) && secret.length < 16) {
++    out.push("SESSION_SECRET is missing or shorter than 16 characters: a sign-in only works on the server that made it, so people get signed out as requests land on other servers.");
++  }
++  return out;
++}
+diff --git a/server/vercel.ts b/server/vercel.ts
+index 3ed58ed..ffa464a 100644
+--- a/server/vercel.ts
++++ b/server/vercel.ts
+@@ -13,6 +13,7 @@ import { notConnected } from "./ai/assistant";
+ import { buildApp, parseTrustProxy } from "./app";
+ import { googleConfigFromEnv } from "./googleAuth";
+ import { cloudFromEnv } from "./cloudSync";
++import { deployWarnings } from "./deployCheck";
+ 
+ const DB_FILE = process.env.DATABASE_FILE ?? "/tmp/amicable-demo.db";
+ const UPLOADS_DIR = process.env.UPLOADS_DIR ?? "/tmp/amicable-uploads";
+@@ -73,13 +74,17 @@ async function boot() {
+   console.info(ai.available ? `[config] AI: ${providerName(ai.client)}` : "[config] No GEMINI_API_KEY or GROQ_API_KEY — AI features are off.");
+   for (const line of notConnected()) console.info(`[config] ${line}`);
+   const services = new Services({ db, ai, uploadsDir: UPLOADS_DIR });
++  for (const w of deployWarnings(process.env, true)) console.error(`[config] ${w}`);
++  const cloud = cloudFromEnv(db, (bid) => services.forgetBusiness(bid));
++  // Say right away (in the function log) whether Supabase really works, instead of failing quietly on the first save.
++  void cloud?.health().then((h) => (h.state === "ok" ? console.info("[cloud] self-test passed: bucket and tables reachable") : console.error(`[cloud] SELF-TEST FAILED: ${h.detail}`)));
+   const { app } = await buildApp({
+     services,
+     staticDir: null, // Vercel serves dist/ itself
+     secureCookies: true,
+     google: googleConfigFromEnv(),
+     trustProxy: parseTrustProxy(process.env.TRUST_PROXY ?? "1"),
+-    cloud: cloudFromEnv(db, (bid) => services.forgetBusiness(bid)),
++    cloud,
+     // Links in emails (password reset) point at the live site.
+     appUrl: process.env.APP_URL?.trim() || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://amicable-theta.vercel.app"),
+   });
+diff --git a/supabase/README.md b/supabase/README.md
+new file mode 100644
+index 0000000..358f775
+--- /dev/null
++++ b/supabase/README.md
+@@ -0,0 +1,15 @@
++# Supabase setup for Amicable
++
++Only needed for the Vercel deployment. Local `npm run dev` and Render use SQLite and don't touch Supabase.
++
++1. **Run the migration once**: Supabase dashboard → SQL Editor → paste `migrations/0001_amicable.sql` → Run. Safe to re-run.
++2. **Set these in Vercel** (Project → Settings → Environment Variables, for Production *and* Preview):
++   - `SUPABASE_URL`: the project URL, e.g. `https://abcd1234.supabase.co` (no `/rest/v1`).
++   - `SUPABASE_SERVICE_ROLE_KEY`: the **secret** key (legacy `service_role` JWT, or the newer `sb_secret_...`). Never the anon / publishable key. Server-only: it must never get a `VITE_` prefix or be committed.
++   - `SESSION_SECRET`: 16+ random characters (`openssl rand -hex 32`), the same on every deployment, so a sign-in works on any server.
++3. **Check it**: open `https://<your-site>/api/health`. `"cloud":"ok"` means the key is accepted and the bucket and tables are there. `"off"` means the two Supabase variables aren't set. `"error"` means something is wrong; the function log (Vercel → Logs) says what, starting with `[cloud]` or `[config]`.
++4. **RLS**: the migration turns row-level security on with no policies. In the dashboard's Table Editor each `amicable_*` table should show "RLS enabled". The `amicable` Storage bucket should be **private**.
++
++A save that fails still answers the person normally (the change is on that server), but the response carries the header `x-amicable-cloud: save-failed`, the log gets a `[cloud]` error, and `/api/health` reports `"cloud":"error"` for the next five minutes.
++
++Sign-in uses the app's own signed cookie and Google OAuth configured in Google Cloud, **not** Supabase Auth, so Supabase's Site URL / Redirect URLs / providers settings don't apply.
+diff --git a/supabase/migrations/0001_amicable.sql b/supabase/migrations/0001_amicable.sql
+new file mode 100644
+index 0000000..bec5b51
+--- /dev/null
++++ b/supabase/migrations/0001_amicable.sql
+@@ -0,0 +1,58 @@
++-- Amicable's Supabase tables (written by server/cloudSync.ts on Vercel).
++-- Safe to run more than once, and safe on a project that already has these tables.
++-- Apply: Supabase dashboard -> SQL Editor -> New query -> paste this file -> Run
++--        (or `supabase db push` if you use the Supabase CLI).
++--
++-- Only the Amicable server touches these tables, with the service_role / secret key, which
++-- bypasses row-level security. RLS is switched on with NO policies, and the public roles are
++-- stripped of every privilege, so the public (anon) key can't read or change anything here,
++-- not even through Supabase's auto-generated API. amicable_users holds password hashes.
++--
++-- The app's real data lives in Storage (private bucket "amicable", created by the server on first
++-- save). These tables are a readable copy for the table editor, and they must exist: a missing
++-- table is reported by /api/health as cloud: "error".
++
++create table if not exists amicable_users (
++  id            text primary key,
++  email         text not null unique,   -- always stored lowercase by the app
++  name          text not null,
++  password_hash text not null,          -- scrypt$N$salt$hash, or "none$google" for Google-only accounts
++  created_at    bigint not null         -- ms since 1970, like the app's SQLite
++);
++
++create table if not exists amicable_oauth_accounts (
++  provider   text not null,
++  subject    text not null,
++  user_id    text not null references amicable_users(id) on delete cascade,
++  email      text not null,
++  created_at bigint not null,
++  primary key (provider, subject)
++);
++create index if not exists amicable_oauth_user on amicable_oauth_accounts(user_id);
++
++-- A business's setup: its row, team, tools and settings, as one JSON snapshot of the app's SQLite rows.
++create table if not exists amicable_businesses (
++  id         text primary key,
++  slug       text not null unique,
++  version    bigint not null,
++  snapshot   jsonb not null,
++  updated_at timestamptz not null default now()
++);
++
++-- Who belongs to which business (copied from the snapshot). No foreign key to amicable_users:
++-- a team can include the built-in demo accounts.
++create table if not exists amicable_memberships (
++  user_id     text not null,
++  business_id text not null references amicable_businesses(id) on delete cascade,
++  role        text not null check (role in ('owner', 'manager', 'staff')),
++  primary key (user_id, business_id)
++);
++create index if not exists amicable_memberships_user on amicable_memberships(user_id);
++
++alter table amicable_users          enable row level security;
++alter table amicable_oauth_accounts enable row level security;
++alter table amicable_businesses     enable row level security;
++alter table amicable_memberships    enable row level security;
++
++revoke all on table amicable_users, amicable_oauth_accounts, amicable_businesses, amicable_memberships from anon, authenticated;
++grant all on table amicable_users, amicable_oauth_accounts, amicable_businesses, amicable_memberships to service_role;
+diff --git a/tests/cloud-hardening.test.ts b/tests/cloud-hardening.test.ts
+new file mode 100644
+index 0000000..63b53ff
+--- /dev/null
++++ b/tests/cloud-hardening.test.ts
+@@ -0,0 +1,353 @@
++// Cloud storage when Supabase misbehaves: a refused key, outages, a missing table, a forged cookie,
++// and the setup mistakes that used to fail silently. The fake Supabase here can fail on demand and
++// records every call, so the tests can say what the server did (and didn't) ask for.
++import { afterEach, describe, expect, it, vi } from "vitest";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { openDb } from "../server/db";
++import { AI } from "../server/ai/client";
++import { Services } from "../server/services";
++import { buildApp } from "../server/app";
++import { CloudSync, supabaseHeaders } from "../server/cloudSync";
++import { deployWarnings } from "../server/deployCheck";
++import { Mailer } from "../server/mailer";
++import { Caller } from "../server/caller";
++
++const SECRET = "test-secret-0123456789abcdef";
++
++afterEach(() => {
++  vi.unstubAllGlobals();
++  vi.useRealTimers();
++  vi.restoreAllMocks();
++  delete process.env.SESSION_SECRET;
++});
++
++interface Call { method: string; url: string; headers: Record<string, string> }
++/** Turn a failure on by setting a field; leave it undefined for normal behaviour. */
++interface Failures {
++  /** HTTP status for reading a stored file (GET /storage/v1/object). */
++  read?: number;
++  /** HTTP status for writing a stored file. */
++  write?: number;
++  /** HTTP status for reading a table (the health check's probe). */
++  tableRead?: number;
++  /** HTTP status for writing table rows. */
++  tableWrite?: number;
++  /** Number of bucket-create calls that fail with a network error before they start working. */
++  bucketThrows?: number;
++  /** HTTP status for the bucket-create call. */
++  bucket?: number;
++}
++
++function fakeSupabase() {
++  const files = new Map<string, string>();
++  const calls: Call[] = [];
++  const fail: Failures = {};
++  const fetchFn = async (url: string | URL, init?: RequestInit) => {
++    const u = String(url);
++    const method = init?.method ?? "GET";
++    calls.push({ method, url: u, headers: { ...(init?.headers as Record<string, string> | undefined) } });
++    if (u.endsWith("/storage/v1/bucket")) {
++      if (fail.bucketThrows) { fail.bucketThrows -= 1; throw new TypeError("fetch failed"); }
++      return new Response("{}", { status: fail.bucket ?? 200 });
++    }
++    if (u.includes("/rest/v1/")) {
++      const status = method === "GET" ? fail.tableRead ?? 200 : fail.tableWrite ?? 201;
++      return new Response(status < 300 ? (method === "GET" ? "[]" : null) : JSON.stringify({ message: "nope" }), { status });
++    }
++    const key = u.split("/storage/v1/object/amicable/")[1].split("?")[0];
++    if (method === "DELETE") { files.delete(key); return new Response("{}", { status: 200 }); }
++    if (method === "POST") {
++      if (fail.write) return new Response(JSON.stringify({ error: "boom" }), { status: fail.write });
++      files.set(key, String(init?.body));
++      return new Response("{}", { status: 200 });
++    }
++    if (fail.read) return new Response(JSON.stringify({ message: "boom" }), { status: fail.read });
++    const hit = files.get(key);
++    return hit ? new Response(hit, { status: 200 }) : new Response('{"statusCode":"404","error":"not_found"}', { status: 400 });
++  };
++  /** Storage reads (GET) of a file whose path starts with this. */
++  const reads = (prefix: string) => calls.filter((c) => c.method === "GET" && c.url.includes(`/storage/v1/object/amicable/${prefix}`));
++  return { files, calls, fail, fetchFn, reads };
++}
++
++async function instance(key = "service-key") {
++  const db = openDb(":memory:");
++  const uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "amicable-hardening-"));
++  const s = new Services({ db, ai: new AI({ client: null, db }), uploadsDir, mailer: new Mailer(null, null), caller: new Caller(null) });
++  const cloud = new CloudSync(db, "https://fake.supabase.co", key, (bid) => s.forgetBusiness(bid));
++  const { app } = await buildApp({ services: s, ordersPer10Min: 1000, appUrl: "https://amicable.test", cloud });
++  return { s, app, cloud };
++}
++
++const NEW_ACCOUNT = { name: "Sam", email: "sam@lahmacun.example", password: "password123", business: { name: "Lahmacun And Skewers", categories: ["restaurant"], timezone: "America/New_York" } };
++
++type App = Awaited<ReturnType<typeof instance>>["app"];
++async function register(app: App) {
++  const reg = await app.inject({ method: "POST", url: "/api/auth/register", payload: NEW_ACCOUNT });
++  expect(reg.statusCode).toBe(201);
++  return { bid: reg.json().createdBusinessId as string, uid: reg.json().user.id as string, cookie: { sd_session: reg.cookies.find((c) => c.name === "sd_session")!.value } };
++}
++
++function setup() {
++  process.env.SESSION_SECRET = SECRET;
++  vi.useFakeTimers({ toFake: ["Date"] });
++  const store = fakeSupabase();
++  vi.stubGlobal("fetch", store.fetchFn);
++  vi.spyOn(console, "error").mockImplementation(() => undefined);
++  vi.spyOn(console, "warn").mockImplementation(() => undefined);
++  return store;
++}
++
++describe("which key goes in which header", () => {
++  it("legacy JWT keys go in both headers; sb_secret_ keys go in apikey only", () => {
++    const part = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
++    const jwt = `${part({ alg: "HS256" })}.${part({ role: "service_role" })}.fakesig`; // a made-up legacy-style key
++    expect(supabaseHeaders(jwt)).toEqual({ apikey: jwt, Authorization: `Bearer ${jwt}` });
++    expect(supabaseHeaders("sb_secret_abc123")).toEqual({ apikey: "sb_secret_abc123" });
++    expect(supabaseHeaders("sb_secret_abc123", { "x-upsert": "true" })).toEqual({ apikey: "sb_secret_abc123", "x-upsert": "true" });
++  });
++
++  it("a new-style key is never sent as a Bearer token on any call", async () => {
++    const store = setup();
++    const a = await instance("sb_secret_abc123");
++    await register(a.app);
++    expect(store.calls.length).toBeGreaterThan(3);
++    expect(store.calls.every((c) => c.headers.apikey === "sb_secret_abc123" && c.headers.Authorization === undefined)).toBe(true);
++  });
++});
++
++describe("/api/health says whether cloud storage really works", () => {
++  it("is off without Supabase, ok with a healthy one", async () => {
++    setup();
++    const db = openDb(":memory:");
++    const s = new Services({ db, ai: new AI({ client: null, db }), uploadsDir: fs.mkdtempSync(path.join(os.tmpdir(), "amicable-hardening-")), mailer: new Mailer(null, null), caller: new Caller(null) });
++    const bare = (await buildApp({ services: s })).app;
++    expect((await bare.inject({ method: "GET", url: "/api/health" })).json()).toMatchObject({ ok: true, cloud: "off" });
++    const a = await instance();
++    expect((await a.app.inject({ method: "GET", url: "/api/health" })).json()).toMatchObject({ ok: true, cloud: "ok" });
++  });
++
++  it("is error when the key is refused, and says what to do (in the log detail, never in the public answer)", async () => {
++    const store = setup();
++    store.fail.tableRead = 401;
++    const a = await instance();
++    const res = (await a.app.inject({ method: "GET", url: "/api/health" })).json();
++    expect(res.cloud).toBe("error");
++    expect(JSON.stringify(res)).not.toMatch(/secret|key refused/i);
++    expect((await a.cloud.health()).detail).toMatch(/HTTP 401.*service_role/);
++  });
++
++  it("is error when the table was never created, naming the migration", async () => {
++    const store = setup();
++    store.fail.tableRead = 404;
++    const a = await instance();
++    const h = await a.cloud.health();
++    expect(h.state).toBe("error");
++    expect(h.detail).toMatch(/0001_amicable\.sql/);
++  });
++
++  it("is error when the bucket can't be made, and recovers once it can (the probe is reused for 30 s, a failure counts for 5 minutes)", async () => {
++    const store = setup();
++    store.fail.bucket = 403;
++    const a = await instance();
++    expect((await a.cloud.health()).state).toBe("error");
++    store.fail.bucket = undefined;
++    expect((await a.cloud.health()).state).toBe("error"); // still the saved answer
++    vi.setSystemTime(Date.now() + 31_000);
++    expect((await a.cloud.health()).state).toBe("error"); // the probe works now, but the failed bucket call still counts for 5 minutes
++    vi.setSystemTime(Date.now() + 6 * 60_000);
++    expect((await a.cloud.health()).state).toBe("ok");
++  });
++
++  it("a bucket that already exists (409, or 400 'already exists') counts as ready", async () => {
++    const store = setup();
++    store.fail.bucket = 409;
++    expect((await (await instance()).cloud.health()).state).toBe("ok");
++    store.fail.bucket = 400;
++    const b = await instance();
++    const orig = store.fetchFn;
++    vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) =>
++      String(url).endsWith("/storage/v1/bucket") ? new Response('{"message":"The resource already exists"}', { status: 400 }) : orig(url, init));
++    expect((await b.cloud.health()).state).toBe("ok");
++  });
++});
++
++describe("a save that fails is not silent", () => {
++  it("still answers the person, but flags the response, logs an error, and turns health to error for a few minutes", async () => {
++    const store = setup();
++    const a = await instance();
++    store.fail.write = 500;
++    const reg = await a.app.inject({ method: "POST", url: "/api/auth/register", payload: NEW_ACCOUNT });
++    expect(reg.statusCode).toBe(201);
++    expect(reg.headers["x-amicable-cloud"]).toBe("save-failed");
++    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("[cloud] save failed"));
++    expect((await a.app.inject({ method: "GET", url: "/api/health" })).json().cloud).toBe("error");
++
++    store.fail.write = undefined;
++    vi.setSystemTime(Date.now() + 6 * 60_000);
++    expect((await a.app.inject({ method: "GET", url: "/api/health" })).json().cloud).toBe("ok");
++  });
++
++  it("a normal save carries no warning header", async () => {
++    setup();
++    const a = await instance();
++    const reg = await a.app.inject({ method: "POST", url: "/api/auth/register", payload: NEW_ACCOUNT });
++    expect(reg.headers["x-amicable-cloud"]).toBeUndefined();
++  });
++
++  it("a missing table or refused key on the table mirror is an error; a unique-value clash (409) is only a warning", async () => {
++    const store = setup();
++    const a = await instance();
++    store.fail.tableWrite = 404;
++    await register(a.app);
++    expect(console.error).toHaveBeenCalledWith(expect.stringMatching(/\[cloud\] table amicable_\w+: HTTP 404.*0001_amicable\.sql/));
++    expect((await a.app.inject({ method: "GET", url: "/api/health" })).json().cloud).toBe("error");
++
++    const store2 = setup();
++    store2.fail.tableWrite = 409;
++    const b = await instance();
++    await register(b.app);
++    expect(console.warn).toHaveBeenCalledWith(expect.stringMatching(/conflict/));
++    expect((await b.app.inject({ method: "GET", url: "/api/health" })).json().cloud).toBe("ok");
++  });
++});
++
++describe("a bucket that couldn't be created is retried, not given up on", () => {
++  it("one network blip at the first save doesn't leave this server without a bucket for good", async () => {
++    const store = setup();
++    store.fail.bucketThrows = 1;
++    const a = await instance();
++    const { bid, cookie } = await register(a.app);
++    const bucketCalls = () => store.calls.filter((c) => c.method === "POST" && c.url.endsWith("/storage/v1/bucket")).length;
++    expect(bucketCalls()).toBe(2); // the try that failed, then the next save's try that worked
++    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("[cloud] bucket amicable"));
++    // Once it worked it's remembered: later saves don't ask again.
++    const put = await a.app.inject({ method: "PUT", url: `/api/b/${bid}/profile`, cookies: cookie, payload: { name: "Lahmacun & Skewers" } });
++    expect(put.statusCode).toBe(200);
++    expect(bucketCalls()).toBe(2);
++  });
++});
++
++describe("when saved accounts can't be reached, sign-in tells the truth", () => {
++  it("answers 503 (not 'wrong password', not a duplicate account) for an account this server doesn't have", async () => {
++    const store = setup();
++    const a = await instance();
++    await register(a.app);
++    const b = await instance();
++    store.fail.read = 500;
++
++    const login = await b.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: NEW_ACCOUNT.email, password: NEW_ACCOUNT.password } });
++    expect(login.statusCode).toBe(503);
++    expect(login.json().error).toMatch(/try again/i);
++    const again = await b.app.inject({ method: "POST", url: "/api/auth/register", payload: NEW_ACCOUNT });
++    expect(again.statusCode).toBe(503);
++    expect(b.s.db.prepare("SELECT COUNT(*) AS n FROM users WHERE email = ?").get(NEW_ACCOUNT.email)).toEqual({ n: 0 });
++    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("[cloud] read email/"));
++  });
++
++  it("an email that really doesn't exist anywhere still gets the normal wrong-password answer", async () => {
++    setup();
++    const b = await instance();
++    const login = await b.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: "nobody@example.com", password: "password123" } });
++    expect(login.statusCode).toBe(401);
++  });
++
++  it("an account this server already has still signs in during an outage", async () => {
++    const store = setup();
++    const a = await instance();
++    await register(a.app);
++    store.fail.read = 500;
++    const login = await a.app.inject({ method: "POST", url: "/api/auth/login", payload: { email: NEW_ACCOUNT.email, password: NEW_ACCOUNT.password } });
++    expect(login.statusCode).toBe(200);
++  });
++
++  it("a reset link this server hasn't seen is a 503 during an outage, not 'invalid link'", async () => {
++    const store = setup();
++    const b = await instance();
++    store.fail.read = 500;
++    const res = await b.app.inject({ method: "POST", url: "/api/auth/reset", payload: { token: "x".repeat(43), password: "new-password-456" } });
++    expect(res.statusCode).toBe(503);
++  });
++});
++
++describe("a forged or stranger's request makes this server fetch nothing", () => {
++  it("a session cookie with a bad signature doesn't pull that user's saved account", async () => {
++    const store = setup();
++    const a = await instance();
++    const { uid, cookie } = await register(a.app);
++    const b = await instance();
++
++    const payload = Buffer.from(JSON.stringify({ u: uid, e: Date.now() + 1e9, i: Date.now() })).toString("base64url");
++    const forged = await b.app.inject({ method: "GET", url: "/api/auth/me", cookies: { sd_session: `v1.${payload}.not-the-signature` } });
++    expect(forged.json().user ?? null).toBeNull();
++    expect(store.reads(`user/${uid}`)).toHaveLength(0);
++    expect(b.s.db.prepare("SELECT COUNT(*) AS n FROM users WHERE id = ?").get(uid)).toEqual({ n: 0 });
++
++    // The real cookie does load it (so the test above is checking something).
++    const real = await b.app.inject({ method: "GET", url: "/api/auth/me", cookies: cookie });
++    expect(real.json().user?.id).toBe(uid);
++    expect(store.reads(`user/${uid}`).length).toBeGreaterThan(0);
++  });
++
++  it("someone not signed in asking for a business id doesn't make this server load it; a signed-in member does; a Twilio webhook does", async () => {
++    const store = setup();
++    const a = await instance();
++    const { bid, cookie } = await register(a.app);
++    const b = await instance();
++
++    const stranger = await b.app.inject({ method: "GET", url: `/api/b/${bid}/team` });
++    expect(stranger.statusCode).toBe(401);
++    expect(store.reads(`ver/${bid}`)).toHaveLength(0);
++    expect(store.reads(`biz/${bid}`)).toHaveLength(0);
++
++    const member = await b.app.inject({ method: "GET", url: `/api/b/${bid}/team`, cookies: cookie });
++    expect(member.statusCode).toBe(200);
++    expect(store.reads(`ver/${bid}`).length).toBeGreaterThan(0);
++
++    const c = await instance();
++    await c.app.inject({ method: "POST", url: `/api/b/${bid}/hooks/twilio/call-status`, payload: { CallSid: "CA1", CallStatus: "completed" } });
++    expect(store.reads(`ver/${bid}`).length).toBeGreaterThan(1);
++  });
++});
++
++describe("deployWarnings: setup mistakes said out loud", () => {
++  const GOOD_URL = "https://abcd1234.supabase.co";
++  const jwt = (role: string) => `${Buffer.from(JSON.stringify({ alg: "HS256" })).toString("base64url")}.${Buffer.from(JSON.stringify({ role })).toString("base64url")}.fakesig`;
++  const good = { SUPABASE_URL: GOOD_URL, SUPABASE_SERVICE_ROLE_KEY: jwt("service_role"), SESSION_SECRET: SECRET };
++
++  it("nothing to say when it's set up right, on Vercel or not; and nothing for a plain local run", () => {
++    expect(deployWarnings(good, true)).toEqual([]);
++    expect(deployWarnings(good, false)).toEqual([]);
++    expect(deployWarnings({ ...good, SUPABASE_SERVICE_ROLE_KEY: "sb_secret_abc" }, true)).toEqual([]);
++    expect(deployWarnings({}, false)).toEqual([]);
++  });
++
++  it("on Vercel with no Supabase settings it says accounts are NOT shared", () => {
++    const w = deployWarnings({ SESSION_SECRET: SECRET }, true);
++    expect(w).toHaveLength(1);
++    expect(w[0]).toMatch(/NOT shared/);
++  });
++
++  it("one of the two settings missing says which", () => {
++    expect(deployWarnings({ ...good, SUPABASE_SERVICE_ROLE_KEY: undefined }, false).join(" ")).toMatch(/SUPABASE_SERVICE_ROLE_KEY is missing/);
++    expect(deployWarnings({ ...good, SUPABASE_URL: undefined }, false).join(" ")).toMatch(/SUPABASE_URL is missing/);
++  });
++
++  it("a public (anon or publishable) key is caught, and so is a pasted 'Bearer '", () => {
++    expect(deployWarnings({ ...good, SUPABASE_SERVICE_ROLE_KEY: jwt("anon") }, true).join(" ")).toMatch(/public key/);
++    expect(deployWarnings({ ...good, SUPABASE_SERVICE_ROLE_KEY: "sb_publishable_abc" }, true).join(" ")).toMatch(/public key/);
++    expect(deployWarnings({ ...good, SUPABASE_SERVICE_ROLE_KEY: `Bearer ${jwt("service_role")}` }, true).join(" ")).toMatch(/Bearer/);
++  });
++
++  it("a URL with a path or no scheme is caught", () => {
++    expect(deployWarnings({ ...good, SUPABASE_URL: `${GOOD_URL}/rest/v1` }, true).join(" ")).toMatch(/project URL only/);
++    expect(deployWarnings({ ...good, SUPABASE_URL: "abcd1234.supabase.co" }, true).join(" ")).toMatch(/https:\/\//);
++  });
++
++  it("a missing or short SESSION_SECRET is caught once cloud storage is on (or on Vercel)", () => {
++    expect(deployWarnings({ ...good, SESSION_SECRET: undefined }, false).join(" ")).toMatch(/SESSION_SECRET/);
++    expect(deployWarnings({ ...good, SESSION_SECRET: "short" }, true).join(" ")).toMatch(/SESSION_SECRET/);
++  });
++});
+diff --git a/voice/.env.example b/voice/.env.example
+index f0e1794..3d16761 100644
+--- a/voice/.env.example
++++ b/voice/.env.example
+@@ -3,6 +3,7 @@
+ GEMINI_API_KEY=paste-your-key-here
+ 
+ # Calendar: the voice bot books into the Amicable app's Appointments (server must be running: npm run dev)
++# 127.0.0.1 is your own laptop's database. To book into the live site instead, use its address (https://...vercel.app).
+ AMICABLE_URL=http://127.0.0.1:3001
+ AMICABLE_EMAIL=you@example.com
+ AMICABLE_PASSWORD=your-amicable-password
+-- 
+2.50.1 (Apple Git-155)
+
