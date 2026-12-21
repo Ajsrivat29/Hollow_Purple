@@ -60,7 +60,7 @@ describe("customer AI tools", () => {
 
   it("does not call a model when the app's own allowance is exhausted", async () => {
     const fake = fakeProviders(() => ({ json: {} }));
-    const reserve = vi.fn(() => { throw new HttpError(429, "RATE_LIMITED", "App allowance reached"); });
+    const reserve = vi.fn().mockRejectedValue(new HttpError(429, "RATE_LIMITED", "App allowance reached"));
     await expect(createToolModels(createAiClient(testClientOptions(fake.fetchImpl).options), reserve).draft("Draft", {})).rejects.toThrow("App allowance reached");
     expect(fake.calls).toHaveLength(0);
   });

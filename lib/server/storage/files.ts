@@ -232,13 +232,14 @@ const QUERY_TIMEOUT_MS = 10_000;
 const RETRY_AFTER_MS = 300;
 
 /** Neon over HTTP: no connection to keep open between requests. */
-export function neonQuery(url: string, env: Environment = process.env): Query {
+export function neonQuery(url: string, env: Environment = process.env, options: { retry?: boolean } = {}): Query {
   // Tests only: a stand-in on this machine speaking Neon's protocol. Nothing else can be pointed at.
   const standIn = env.NEON_LOCAL_ENDPOINT;
   if (standIn && /^http:\/\/127\.0\.0\.1:\d+\/sql$/.test(standIn)) neonConfig.fetchEndpoint = standIn;
   const sql = neon(url);
   const once: Query = async (text, values) =>
     (await sql.query(text, values, { fetchOptions: { cache: "no-store", signal: AbortSignal.timeout(QUERY_TIMEOUT_MS) } })) as Record<string, unknown>[];
+  if (options.retry === false) return once;
   return async (text, values) => {
     try {
       return await once(text, values);

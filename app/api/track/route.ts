@@ -17,7 +17,7 @@ const schema = z.strictObject({ businessId: businessIdSchema, action: z.enum(CLI
 export async function POST(req: Request) {
   try {
     assertBrowserOrigin(req);
-    getRuntime().limiter.enforce([[`track:ip:${clientIp(req)}`, POLICIES.trackIp]]);
+    await getRuntime().limiter.enforceAsync([[`track:ip:${clientIp(req)}`, POLICIES.trackIp]]);
     const { businessId, action } = await readJson(req, schema, 500);
     after(clickCounter(req, businessId, action, "listing"));
     return new Response(null, { status: 204 });

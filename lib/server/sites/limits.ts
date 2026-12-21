@@ -1,14 +1,16 @@
 /**
- * Rate limits for the website builder and owner accounts. Sliding windows kept
- * in memory and, optionally, in a small file so a restart doesn't reset them.
- * They are still per server: a shared store (Redis) would be needed to enforce
- * them across several.
+ * Rate limits for the website builder, owner accounts, and API endpoints.
+ * Locally these are sliding windows kept in memory and, optionally, in a small
+ * file so a restart doesn't reset them. When Postgres is configured, async
+ * checks use the shared atomic table in lib/server/storage/rate-limit-store.ts
+ * so limits hold across every production instance (failing closed on DB error).
  *
  * The AI keys are shared by every shop owner and run on free tiers, so the
  * limits protect the quota as much as they protect against abuse.
  */
 import { createHmac } from "node:crypto";
 
+import type { RateLimitStore } from "../storage/rate-limit-store.ts";
 import { HttpError } from "./http.ts";
 import { stateFile } from "./persist.ts";
 
@@ -115,13 +117,21 @@ export function createLimiter(
   now: () => number = Date.now,
   /** Keeps counts across restarts. Keys (which hold addresses) are only written as HMACs. */
   persist?: { file: string; secret: string; delayMs?: number },
+  /** Shared Postgres store for multi-instance production deployments. */
+  shared?: { store: RateLimitStore; secret: string },
 ) {
-  const saved = persist ? stateFile<[string, number[]][]>(persist.file) : null;
+  const saved = !shared && persist ? stateFile<[string, number[]][]>(persist.file) : null;
   const hits = new Map<string, number[]>(
     (saved?.read() ?? []).map(([k, v]): [string, number[]] => [k, v.filter((at) => now() - at < DAY)]).filter(([, v]) => v.length),
   );
-  const stored = (key: string) => (persist ? createHmac("sha256", persist.secret).update(`limit:${key}`).digest("hex") : key);
+  const hashSecret = shared?.secret ?? persist?.secret;
+  const stored = (key: string) => (hashSecret ? createHmac("sha256", hashSecret).update(`limit:${key}`).digest("hex") : key);
   let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const unavailable = () =>
+    new HttpError(503, "UPSTREAM_ERROR", "Temporarily unavailable. Please try again in a moment.", {
+      headers: { "Retry-After": "30" },
+    });
 
   /** Writes now whatever is waiting to be written. */
   function flush() {
@@ -138,15 +148,17 @@ export function createLimiter(
     timer.unref?.();
   }
 
-  function check(rawKey: string, policy: Policy): { ok: true } | { ok: false; retryAfterSeconds: number } {
+  function check(rawKey: string, policy: Policy, cost = 1): { ok: true } | { ok: false; retryAfterSeconds: number } {
+    if (shared) throw unavailable();
+    if (cost > policy.max) return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil(policy.windowMs / 1000)) };
     const key = stored(rawKey);
     const t = now();
     const recent = (hits.get(key) ?? []).filter((at) => t - at < policy.windowMs);
-    if (recent.length >= policy.max) {
+    if (recent.length + cost > policy.max) {
       hits.set(key, recent);
-      return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((recent[0] + policy.windowMs - t) / 1000)) };
+      return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((recent[recent.length + cost - policy.max - 1] + policy.windowMs - t) / 1000)) };
     }
-    recent.push(t);
+    for (let i = 0; i < cost; i++) recent.push(t);
     hits.set(key, recent);
     changed();
     if (hits.size > 20_000) {
@@ -169,9 +181,30 @@ export function createLimiter(
     }
   }
 
+  async function checkAsync(rawKey: string, policy: Policy, cost = 1): Promise<{ ok: true } | { ok: false; retryAfterSeconds: number }> {
+    if (!shared) return check(rawKey, policy, cost);
+    try {
+      return await shared.store.check(stored(rawKey), policy, now(), cost);
+    } catch {
+      console.error("[rate-limit] shared store failed");
+      throw unavailable();
+    }
+  }
+
+  async function enforceAsync(pairs: [string, Policy][], message = "Too many requests. Please wait a bit and try again."): Promise<void> {
+    for (const [key, policy] of pairs) {
+      const r = await checkAsync(key, policy);
+      if (!r.ok) {
+        throw new HttpError(429, "RATE_LIMITED", message, { headers: { "Retry-After": String(r.retryAfterSeconds) } });
+      }
+    }
+  }
+
   return {
     check,
+    checkAsync,
     enforce,
+    enforceAsync,
     flush,
     reset: () => {
       hits.clear();

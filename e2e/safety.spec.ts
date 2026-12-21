@@ -6,6 +6,8 @@ test.describe("unclaimed drafts", () => {
     const url = `/b/${SEEDED_DRAFT.slug}`;
     const raw = await request.get(url);
     expect(raw.status()).toBe(200);
+    expect(raw.headers()["x-frame-options"]).toBe("DENY");
+    expect(raw.headers()["content-security-policy"]).toMatch(/^default-src 'none';/);
     expect(raw.headers()["x-robots-tag"]).toContain("noindex");
     expect(await raw.text()).toContain('content="noindex,nofollow"');
 

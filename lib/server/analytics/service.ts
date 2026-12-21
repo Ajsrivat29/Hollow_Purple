@@ -217,10 +217,12 @@ export function createAnalyticsService(deps: AnalyticsDeps) {
   }
 
   /** The AI client, unless there is none or this business (or everyone) has used up the allowance. */
-  function aiFor(businessId: string): AiClient | null {
+  async function aiFor(businessId: string): Promise<AiClient | null> {
     const client = deps.ai();
     if (!client) return null;
-    const allowed = limiter.check(`analytics:ai:${businessId}`, POLICIES.analyticsAiBusiness).ok && limiter.check("analytics:ai:all", POLICIES.analyticsAiGlobal).ok;
+    const allowed =
+      (await limiter.checkAsync(`analytics:ai:${businessId}`, POLICIES.analyticsAiBusiness)).ok &&
+      (await limiter.checkAsync("analytics:ai:all", POLICIES.analyticsAiGlobal)).ok;
     return allowed ? client : null;
   }
 
@@ -240,7 +242,7 @@ export function createAnalyticsService(deps: AnalyticsDeps) {
     let pending = generating.get(key);
     if (!pending) {
       pending = (async () => {
-        const client = aiFor(id);
+        const client = await aiFor(id);
         const context2 = await facts(context);
         let made: Awaited<ReturnType<typeof recommend>>;
         try {
@@ -318,7 +320,7 @@ export function createAnalyticsService(deps: AnalyticsDeps) {
       }
     };
     if (action.type === "draft_review_reply") {
-      const client = aiFor(businessId);
+      const client = await aiFor(businessId);
       const name = (await describe(context.record)).name;
       const draft = await honestly(() => (client ? audited({ feature: "analytics-reply", businessId }, () => draftReply(action.review!, name, client)) : draftReply(action.review!, name, null)));
       return {
@@ -328,7 +330,7 @@ export function createAnalyticsService(deps: AnalyticsDeps) {
       };
     }
     if (action.type === "draft_post") {
-      const client = aiFor(businessId);
+      const client = await aiFor(businessId);
       const known = await facts(context);
       const draft = await honestly(() => (client ? audited({ feature: "analytics-post", businessId }, () => draftPost(known, client)) : draftPost(known, null)));
       return {

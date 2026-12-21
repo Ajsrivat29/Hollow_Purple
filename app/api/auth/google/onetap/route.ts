@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     const off: OneTapOffer = { enabled: false };
     // Google only draws its card on the address it was told about.
     const elsewhere = homeStart(req, rt.env.google?.appUrl, "/api/auth/google/onetap") !== null;
-    if (!rt.google || elsewhere || !rt.limiter.check(`auth:google:tap:${caller.ip}`, POLICIES.read).ok) return { body: off };
+    if (!rt.google || elsewhere || !(await rt.limiter.checkAsync(`auth:google:tap:${caller.ip}`, POLICIES.read)).ok) return { body: off };
     // Kept while it has time left, so a second tab doesn't spoil the first one's card.
     const nonce = openTapNonce(readCookie(req.headers.get("cookie"), TAP_COOKIE), rt.secret) ?? newNonce();
     const body: OneTapOffer = { enabled: true, clientId: rt.google.clientId, nonce, scriptUrl: rt.google.oneTapScript };
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   return handleAccount(req, { mutating: true }, async ({ rt, caller, token }) => {
     const { credential } = await readJson(req, oneTapSchema, 8_000);
     if (!rt.google) throw new HttpError(503, "UPSTREAM_ERROR", "Google sign-in isn't set up here yet.");
-    if (!rt.limiter.check(`auth:google:tapin:${caller.ip}`, POLICIES.googleStartIp).ok) {
+    if (!(await rt.limiter.checkAsync(`auth:google:tapin:${caller.ip}`, POLICIES.googleStartIp)).ok) {
       throw new HttpError(429, "RATE_LIMITED", "Too many sign-in attempts. Please wait a while and try again.");
     }
     const nonce = openTapNonce(readCookie(req.headers.get("cookie"), TAP_COOKIE), rt.secret);

@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/place/[id]">
   const { id } = await ctx.params;
   if (!PLACE_ID.test(id)) return errorJson("INVALID_REQUEST", "Invalid place ID.", 400);
 
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   try {

@@ -27,11 +27,16 @@ const noSideScroll = async (page: Page) =>
   expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test("a new Google account is a user: public view, a header with name and role, no dashboard", async ({ page, context }) => {
-  await page.goto("/account");
+  const account = await page.goto("/account");
+  expect(account?.headers()["x-frame-options"]).toBe("DENY");
+  expect(account?.headers()["cross-origin-opener-policy"]).toBe("same-origin-allow-popups");
+  expect(account?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   await expect(page.getByRole("heading", { level: 1, name: "Sign in or sign up" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Use email code" })).toBeVisible();
 
+  const callback = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/auth/google/callback");
   await continueWithGoogle(page, "just.visiting@gmail.com", "Val Visitor");
+  expect((await callback).headers()["referrer-policy"]).toBe("no-referrer");
   await expect(page).toHaveURL("http://localhost:3100/account");
   await expect(header(page).getByRole("link", { name: /Val Visitor.*User/ })).toBeVisible();
   const cookie = (await context.cookies()).find((c) => c.name === "el_account");

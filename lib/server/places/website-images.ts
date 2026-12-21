@@ -3,7 +3,7 @@ import "server-only";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { after } from "next/server";
-import { load } from "cheerio";
+import { attrOf, bodyOf, parseHtml, queryAll, removeElements, textOf } from "@/lib/server/places/html-dom";
 
 import { geminiKeyList } from "@/lib/server/ai/gemini";
 import { singleton } from "@/lib/server/cache";
@@ -112,9 +112,10 @@ async function checkWebsite(place: OsmPlace, website: string, review: boolean): 
     if (page.type !== "text/html") return entry;
     const { photos, logo } = metadata(page.body, place);
     if (review) {
-      const $ = load(page.body);
-      $("script, style, template, [hidden]").remove();
-      if (!provesLocation(`${$("body").text()} ${$('a[href^="tel:"]').map((_, el) => $(el).attr("href")).get().join(" ")}`, place)) return entry;
+      const doc = parseHtml(page.body);
+      removeElements(doc, "script, style, template, [hidden]");
+      const telHrefs = queryAll(doc, 'a[href^="tel:"]').map((el) => attrOf(el, "href") ?? "").join(" ");
+      if (!provesLocation(`${textOf(bodyOf(doc))} ${telHrefs}`, place)) return entry;
     }
     const candidates = [...photos.map((value) => ({ kind: "photo" as const, value })), { kind: "logo" as const, value: logo }];
     const fetched = await Promise.all(candidates.map(async ({ kind, value }) => ({

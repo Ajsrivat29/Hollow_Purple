@@ -64,6 +64,8 @@ const schema = z.object({
   ALLOWED_ORIGINS: z.preprocess(blankToUndefined, z.string().max(2000).optional()),
   /** Port to listen on, set by most hosts. `npm start` uses it, and 3000 when it is blank. */
   PORT: z.preprocess(blankToUndefined, z.coerce.number().int().min(1).max(65535).optional()),
+  /** Number of trusted reverse proxies appending to X-Forwarded-For (off Vercel). */
+  TRUSTED_PROXY_HOPS: z.preprocess(blankToUndefined, z.string().trim().regex(/^(?:[0-9]|10)$/).optional()),
   /** Point sign-in at a local fake Google (tests only). */
   GOOGLE_OIDC_BASE_URL: url,
   /** Reply Radar may offer to read an owner's Gmail (read-only). Off unless "1": the Google project has to be set up for it. */
@@ -173,6 +175,9 @@ export function loadServerEnv(source: Record<string, string | undefined> = proce
     }
   }
   if (production && v.OTP_DEV_ECHO === "1") problems.push("OTP_DEV_ECHO: must not be enabled in production");
+  if (source.DATA_STORE === "database" && !(source.DATABASE_URL?.trim() || source.POSTGRES_URL?.trim())) {
+    problems.push("DATABASE_URL: required with DATA_STORE=database");
+  }
   if (production && !v.SESSION_SECRET) problems.push("SESSION_SECRET: required in production");
   if (production && !v.APP_URL) problems.push("APP_URL: required in production, for example https://example.com");
   if (production && !v.SITES_DATA_DIR) problems.push("SITES_DATA_DIR: required in production, an absolute path on storage that survives a redeploy");

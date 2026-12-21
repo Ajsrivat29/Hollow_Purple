@@ -8,6 +8,7 @@ import { featureWords, osmFeatures, type PlaceFeature } from "@/lib/features";
 import { openStateAt, parseOpeningHours, weekdayLines, type Schedule } from "@/lib/opening-hours";
 import { inArea, makeArea, type Area } from "@/lib/server/places/geo";
 import { buildSearchText, normalizeText } from "@/lib/server/places/text";
+import { stripTrackingParams } from "@/lib/server/places/url-clean";
 import type { LatLng, Offer, PlaceDetails, PlacePhoto, PlaceSummary, TownId } from "@/lib/types";
 
 /** A business as the server keeps it: display fields plus what filtering needs. */
@@ -190,7 +191,9 @@ export function safeWebUrl(raw: string | undefined): string | null {
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`;
   try {
     const url = new URL(withScheme);
-    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".") ? url.href : null;
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".")) return null;
+    stripTrackingParams(url);
+    return url.href;
   } catch {
     return null;
   }

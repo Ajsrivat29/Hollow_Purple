@@ -68,11 +68,11 @@ export function createOwnerGate(deps: {
     deps.log?.(`[${area}] event=${event} who=${who} ip=${safeIp(caller.ip)}${extra ? ` ${extra}` : ""}`);
   }
 
-  function limit(who: string, caller: GateCaller, event: string, key: string, policy: Policy) {
+  async function limit(who: string, caller: GateCaller, event: string, key: string, policy: Policy) {
     try {
-      limiter.enforce([[key, policy]]);
+      await limiter.enforceAsync([[key, policy]]);
     } catch (err) {
-      audit("rate_limited", who, caller, `action=${event}`);
+      if (err instanceof HttpError && err.code === "RATE_LIMITED") audit("rate_limited", who, caller, `action=${event}`);
       throw err;
     }
   }
@@ -83,7 +83,7 @@ export function createOwnerGate(deps: {
 
     /** The only way to get a business. */
     async resolve(token: string | null | undefined, caller: GateCaller, event: string, policy: keyof typeof POLICIES): Promise<OwnerContext> {
-      limit("-", caller, event, `${area}:ip:${caller.ip}`, deps.ipPolicy);
+      await limit("-", caller, event, `${area}:ip:${caller.ip}`, deps.ipPolicy);
       const session = await sessions.get(token);
       if (!session) {
         audit("denied", "-", caller, `action=${event} reason=not_signed_in`);
@@ -97,7 +97,7 @@ export function createOwnerGate(deps: {
         audit("denied", who, caller, `action=${event} reason=${session.owner ? "session_revoked" : "not_an_owner"}`);
         throw session.owner ? notSignedIn() : notFound();
       }
-      limit(who, caller, event, `${area}:${policy}:${session.contactHash}`, POLICIES[policy]);
+      await limit(who, caller, event, `${area}:${policy}:${session.contactHash}`, POLICIES[policy]);
       const record = activeBusiness(records, session.active);
       if (!record) throw new HttpError(409, "CHOOSE_BUSINESS", "Choose a business first.");
       audit(event, who, caller, `business=${record.businessId}`);

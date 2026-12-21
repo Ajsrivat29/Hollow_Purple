@@ -154,8 +154,10 @@ export function createThemesService(deps: ThemesDeps) {
     };
   }
 
-  function aiFor(businessId: string, client: AiClient): AiClient {
-    const ok = limiter.check(`themes:ai:${businessId}`, POLICIES.themesAiBusiness).ok && limiter.check("themes:ai:all", POLICIES.themesAiGlobal).ok;
+  async function aiFor(businessId: string, client: AiClient): Promise<AiClient> {
+    const ok =
+      (await limiter.checkAsync(`themes:ai:${businessId}`, POLICIES.themesAiBusiness)).ok &&
+      (await limiter.checkAsync("themes:ai:all", POLICIES.themesAiGlobal)).ok;
     if (!ok) throw new HttpError(429, "RATE_LIMITED", "You’ve used the AI allowance for now. Please try again in an hour.");
     return client;
   }
@@ -179,7 +181,7 @@ export function createThemesService(deps: ThemesDeps) {
     now,
     timing: { ...TIMING, ...deps.timing },
     log: deps.log,
-    allow: () => limiter.check("ai:jobs:all", POLICIES.aiJobsDaily).ok,
+    allow: async () => (await limiter.checkAsync("ai:jobs:all", POLICIES.aiJobsDaily)).ok,
     onAccept,
   });
 
@@ -189,7 +191,7 @@ export function createThemesService(deps: ThemesDeps) {
     const data = await load(context);
     const first = work(data);
     if (!configured || !data.reviews.length || !first.any) return stateOf(data);
-    const client = aiFor(businessId, configured);
+    const client = await aiFor(businessId, configured);
 
     // Only reviews still there are kept, so deleted ones don't linger.
     const tags: Stored["tags"] = Object.fromEntries(data.reviews.flatMap((r) => (data.stored.tags[r.id] ? [[r.id, data.stored.tags[r.id]]] : [])));

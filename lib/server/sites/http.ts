@@ -3,6 +3,8 @@
  * same-origin checks, and one place that turns errors into responses.
  * Not marked "server-only" so unit tests can import it.
  */
+import { isIP } from "node:net";
+
 import { z } from "zod";
 
 import type { ApiErrorBody, ApiErrorCode } from "../../types.ts";
@@ -10,7 +12,17 @@ import { EnvError, parseOrigins } from "../env.ts";
 import { AiUnavailableError } from "../ai/providers.ts";
 import { SiteStoreError } from "./store.ts";
 
+// A cached runtime can throw from a different route bundle or dev reload.
+const HTTP_ERROR_BRAND = Symbol.for("essex-local.sites.HttpError");
+
 export class HttpError extends Error {
+  readonly [HTTP_ERROR_BRAND] = true;
+
+  static [Symbol.hasInstance](value: unknown): boolean {
+    return typeof value === "object" && value !== null &&
+      HTTP_ERROR_BRAND in value && value[HTTP_ERROR_BRAND] === true;
+  }
+
   status: number;
   code: ApiErrorCode;
   headers: Record<string, string>;
@@ -41,10 +53,40 @@ export function jsonError(
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
-export function clientIp(req: Request): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") ?? "local";
+function normalizeIp(raw: string | null | undefined): string | null {
+  const value = raw?.trim().replace(/^\[([^\]]+)\]$/, "$1");
+  if (!value || value.includes("%")) return null;
+  const family = isIP(value);
+  if (family === 4) return value;
+  if (family !== 6) return null;
+  const canonical = new URL(`http://[${value}]`).hostname.slice(1, -1);
+  const mapped = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(canonical);
+  if (!mapped) return canonical;
+  const high = parseInt(mapped[1], 16);
+  const low = parseInt(mapped[2], 16);
+  return [high >> 8, high & 255, low >> 8, low & 255].join(".");
+}
+
+/** In production, only trust addresses supplied by the configured ingress. */
+export function clientIp(req: Request, env: Record<string, string | undefined> = process.env): string {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",") ?? [];
+  if (env.VERCEL === "1") {
+    // Vercel documents these as single client addresses set by its edge.
+    const edge = req.headers.get("x-vercel-forwarded-for");
+    return normalizeIp(edge ?? req.headers.get("x-forwarded-for")) ?? "untrusted";
+  }
+
+  const hops = env.TRUSTED_PROXY_HOPS?.trim();
+  if (hops) {
+    if (!/^(?:[1-9]|10)$/.test(hops)) return "untrusted";
+    // Keep invalid entries in place so they cannot shift the trusted position.
+    return normalizeIp(forwarded.at(-Number(hops))) ?? "untrusted";
+  }
+  if (env.NODE_ENV === "production") return "untrusted";
+
+  return forwarded.map(normalizeIp).find((ip) => ip !== null)
+    ?? normalizeIp(req.headers.get("x-real-ip"))
+    ?? "local";
 }
 
 /**

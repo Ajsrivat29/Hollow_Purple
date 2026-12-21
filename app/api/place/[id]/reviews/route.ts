@@ -15,7 +15,7 @@ export async function GET(req: NextRequest, { params }: RouteContext<"/api/place
   const { id } = await params;
   if (id.length > 128 || !DIRECTORY_PLACE_ID.test(id)) return errorJson("INVALID_REQUEST", "Invalid listing ID.", 400);
 
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   const key = getYelpApiKey();

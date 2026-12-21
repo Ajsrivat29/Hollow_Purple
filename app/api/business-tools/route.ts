@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     const owner = await rt.toolsDoor.resolve(token, caller);
     const input = await readJson(req, businessToolRequest, 4_096);
     await rt.toolsDoor.confirm(owner, caller, input.businessId);
-    limitToolRequests(caller.ip);
+    await limitToolRequests(caller.ip);
     const dataset = await getLocalDataset();
     if (!dataset) throw new HttpError(503, "UPSTREAM_ERROR", "The local business directory is currently unavailable.");
     const business = dataset.byId.get(input.businessId);

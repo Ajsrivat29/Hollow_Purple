@@ -15,7 +15,7 @@ import { getRuntime } from "@/lib/server/sites/runtime";
 export async function POST(req: Request) {
   try {
     assertSameOrigin(req);
-    limitToolRequests(clientIp(req));
+    await limitToolRequests(clientIp(req));
     const input = await readJson(req, customerToolRequest, 4_096);
     const ids = input.tool === "match" ? [...new Set(input.places)] : [input.placeId];
     const listings: ReturnType<typeof customerEvidence>[] = [];

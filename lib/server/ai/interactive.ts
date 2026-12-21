@@ -15,11 +15,11 @@ export type ToolModel = (instructions: string, data: unknown, schema?: z.ZodType
 const anyObject = z.record(z.string(), z.unknown());
 
 /** `reserve` is asked before every model job and throws when the day's allowance is gone. */
-export function createToolModels(client: AiClient | null, reserve: () => void, signal?: AbortSignal): { draft: ToolModel; review: ToolModel } {
+export function createToolModels(client: AiClient | null, reserve: () => void | Promise<void>, signal?: AbortSignal): { draft: ToolModel; review: ToolModel } {
   if (!client) throw new HttpError(503, "AI_NOT_CONFIGURED", "AI tools aren’t available on this server yet.");
   const job = (role: AiRole): ToolModel => async (system, data, schema = anyObject) => {
     if (signal?.aborted) throw new HttpError(503, "AI_UNAVAILABLE", "That request was interrupted.");
-    reserve();
+    await reserve();
     try {
       const result = await client.generateJson({ role, system, prompt: JSON.stringify(data), schema, timeoutMs: 15_000 });
       return result.data;

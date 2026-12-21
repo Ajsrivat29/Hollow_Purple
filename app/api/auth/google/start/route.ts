@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     if (!rt.google) return redirect("/account?google=unavailable");
     const home = homeStart(req, rt.env.google?.appUrl, "/api/auth/google/start");
     if (home) return redirect(home);
-    if (!rt.limiter.check(`auth:google:start:${ip}`, POLICIES.googleStartIp).ok) return redirect("/account?google=busy");
+    if (!(await rt.limiter.checkAsync(`auth:google:start:${ip}`, POLICIES.googleStartIp)).ok) return redirect("/account?google=busy");
     // An attempt already open in this browser is carried on, so a double click or a second tab doesn't spoil the first.
     const flow = reopenFlow(readCookie(req.headers.get("cookie"), FLOW_COOKIE), rt.secret) ?? newFlow();
     return redirect(rt.google.authorizeUrl(flow, redirectUri(req, rt.env.google?.appUrl)), [flowCookie(sealFlow(flow, rt.secret), rt.env.production)]);

@@ -1,7 +1,8 @@
 import { setTimeout } from "node:timers/promises";
 
-import { load } from "cheerio";
 import robotsParser from "robots-parser";
+
+import { appendSpace, attrOf, bodyOf, parseHtml, queryAll, queryOne, removeElements, textOf } from "@/lib/server/places/html-dom";
 
 import { httpsUrl, readWebsite, websiteHost, WEBSITE_CRAWLER, WebsiteStatusError } from "@/lib/server/places/public-website";
 import type { OsmPlace } from "@/lib/server/places/osm-normalize";
@@ -34,12 +35,12 @@ const contactPath = /\b(?:contact|locations?|visit|find us|about|directions)\b/i
 
 /** What a visitor reads, plus the structured business details search engines read. */
 function readableText(html: string): string {
-  const doc = load(html);
-  const structured = doc('script[type="application/ld+json"]').text();
-  doc("script, style, template, noscript, [hidden], [aria-hidden=true]").remove();
+  const doc = parseHtml(html);
+  const structured = textOf(queryAll(doc, 'script[type="application/ld+json"]'));
+  removeElements(doc, "script, style, template, noscript, [hidden], [aria-hidden=true]");
   // Neighbouring elements must not run together: "10 Elm St</p><a>Contact" is not "StContact".
-  doc("p, div, li, h1, h2, h3, h4, h5, h6, br, section, article, address, header, footer, a, span, td, th").append(" ");
-  return cleanText(`${doc("body").text()} ${structured}`);
+  appendSpace(doc, "p, div, li, h1, h2, h3, h4, h5, h6, br, section, article, address, header, footer, a, span, td, th");
+  return cleanText(`${textOf(bodyOf(doc))} ${structured}`);
 }
 
 class RobotsDenied extends Error {}
@@ -85,16 +86,20 @@ export function makeOfferCrawler(fetchPage = readWebsite, sleep: (delay: number)
       throw err;
     });
     if (!first || first.type !== "text/html") return { verified: false, pages: [], failed: [] };
-    const $ = load(first.body);
-    const siteName = [$("title").text(), $('meta[property="og:site_name"]').attr("content"), $("h1").first().text()].join(" ");
+    const doc = parseHtml(first.body);
+    const siteName = [
+      textOf(queryAll(doc, "title")),
+      attrOf(queryOne(doc, 'meta[property="og:site_name"]'), "content"),
+      textOf(queryOne(doc, "h1")),
+    ].join(" ");
     const name = identityText(place.name);
     const homepageText = readableText(first.body);
     /** Pages of this same site whose link matches. */
     const links = (pattern: RegExp) => {
       const found = new Map<string, URL>();
-      $("a[href]").each((_, element) => {
-        const href = $(element).attr("href") ?? "";
-        if (!pattern.test(`${href.replace(/[_-]/g, " ")} ${$(element).text()}`)) return;
+      for (const element of queryAll(doc, "a[href]")) {
+        const href = attrOf(element, "href") ?? "";
+        if (!pattern.test(`${href.replace(/[_-]/g, " ")} ${textOf(element)}`)) continue;
         try {
           const url = httpsUrl(new URL(href, first.url).href);
           url.hash = "";
@@ -102,7 +107,7 @@ export function makeOfferCrawler(fetchPage = readWebsite, sleep: (delay: number)
         } catch {
           // Ignore unsupported links.
         }
-      });
+      }
       return [...found.values()];
     };
     if (name.length < 5 || !identityText(siteName).includes(name)) return { verified: false, pages: [], failed: [] };
@@ -117,10 +122,10 @@ export function makeOfferCrawler(fetchPage = readWebsite, sleep: (delay: number)
     const pages = [];
     const failed = [];
     const extract = (html: string) => {
-      const doc = load(html);
-      doc("script, style, template, noscript, [hidden], [aria-hidden=true], nav, footer").remove();
-      doc("p, div, li, h1, h2, h3, br, section").append(" ");
-      return cleanText(doc("body").text());
+      const pageDoc = parseHtml(html);
+      removeElements(pageDoc, "script, style, template, noscript, [hidden], [aria-hidden=true], nav, footer");
+      appendSpace(pageDoc, "p, div, li, h1, h2, h3, br, section");
+      return cleanText(textOf(bodyOf(pageDoc)));
     };
     const ownText = extract(first.body);
     if (offerText.test(ownText)) pages.push({ url: first.url.href, text: ownText.slice(0, 20_000) });

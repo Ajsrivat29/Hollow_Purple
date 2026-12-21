@@ -51,7 +51,7 @@ export default defineConfig({
       env: { MOCK_GOOGLE_PORT: String(GOOGLE_PORT), MOCK_GOOGLE_CLIENT_ID: GOOGLE.id, MOCK_GOOGLE_CLIENT_SECRET: GOOGLE.secret },
     },
     {
-      command: `npx next dev -p ${APP_PORT}`,
+      command: `npx next dev -H 127.0.0.1 -p ${APP_PORT}`,
       url: `http://localhost:${APP_PORT}`,
       reuseExistingServer: false,
       timeout: 180_000,

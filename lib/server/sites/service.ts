@@ -150,7 +150,7 @@ export function createSitesService(deps: SitesDeps) {
   async function requestCode(caller: Caller, input: { businessId: string; contact: string }): Promise<VerifyRequestResponse> {
     const contact = normalizeContact(input.contact);
     const hash = deps.otp.contactHash(contact);
-    limiter.enforce(
+    await limiter.enforceAsync(
       [
         [`otp:c:${hash}`, POLICIES.otpRequestContact],
         [`otp:cb:${hash}`, POLICIES.otpRequestContactBurst],
@@ -178,7 +178,7 @@ export function createSitesService(deps: SitesDeps) {
     caller: Caller,
     input: { businessId: string; contact: string; code: string },
   ): Promise<{ session: OwnerSession; site: OwnerSiteView }> {
-    limiter.enforce([[`otpc:ip:${caller.ip}`, POLICIES.otpConfirmIp]], "Too many attempts. Please wait a few minutes.");
+    await limiter.enforceAsync([[`otpc:ip:${caller.ip}`, POLICIES.otpConfirmIp]], "Too many attempts. Please wait a few minutes.");
     const contact = normalizeContact(input.contact);
     if (!deps.otp.confirm(input.businessId, contact, input.code)) {
       throw new HttpError(400, "INVALID_REQUEST", "That code is incorrect or has expired.");
@@ -232,7 +232,7 @@ export function createSitesService(deps: SitesDeps) {
   const canUndo = async (tenant: Tenant) => (await tenant.getPreviousDraft()) !== null;
 
   async function getState(caller: Caller, businessId: string): Promise<SiteStateResponse> {
-    limiter.enforce([[`read:ip:${caller.ip}`, POLICIES.read]]);
+    await limiter.enforceAsync([[`read:ip:${caller.ip}`, POLICIES.read]]);
     const { record, tenant } = await requireOwner(caller, businessId);
     const draft = await tenant.getDraft();
     if (!draft) return { site: ownerView(record, businessId), draft: null, html: null, issues: [] };
@@ -244,7 +244,7 @@ export function createSitesService(deps: SitesDeps) {
 
   async function generate(caller: Caller, input: { businessId: string; facts: IntakeFacts }): Promise<DraftResponse> {
     const { record, tenant } = await requireOwner(caller, input.businessId);
-    limiter.enforce(
+    await limiter.enforceAsync(
       [
         [`gen:b:${input.businessId}`, POLICIES.generateBusiness],
         [`gen:ip:${caller.ip}`, POLICIES.generateIp],
@@ -279,7 +279,7 @@ export function createSitesService(deps: SitesDeps) {
     input: { businessId: string; section: RegenerableSection; note?: string | undefined },
   ): Promise<DraftResponse> {
     const { record, tenant } = await requireOwner(caller, input.businessId);
-    limiter.enforce([
+    await limiter.enforceAsync([
       [`regen:b:${input.businessId}`, POLICIES.regenerateBusiness],
       [`regen:ip:${caller.ip}`, POLICIES.regenerateIp],
       ["gen:global", POLICIES.generateGlobal],
@@ -308,7 +308,7 @@ export function createSitesService(deps: SitesDeps) {
     input: { businessId: string; facts?: IntakeFacts | undefined; copy?: SiteCopy | undefined },
   ): Promise<DraftResponse> {
     const { record, tenant } = await requireOwner(caller, input.businessId);
-    limiter.enforce([[`save:b:${input.businessId}`, POLICIES.save]]);
+    await limiter.enforceAsync([[`save:b:${input.businessId}`, POLICIES.save]]);
     const draft = await tenant.getDraft();
     if (!draft) throw new HttpError(409, "CONFLICT", "Build a draft first.");
     const facts = input.facts ?? draft.facts;
@@ -330,7 +330,7 @@ export function createSitesService(deps: SitesDeps) {
   /** Brings back the draft as it was before the last change. Undoing again brings the change back. No AI. */
   async function undo(caller: Caller, input: { businessId: string }): Promise<DraftResponse> {
     const { record, tenant } = await requireOwner(caller, input.businessId);
-    limiter.enforce([[`save:b:${input.businessId}`, POLICIES.save]]);
+    await limiter.enforceAsync([[`save:b:${input.businessId}`, POLICIES.save]]);
     const [current, previous] = await Promise.all([tenant.getDraft(), tenant.getPreviousDraft()]);
     if (!current || !previous) throw new HttpError(409, "CONFLICT", "There’s nothing to undo.");
     await assertUploadsExist(tenant, previous.facts);
@@ -354,7 +354,7 @@ export function createSitesService(deps: SitesDeps) {
     if (awaitsReview(record, deps.claimReview ?? false)) {
       throw new HttpError(403, "REVIEW_PENDING", "Your claim is waiting for review. You can keep editing; publishing unlocks once it’s approved.");
     }
-    limiter.enforce([[`publish:b:${input.businessId}`, POLICIES.publish]]);
+    await limiter.enforceAsync([[`publish:b:${input.businessId}`, POLICIES.publish]]);
     const draft = await tenant.getDraft();
     if (!draft) throw new HttpError(409, "CONFLICT", "Build a draft first.");
     await assertUploadsExist(tenant, draft.facts);
@@ -414,14 +414,14 @@ export function createSitesService(deps: SitesDeps) {
 
   async function takedown(caller: Caller, input: { businessId: string }): Promise<{ session: OwnerSession; site: OwnerSiteView }> {
     const { tenant } = await requireOwner(caller, input.businessId);
-    limiter.enforce([[`publish:b:${input.businessId}`, POLICIES.publish]]);
+    await limiter.enforceAsync([[`publish:b:${input.businessId}`, POLICIES.publish]]);
     const record = await takedownRecord(input.businessId, "owner", {}, tenant.update);
     return { session: caller.session, site: ownerView(record, input.businessId) };
   }
 
   /** Public opt-out link on an unclaimed draft. Anyone can file it; only an unclaimed draft is affected. */
   async function optOut(caller: Caller, input: { slug: string }): Promise<void> {
-    limiter.enforce([[`optout:ip:${caller.ip}`, POLICIES.optOutIp]]);
+    await limiter.enforceAsync([[`optout:ip:${caller.ip}`, POLICIES.optOutIp]]);
     const record = await store.getBySlug(input.slug);
     if (record?.siteStatus === "draft") await takedownRecord(record.businessId, "opt_out", { optOut: true });
     // Same answer whether or not anything changed: this endpoint reveals nothing.
@@ -434,7 +434,7 @@ export function createSitesService(deps: SitesDeps) {
     input: { businessId: string; bytes: Uint8Array; claimedType: string | undefined },
   ): Promise<{ id: string; url: string }> {
     const { tenant } = await requireOwner(caller, input.businessId);
-    limiter.enforce([[`upload:b:${input.businessId}`, POLICIES.upload]]);
+    await limiter.enforceAsync([[`upload:b:${input.businessId}`, POLICIES.upload]]);
     const ext = validateImage(input.bytes, input.claimedType);
     const draft = await tenant.getDraft();
     const used = new Set([...(draft?.facts.photos.map((p) => p.id) ?? []), ...(draft?.facts.logo ? [draft.facts.logo.id] : [])]);

@@ -179,11 +179,13 @@ export function createAssistService(deps: AssistDeps) {
   }
 
   /** The AI client, or why there isn't one. With keys but no allowance left, the owner is told, not given fixed text. */
-  function aiFor(businessId: string): AiClient | null {
+  async function aiFor(businessId: string): Promise<AiClient | null> {
     const client = deps.ai();
     if (!client) return null;
-    const ok = limiter.check(`assist:ai:${businessId}`, POLICIES.assistAiBusiness).ok && limiter.check("assist:ai:all", POLICIES.assistAiGlobal).ok;
-    if (!ok) throw new HttpError(429, "RATE_LIMITED", "You’ve used the AI allowance for now. Please try again in an hour.");
+    await limiter.enforceAsync(
+      [[`assist:ai:${businessId}`, POLICIES.assistAiBusiness], ["assist:ai:all", POLICIES.assistAiGlobal]],
+      "You’ve used the AI allowance for now. Please try again later.",
+    );
     return client;
   }
 
@@ -206,7 +208,7 @@ export function createAssistService(deps: AssistDeps) {
     const request = input.request || null;
     const prepared = await prepare(feature, context, request, input.promotionId);
     if (!prepared.ready) throw new HttpError(409, "CONFLICT", prepared.why ?? "There isn’t the data for this yet.");
-    const client = aiFor(businessId);
+    const client = await aiFor(businessId);
     const at = new Date(now()).toISOString();
 
     let view: AssistView[AssistFeature];
@@ -218,7 +220,7 @@ export function createAssistService(deps: AssistDeps) {
           { feature: `assist-${feature}`, businessId },
           async ({ id }) => {
             const result = await runEngine(
-              { client, now, timing: deps.timing, log: deps.log, allow: () => limiter.check("ai:jobs:all", POLICIES.aiJobsDaily).ok },
+              { client, now, timing: deps.timing, log: deps.log, allow: async () => (await limiter.checkAsync("ai:jobs:all", POLICIES.aiJobsDaily)).ok },
               prepared.task!,
             );
             return prepared.build!(result, { mode: "ai", label: engineLabel(result), notes: result.notes, generatedAt: at, runId: id, request });

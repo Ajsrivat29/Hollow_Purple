@@ -252,11 +252,13 @@ export function createRadarService(deps: RadarServiceDeps) {
   }
 
   /** The AI client, unless there is none or this business (or everyone) has used up the allowance. */
-  function aiFor(businessId: string, wanted: boolean): { client: AiClient | null; noAiReason?: "not_configured" | "allowance" } {
+  async function aiFor(businessId: string, wanted: boolean): Promise<{ client: AiClient | null; noAiReason?: "not_configured" | "allowance" }> {
     if (!wanted) return { client: null };
     const client = deps.ai();
     if (!client) return { client: null, noAiReason: "not_configured" };
-    const allowed = limiter.check(`radar:ai:${businessId}`, POLICIES.radarAiBusiness).ok && limiter.check("radar:ai:all", POLICIES.radarAiGlobal).ok;
+    const allowed =
+      (await limiter.checkAsync(`radar:ai:${businessId}`, POLICIES.radarAiBusiness)).ok &&
+      (await limiter.checkAsync("radar:ai:all", POLICIES.radarAiGlobal)).ok;
     return allowed ? { client } : { client: null, noAiReason: "allowance" };
   }
 
@@ -346,7 +348,7 @@ export function createRadarService(deps: RadarServiceDeps) {
     }
     const profile = await businessProfile(deps, record, held);
     const aiAllowed = (row: MessageRow) => row.source !== "gmail" || settings.gmail?.aiAllowed === true;
-    const ai = aiFor(record.businessId, batch.some(aiAllowed));
+    const ai = await aiFor(record.businessId, batch.some(aiAllowed));
     const input = { messages: batch.map((r) => ({ id: r.id, subject: r.subject, body: r.body, from: { name: r.from.name }, aiAllowed: aiAllowed(r) })), profile, style: settings.style };
     let run: Awaited<ReturnType<typeof runRadar>>;
     try {
@@ -465,7 +467,7 @@ export function createRadarService(deps: RadarServiceDeps) {
     /** The public form on a published website. Anyone can reach this, so it believes nothing. */
     async submitForm(slug: string, fields: Record<string, string>, caller: GateCaller): Promise<FormResult> {
       const busy: FormResult = { ok: false, status: 429, message: "Too many messages have been sent just now. Please try again later, or call instead." };
-      if (!limiter.check(`radar:form:ip:${caller.ip}`, POLICIES.radarFormIp).ok) return busy;
+      if (!(await limiter.checkAsync(`radar:form:ip:${caller.ip}`, POLICIES.radarFormIp)).ok) return busy;
       const record = await formAt(slug);
       if (!record) return { ok: false, status: 404, message: "This page isn’t taking messages." };
       // A box people never see. Something that fills it in is told it worked, and nothing is kept.
@@ -490,7 +492,10 @@ export function createRadarService(deps: RadarServiceDeps) {
                   ? `Please keep your message under ${FORM_MESSAGE_MAX} characters.`
                   : null;
       if (problem) return { ok: false, status: 422, message: problem };
-      if (!limiter.check(`radar:form:business:${record.businessId}`, POLICIES.radarFormBusiness).ok || !limiter.check("radar:form:all", POLICIES.radarFormGlobal).ok) return busy;
+      if (
+        !(await limiter.checkAsync(`radar:form:business:${record.businessId}`, POLICIES.radarFormBusiness)).ok ||
+        !(await limiter.checkAsync("radar:form:all", POLICIES.radarFormGlobal)).ok
+      ) return busy;
       const tenant = analytics.tenant(record.businessId);
       const profile = await businessProfile(deps, record, (await tenant.profile())!);
       const message = newMessage({ source: "form", from: { name, email, phone }, subject: null, body, receivedAt: now() }, profile);
@@ -564,7 +569,7 @@ export function createRadarService(deps: RadarServiceDeps) {
           return handoff(row, way, profile.name, (await radar.settings()).gmail?.address ?? null);
         }
         if (!row.demo) {
-          limiter.enforce([
+          await limiter.enforceAsync([
             [`radar:mail:${session.contactHash}`, POLICIES.radarSend],
             [`radar:mail:business:${record.businessId}`, POLICIES.radarSendBusiness],
             ["radar:mail:all", POLICIES.radarSendGlobal],

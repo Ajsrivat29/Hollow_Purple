@@ -14,7 +14,7 @@ import { withSites } from "@/lib/server/sites/overlay-places";
  */
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   try {

@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { securityHeaderRules } from "./lib/security-headers";
+
 const tailwindLoader = "@tailwindcss/turbopack";
 
 const nextConfig: NextConfig = {
@@ -7,6 +9,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
+  async headers() {
+    return securityHeaderRules({
+      production: process.env.NODE_ENV === "production",
+      googleOidcBaseUrl: process.env.GOOGLE_OIDC_BASE_URL,
+    });
+  },
   // Where the owner pages lived before the dashboard had tabs. Query strings are carried over.
   async redirects() {
     return [

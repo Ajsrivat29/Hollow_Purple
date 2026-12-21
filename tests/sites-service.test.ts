@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAiClient } from "@/lib/server/ai/providers";
 import { assertSameOrigin, HttpError, readJson, toResponse } from "@/lib/server/sites/http";
@@ -705,6 +705,14 @@ describe("http helpers", () => {
     expect(() => assertSameOrigin(req())).not.toThrow();
     expect(() => assertSameOrigin(req("https://evil.example"))).toThrow(HttpError);
     expect(() => assertSameOrigin(req("not a url"))).toThrow(HttpError);
+  });
+
+  it("preserves the status of an HTTP error from another route bundle", async () => {
+    const error = new HttpError(401, "UNAUTHORIZED", "Please verify your contact details first.");
+    vi.resetModules();
+    const fresh = await import("@/lib/server/sites/http");
+    expect(fresh.HttpError).not.toBe(HttpError);
+    expect(fresh.toResponse(error).status).toBe(401);
   });
 
   it("turns errors into responses that leak nothing", async () => {

@@ -1,4 +1,5 @@
 import { normalizeBusinessName } from "../../config/chains.ts";
+import { stripTrackingParams } from "../../lib/server/places/url-clean.ts";
 
 export { normalizeBusinessName };
 export { distanceMeters } from "../../lib/distance.ts";
@@ -47,7 +48,9 @@ export function safeWebUrl(raw: string | undefined): string | null {
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`;
   try {
     const url = new URL(withScheme);
-    return (url.protocol === "https:" || url.protocol === "http:") && url.hostname.includes(".") ? url.href : null;
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".")) return null;
+    stripTrackingParams(url);
+    return url.href;
   } catch {
     return null;
   }

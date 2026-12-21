@@ -89,11 +89,11 @@ export function createAccountService(deps: AccountDeps) {
     deps.log?.(`[auth] event=${event} who=${contactHash.slice(0, 12)} ip=${safeIp(caller.ip)}${extra ? ` ${extra}` : ""}`);
   }
 
-  function limit(contactHash: string, caller: AccountCaller, action: "send" | "verify" | "edit" | "change", pairs: [string, Policy][], message: string) {
+  async function limit(contactHash: string, caller: AccountCaller, action: "send" | "verify" | "edit" | "change", pairs: [string, Policy][], message: string) {
     try {
-      limiter.enforce(pairs, message);
+      await limiter.enforceAsync(pairs, message);
     } catch (err) {
-      audit("rate_limited", contactHash, caller, `action=${action}`);
+      if (err instanceof HttpError && err.code === "RATE_LIMITED") audit("rate_limited", contactHash, caller, `action=${action}`);
       throw err;
     }
   }
@@ -162,7 +162,7 @@ export function createAccountService(deps: AccountDeps) {
     const mailer = deps.mailer;
     if (!mailer) throw new HttpError(503, "UPSTREAM_ERROR", "Sign-in email isn't set up yet. Please try again later.");
     const { contact, hash } = identify(input.email);
-    limit(
+    await limit(
       hash,
       caller,
       "send",
@@ -187,7 +187,7 @@ export function createAccountService(deps: AccountDeps) {
       },
       async deliver() {
         // Past the ceiling, new addresses get no mail; people we know still do.
-        if (!known && !limiter.check("acct:signup:all", POLICIES.accountSignupGlobal).ok) {
+        if (!known && !(await limiter.checkAsync("acct:signup:all", POLICIES.accountSignupGlobal)).ok) {
           audit("signup_capped", hash, caller);
           return;
         }
@@ -224,7 +224,7 @@ export function createAccountService(deps: AccountDeps) {
     previousToken?: string | null,
   ): Promise<{ token: string; account: AccountView }> {
     const { contact, hash } = identify(input.email);
-    limit(
+    await limit(
       hash,
       caller,
       "verify",
@@ -291,7 +291,7 @@ export function createAccountService(deps: AccountDeps) {
     previousToken?: string | null,
   ): Promise<{ token: string; account: AccountView }> {
     const { contact, hash } = identify(identity.email);
-    limit(hash, caller, "verify", [[`acct:google:ip:${caller.ip}`, POLICIES.googleSignInIp]], "Too many attempts. Please wait a while and try again.");
+    await limit(hash, caller, "verify", [[`acct:google:ip:${caller.ip}`, POLICIES.googleSignInIp]], "Too many attempts. Please wait a while and try again.");
     const link = await users.signInByGoogle({ sub: identity.sub, emailHash: hash, name: identity.name, authoritative: identity.authoritative });
     if (!link.ok) {
       audit("google_refused", hash, caller, "reason=email_held_by_another_google_account");
@@ -384,14 +384,14 @@ export function createAccountService(deps: AccountDeps) {
     const active = activeBusiness(records, session.active);
     if (!active) throw new HttpError(409, "CHOOSE_BUSINESS", "Choose a business first.");
     if (active.businessId !== requested) throw crossTenant(session, caller, requested);
-    limit(session.contactHash, caller, "edit", [[`acct:edit:${session.contactHash}`, POLICIES.accountEdit]], "Too many changes. Please wait a while.");
+    await limit(session.contactHash, caller, "edit", [[`acct:edit:${session.contactHash}`, POLICIES.accountEdit]], "Too many changes. Please wait a while.");
     return { session, businessId: active.businessId };
   }
 
   /** The chooser: an owner of several picks one of their own. */
   async function chooseBusiness(caller: AccountCaller, token: string | null | undefined, input: { businessId: string }): Promise<AccountView> {
     const { session, records } = await requireOwnerSession(caller, token);
-    limit(session.contactHash, caller, "edit", [[`acct:choose:${session.contactHash}`, POLICIES.accountEdit]], "Too many changes. Please wait a while.");
+    await limit(session.contactHash, caller, "edit", [[`acct:choose:${session.contactHash}`, POLICIES.accountEdit]], "Too many changes. Please wait a while.");
     const mine = records.find((r) => r.businessId === input.businessId);
     if (!mine) throw crossTenant(session, caller, input.businessId);
     await sessions.setActive(token, mine.businessId);
@@ -470,7 +470,7 @@ export function createAccountService(deps: AccountDeps) {
     if (!mailer) throw new HttpError(503, "UPSTREAM_ERROR", "Sign-in email isn't set up yet. Please try again later.");
     const session = await recentSession(caller, token);
     const { contact, hash } = newIdentity(session, input.email);
-    limit(
+    await limit(
       session.contactHash,
       caller,
       "change",
@@ -505,7 +505,7 @@ export function createAccountService(deps: AccountDeps) {
   ): Promise<{ token: string; account: AccountView; notify: () => Promise<void> }> {
     const session = await recentSession(caller, token);
     const { contact, hash } = newIdentity(session, input.email);
-    limit(
+    await limit(
       session.contactHash,
       caller,
       "verify",

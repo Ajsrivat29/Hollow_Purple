@@ -30,6 +30,8 @@ import { createSitesService, type Caller, type SitesService } from "./service.ts
 import { OWNER_COOKIE, cookieHeader, decodeSession, readCookie, resolveSecret, type OwnerSession } from "./session.ts";
 import { AI_PROVIDERS } from "../../../config/ai-models.ts";
 import type { ClickAction } from "../../analytics/types.ts";
+import { databaseUrl, neonQuery } from "../storage/files.ts";
+import { createPostgresRateLimitStore } from "../storage/rate-limit-store.ts";
 import { getSiteStore, sitesDir, type SiteStore } from "./store.ts";
 
 interface Runtime {
@@ -104,7 +106,9 @@ function create(): Runtime {
   const dataDir = sitesDir(env.sitesDataDir);
   const secret = resolveSecret(env.sessionSecret, env.production, dataDir);
   const store = getSiteStore(dataDir);
-  const limiter = createLimiter(Date.now, { file: path.join(dataDir, "state", "limits.json"), secret });
+  const dbUrl = databaseUrl();
+  const sharedLimits = dbUrl ? { store: createPostgresRateLimitStore(neonQuery(dbUrl, process.env, { retry: false })), secret } : undefined;
+  const limiter = createLimiter(Date.now, { file: path.join(dataDir, "state", "limits.json"), secret }, sharedLimits);
   const mailer = env.mail ? createMailer(env.mail) : null;
   const otp = createOtpService({ secret, sender: otpSenderFor(env, mailer), file: path.join(dataDir, "state", "claim-codes.json") });
   const insights = createInsights({ dir: path.join(dataDir, "insights") });
@@ -302,7 +306,7 @@ export function clickCounter(req: Request, businessId: string, action: ClickActi
       const rt = getRuntime();
       const { deps, visit, visitor } = audienceOf(rt, businessId, seen);
       const record = await countableBusiness(deps, visit);
-      if (record && rt.limiter.check(`track:business:${businessId}`, POLICIES.trackBusiness).ok) await rt.ingest.click(record, action, page, visitor);
+      if (record && (await rt.limiter.checkAsync(`track:business:${businessId}`, POLICIES.trackBusiness)).ok) await rt.ingest.click(record, action, page, visitor);
     } catch (err) {
       console.warn("[insights] could not count a click:", (err as Error).name);
     }

@@ -119,7 +119,7 @@ export interface EngineDeps {
   client: AiClient;
   now?: () => number;
   /** Asked before each model job. False ends the run with "budget". */
-  allow?: () => boolean;
+  allow?: () => boolean | Promise<boolean>;
   timing?: Partial<typeof ENGINE_TIMING>;
   /** Fixed words only. */
   log?: (line: string) => void;
@@ -263,14 +263,14 @@ export async function runEngine<K extends string, T>(deps: EngineDeps, task: Eng
   };
   const notes: string[] = [];
 
-  function gate() {
-    if (deps.allow && !deps.allow()) throw new EngineFailure("budget", "Today’s AI allowance is used up. Please try again tomorrow.");
+  async function gate() {
+    if (deps.allow && !(await deps.allow())) throw new EngineFailure("budget", "Today’s AI allowance is used up. Please try again tomorrow.");
     if (now() >= deadline) throw new EngineFailure("out_of_time", "The AI took too long. Please try again.");
   }
   const left = (cap: number) => Math.max(1, Math.min(cap, deadline - now()));
 
   /* 1. Plan. */
-  gate();
+  await gate();
   let planned: JsonResult<{ steps: EngineStep<K>[] }>;
   try {
     planned = await within(
@@ -329,7 +329,7 @@ export async function runEngine<K extends string, T>(deps: EngineDeps, task: Eng
     let by = "code";
     if (healthy.length > 1 && orphans.length > 1) {
       try {
-        gate();
+        await gate();
         const ids = orphans.map((s) => s.id);
         const result = await within(
           inStep("split", () =>
@@ -366,7 +366,7 @@ export async function runEngine<K extends string, T>(deps: EngineDeps, task: Eng
   /** One worker job for one step on its current writer. Handles a writer going down mid-job. */
   async function write(step: EngineStep<K>, redo: { output: T; problem: string } | null): Promise<{ output: T; agent: AiProvider; model: string }> {
     for (;;) {
-      gate();
+      await gate();
       await splitting;
       const agent = owner.get(step.id)!;
       if (!healthy.includes(agent)) {
@@ -409,7 +409,7 @@ export async function runEngine<K extends string, T>(deps: EngineDeps, task: Eng
   }
 
   async function review(items: { step: EngineStep<K>; output: T }[]) {
-    gate();
+    await gate();
     const ids = items.map((i) => i.step.id);
     try {
       const result = await within(

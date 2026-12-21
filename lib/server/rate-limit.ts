@@ -5,6 +5,9 @@ import type { NextRequest } from "next/server";
 import { RATE_LIMIT } from "@/config/search";
 import { singleton } from "@/lib/server/cache";
 import { errorJson } from "@/lib/server/errors";
+import { clientIp, HttpError } from "@/lib/server/sites/http";
+import { getRuntime } from "@/lib/server/sites/runtime";
+import { databaseUrl } from "@/lib/server/storage/files";
 
 interface Window {
   start: number;
@@ -13,20 +16,38 @@ interface Window {
 
 const windows = singleton("rateLimit", () => new Map<string, Window>());
 
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip") ?? "local";
-}
-
 /**
- * Fixed-window per-IP limiter protecting the Google quota from a runaway
- * client. In-memory, so it's per server instance — fine for a single node;
- * use a shared store (e.g. Redis) if you scale out.
+ * Fixed-window per-IP limiter protecting directory and external API quotas.
+ * In multi-instance Postgres deployments it delegates to the shared atomic
+ * runtime limiter (failing closed with 503 if the datastore is unreachable);
+ * locally it stays in memory.
  */
-export function rateLimit(req: NextRequest, cost = 1): Response | null {
-  const now = Date.now();
+export async function rateLimit(req: NextRequest, cost = 1): Promise<Response | null> {
   const ip = clientIp(req);
+  if (databaseUrl() || process.env.DATA_STORE === "database") {
+    try {
+      const check = await getRuntime().limiter.checkAsync(
+        `search:ip:${ip}`,
+        { max: RATE_LIMIT.maxRequests, windowMs: RATE_LIMIT.windowMs },
+        cost,
+      );
+      if (!check.ok) {
+        return errorJson("RATE_LIMITED", "Too many searches in a short time. Please wait a moment.", 429, {
+          "Retry-After": String(Math.max(check.retryAfterSeconds, 1)),
+        });
+      }
+      return null;
+    } catch (err) {
+      if (err instanceof HttpError) {
+        return errorJson(err.code, err.message, err.status, err.headers);
+      }
+      return errorJson("UPSTREAM_ERROR", "Temporarily unavailable. Please try again in a moment.", 503, {
+        "Retry-After": "30",
+      });
+    }
+  }
+
+  const now = Date.now();
   let w = windows.get(ip);
   if (!w || now - w.start >= RATE_LIMIT.windowMs) {
     w = { start: now, count: 0 };

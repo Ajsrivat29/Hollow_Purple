@@ -9,7 +9,7 @@ import { pageOfSites, websiteQuerySchema } from "@/lib/websites";
 /** GET /api/websites?q=&town=&offset= — every local business website, for the user dashboard. Public listing data only. */
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
-  const limited = rateLimit(req);
+  const limited = await rateLimit(req);
   if (limited) return limited;
 
   try {

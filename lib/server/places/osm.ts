@@ -10,6 +10,7 @@ import localListings from "@/data/local-listings.json";
 import { singleton } from "@/lib/server/cache";
 import { PlacesApiError } from "@/lib/server/errors";
 import { normalizeElements, type OsmElement, type OsmPlace } from "@/lib/server/places/osm-normalize";
+import { sanitizeOsmPayload } from "@/lib/server/places/url-clean";
 
 /**
  * Business data from OpenStreetMap via the free public Overpass API.
@@ -77,23 +78,32 @@ const state = singleton<State>("osm", () => ({
   failedAt: 0,
 }));
 
-function toDataset(json: string, fetchedAt: number): Dataset {
-  const body = JSON.parse(json) as { elements?: OsmElement[]; remark?: string; osm3s?: { timestamp_osm_base?: string } };
+function toDataset(json: string, fetchedAt: number): { dataset: Dataset; cleanJson: string } {
+  let body: { elements?: OsmElement[]; remark?: string; osm3s?: { timestamp_osm_base?: string } };
+  try {
+    body = JSON.parse(json);
+  } catch {
+    throw new Error("invalid Overpass JSON");
+  }
   // Overpass reports timeouts as a "remark" on an otherwise successful reply.
-  if (body.remark) throw new Error(body.remark);
+  if (body.remark) throw new Error("Overpass reported an incomplete response");
+  const changed = sanitizeOsmPayload(body);
   const places = normalizeElements(body.elements ?? [], localListings);
   if (places.length < MIN_PLACES) throw new Error(`only ${places.length} places in reply`);
   const sourceTimestamp = Date.parse(body.osm3s?.timestamp_osm_base ?? "") || 0;
-  return { places, byId: new Map(places.map((p) => [p.id, p])), fetchedAt, sourceTimestamp, newPlaces: [] };
+  return {
+    dataset: { places, byId: new Map(places.map((p) => [p.id, p])), fetchedAt, sourceTimestamp, newPlaces: [] },
+    cleanJson: changed ? JSON.stringify(body) : json,
+  };
 }
 
 async function readDiskCache(): Promise<Dataset | null> {
   try {
     const { mtimeMs } = await stat(CACHE_FILE);
-    return toDataset(await readFile(CACHE_FILE, "utf8"), mtimeMs);
+    return toDataset(await readFile(CACHE_FILE, "utf8"), mtimeMs).dataset;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
-      console.warn("[places] ignoring unreadable data cache:", (err as Error).message);
+      console.warn("[places] ignoring unreadable data cache:", (err as Error).name);
     }
     return null;
   }
@@ -103,9 +113,9 @@ async function readDiskCache(): Promise<Dataset | null> {
 async function readSnapshot(): Promise<Dataset | null> {
   try {
     const json = (await unzip(await readFile(SNAPSHOT_FILE))).toString("utf8");
-    return toDataset(json, 0);
+    return toDataset(json, 0).dataset;
   } catch (err) {
-    console.warn("[places] couldn't read the bundled map data:", (err as Error).message);
+    console.warn("[places] couldn't read the bundled map data:", (err as Error).name);
     return null;
   }
 }
@@ -145,13 +155,13 @@ async function download(): Promise<Dataset> {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.text();
-      const dataset = toDataset(json, Date.now());
+      const { dataset, cleanJson } = toDataset(json, Date.now());
       const previous = state.dataset;
       if (previous && dataset.sourceTimestamp < previous.sourceTimestamp) {
         throw new Error("mirror returned older map data than the directory already has");
       }
       if (previous) dataset.newPlaces = dataset.places.filter((place) => !previous.byId.has(place.id));
-      await writeDiskCache(json);
+      await writeDiskCache(cleanJson);
       console.log(`[places] downloaded ${dataset.places.length} places from ${new URL(url).host}`);
       return dataset;
     } catch (err) {

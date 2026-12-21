@@ -17,7 +17,7 @@ export async function POST(req: Request, ctx: RouteContext<"/b/[slug]/hit">) {
   try {
     assertSameOrigin(req);
     const rt = getRuntime();
-    if (action.success && slugSchema.safeParse(slug).success && rt.limiter.check(`track:ip:${clientIp(req)}`, POLICIES.trackIp).ok) {
+    if (action.success && slugSchema.safeParse(slug).success && (await rt.limiter.checkAsync(`track:ip:${clientIp(req)}`, POLICIES.trackIp)).ok) {
       const page = await rt.service.servePage(slug);
       if (page.status === 200 && page.businessId) after(clickCounter(req, page.businessId, action.data, "website"));
     }

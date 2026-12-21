@@ -86,15 +86,17 @@ export function createVoiceService(deps: VoiceServiceDeps) {
   }
 
   /** The AI client, unless there is none or this business (or everyone) has used up the allowance. */
-  function aiFor(businessId: string): { client: AiClient | null; noAiReason?: "not_configured" | "allowance" } {
+  async function aiFor(businessId: string): Promise<{ client: AiClient | null; noAiReason?: "not_configured" | "allowance" }> {
     const client = deps.ai();
     if (!client) return { client: null, noAiReason: "not_configured" };
-    const allowed = limiter.check(`voice:ai:${businessId}`, POLICIES.voiceAiBusiness).ok && limiter.check("voice:ai:all", POLICIES.voiceAiGlobal).ok;
+    const allowed =
+      (await limiter.checkAsync(`voice:ai:${businessId}`, POLICIES.voiceAiBusiness)).ok &&
+      (await limiter.checkAsync("voice:ai:all", POLICIES.voiceAiGlobal)).ok;
     return allowed ? { client } : { client: null, noAiReason: "allowance" };
   }
 
   async function run(context: OwnerContext, profile: BusinessProfile, note: { transcript: string; answer: string | null; question: string | null }) {
-    const ai = aiFor(context.record.businessId);
+    const ai = await aiFor(context.record.businessId);
     const go = () => runVoice({ ...ai, now: deps.now, budgetMs: deps.budgetMs, log: deps.log }, { ...note, profile, closedTomorrow: closedTomorrow(profile) });
     try {
       return ai.client

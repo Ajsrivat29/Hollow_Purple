@@ -15,6 +15,7 @@
 import { mkdir, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
+import { sanitizeOsmPayload } from "../lib/server/places/url-clean.ts";
 import { sleep } from "./lib/util.mts";
 
 const RAW_DIR = path.join(process.cwd(), "data", "raw", "osm");
@@ -108,11 +109,16 @@ async function fetchGroup(group: Group): Promise<{ json: string; host: string }>
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.text();
-        const body = JSON.parse(json) as { elements?: unknown[]; remark?: string };
+        let body: { elements?: { tags?: Record<string, string> }[]; remark?: string };
+        try {
+          body = JSON.parse(json);
+        } catch {
+          throw new Error("invalid Overpass JSON");
+        }
         // Overpass reports timeouts as a "remark" on an otherwise successful reply.
-        if (body.remark) throw new Error(body.remark);
+        if (body.remark) throw new Error("Overpass reported an incomplete response");
         if (!Array.isArray(body.elements)) throw new Error("reply has no elements");
-        return { json, host };
+        return { json: sanitizeOsmPayload(body) ? JSON.stringify(body) : json, host };
       } catch (err) {
         failures.push(`${host}: ${(err as Error).message}`);
       }
