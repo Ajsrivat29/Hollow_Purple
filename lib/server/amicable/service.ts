@@ -72,6 +72,18 @@ export function amicableCacheDir(dataDir: string, env: Record<string, string | u
 
 const notAvailable = () => new HttpError(404, "NOT_FOUND", "That isn’t available.");
 
+/**
+ * The path, as both this door and Amicable's router will read it. The router
+ * decodes percent-encoding ("/%74eam" is "/team"), so an encoded path could step
+ * around a rule or a limit judged here. Nothing real needs one: every part of an
+ * Amicable address is plain letters, numbers, "-" and "_".
+ */
+function plainPath(req: Request): string {
+  const { pathname } = new URL(req.url);
+  if (pathname.includes("%")) throw notAvailable();
+  return pathname;
+}
+
 /** Amicable's screens expect `{ error: "words" }`. */
 function errorResponse(err: unknown, req?: Request): Response {
   // The visitor left before the answer was ready: nobody is waiting, and nothing went wrong.
@@ -383,8 +395,7 @@ export function createAmicableService(deps: AmicableDeps) {
         const caller = { ip: clientIp(req) };
         const context = await resolve(token(req), caller, mutating ? "change" : "read", mutating ? "amicableWrite" : "amicableRead");
         const { businessId } = context.record;
-        const url = new URL(req.url);
-        const [, api, b, named, ...rest] = url.pathname.split("/");
+        const [, api, b, named, ...rest] = plainPath(req).split("/");
         if (api !== "api" || b !== "b" || named !== amicableBusinessId(businessId)) {
           audit("denied", context.session.contactHash.slice(0, 12), caller, "reason=other_business");
           throw notAvailable();
@@ -440,7 +451,7 @@ export function createAmicableService(deps: AmicableDeps) {
         if (mutating) assertBrowserOrigin(req);
         const ip = clientIp(req);
         await limiter.enforceAsync([[`amicable:public:ip:${ip}`, POLICIES.amicablePublicIp]]);
-        const [, api, pub, slug, ...rest] = new URL(req.url).pathname.split("/");
+        const [, api, pub, slug, ...rest] = plainPath(req).split("/");
         if (api !== "api" || pub !== "public" || !/^[a-z0-9_-]{1,80}$/.test(slug ?? "")) throw notAvailable();
         const index = (await readSavedJson(slugFile(slug))) as { businessId?: unknown } | null;
         const record = typeof index?.businessId === "string" ? await store.get(index.businessId).catch(() => null) : null;
