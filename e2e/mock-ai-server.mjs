@@ -308,6 +308,46 @@ function answer(system, prompt) {
   return {};
 }
 
+/**
+ * Amicable's own chat: OpenAI-style tool calling, sometimes streamed. "take a note …" calls the
+ * take_note tool with the rest of the sentence; once a tool has answered, a short reply follows;
+ * anything else gets a plain sentence.
+ */
+function amicableTurn(data) {
+  const messages = data.messages ?? [];
+  const last = messages[messages.length - 1] ?? {};
+  const text = (m) => (typeof m.content === "string" ? m.content : (m.content ?? []).map((p) => p.text ?? "").join(" "));
+  const tools = new Set((data.tools ?? []).map((t) => t.function?.name));
+  if (last.role === "tool") {
+    const result = text(last);
+    if (/"saved":\s*true/.test(result)) return { content: "Done. It's in your Voice Inbox to approve." };
+    return { content: /^ERROR|"ok":\s*false/.test(result) ? `That didn't work: ${result.slice(0, 200)}` : "Done. That's taken care of." };
+  }
+  const said = text(last);
+  const note = /take a note[,:]?\s*(.+)/i.exec(said);
+  if (note && tools.has("take_note")) return { call: { name: "take_note", arguments: JSON.stringify({ note: note[1] }) } };
+  return { content: "Here's where things stand: your tasks and orders are on the Overview." };
+}
+
+function sendAmicable(res, data) {
+  const turn = amicableTurn(data);
+  const usage = { prompt_tokens: 100, completion_tokens: 20 };
+  const message = turn.call
+    ? { content: null, tool_calls: [{ id: "call_mock_1", type: "function", function: turn.call }] }
+    : { content: turn.content };
+  if (!data.stream) {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ choices: [{ message, finish_reason: turn.call ? "tool_calls" : "stop" }], usage }));
+  }
+  res.writeHead(200, { "content-type": "text/event-stream" });
+  const chunk = (delta, finish = null) => res.write(`data: ${JSON.stringify({ choices: [{ delta, finish_reason: finish }] })}\n\n`);
+  if (turn.call) chunk({ tool_calls: [{ index: 0, id: "call_mock_1", function: turn.call }] });
+  else for (const word of turn.content.split(/(?<= )/)) chunk({ content: word });
+  chunk({}, turn.call ? "tool_calls" : "stop");
+  res.write(`data: ${JSON.stringify({ choices: [], usage })}\n\n`);
+  res.end("data: [DONE]\n\n");
+}
+
 const server = http.createServer((req, res) => {
   let body = "";
   req.on("data", (c) => (body += c));
@@ -325,6 +365,9 @@ const server = http.createServer((req, res) => {
         const text = JSON.stringify(answer(system, prompt));
         return send(200, { candidates: [{ content: { parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: Math.ceil((system.length + prompt.length) / 4), candidatesTokenCount: Math.ceil(text.length / 4) } });
       }
+      const system = data.messages?.find((m) => m.role === "system")?.content ?? "";
+      const chat = /^\/(groq|openrouter|nvidia)\/v1\/chat\/completions$/.test(req.url ?? "") || req.url === "/gemini/v1beta/openai/chat/completions";
+      if (chat && (data.tools?.length || /^You are Amicable/.test(String(system)))) return sendAmicable(res, data);
       if (/^\/(groq|openrouter|nvidia)\/v1\/chat\/completions$/.test(req.url ?? "")) {
         const system = data.messages?.find((m) => m.role === "system")?.content ?? "";
         const prompt = data.messages?.find((m) => m.role === "user")?.content ?? "";

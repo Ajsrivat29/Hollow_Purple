@@ -136,6 +136,8 @@ test.describe("business tools belong to the signed-in owner of that business", (
     await signIn(page, maria.email, { active: maria.businesses[0] });
     await page.goto("/dashboard");
     await openTab(page, "AI Tools");
-    await expect(page.getByRole("link", { name: /Business tools/ })).toHaveAttribute("href", `/business-tools/${maria.businesses[0]}`);
+    await page.getByRole("link", { name: /Business tools/ }).click();
+    await expect(page).toHaveURL(/\/dashboard\/ai-tools\/business-tools$/);
+    await expect(page.getByRole("heading", { level: 1, name: /Business tools for.*Hearth & Crumb Bakery/ })).toBeVisible();
   });
 });

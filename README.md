@@ -319,19 +319,34 @@ A business is **registered** to an email when someone claimed its listing with t
 
 ### Owner dashboard
 
-Everything an owner has is under **`/dashboard`**, in seven tabs. The address says which tab is open, so a reload and the back button keep it. Arrow keys, Home and End move between tabs; on a phone the row scrolls sideways.
+Everything an owner has is under **`/dashboard`**: a menu on the left (behind a button on a phone) and one page at a time. The address says which page is open, so a reload and the back button keep it. The business end has its own look, from **Amicable**; the customer pages are unchanged.
 
-| Tab | Address | What is there |
+| Page | Address | What is there |
 |---|---|---|
-| Overview | `/dashboard` | Six key numbers against last week, today at a glance, what needs you, this week's to-dos and online views. Fits a 1366×768 laptop without scrolling |
-| Analytics | `/dashboard/analytics` | The date picker with CSV and PDF export, this week against last, busy hours, website and listing |
-| Customers | `/dashboard/customers` | [Reply Radar](#reply-radar), [What customers keep saying](#what-customers-keep-saying) (its full view is at `/dashboard/customers/themes`), ratings and reviews and customer counts for the dates picked |
-| Promotions | `/dashboard/promotions` | [Promotions](#promotions) on your listing, and how each did, with **Quiet-Hour Fill** and **Proof it worked** ([owner assistants](#owner-assistants)) |
-| AI Tools | `/dashboard/ai-tools` | The week's recommendations, **Monday Brief** and **Neighbor Swap** ([owner assistants](#owner-assistants)), [Voice Inbox](#voice-inbox) (`/dashboard/ai-tools/voice`) and a way to Website Studio |
-| Website | `/dashboard/website` | **Website Studio** (**Edit website** or **Improve your listing**, with no second code), a preview, the directory listing and [visitor insights](#visitor-insights) |
-| Settings | `/dashboard/settings` | Profile, sign-in, [changing the email](#changing-the-owner-email), sign out, data uploads, where messages come from, and the hours, photos and contact details on your page |
+| Overview | `/dashboard` | Today's workspace (tasks, appointments, messages, weather) and six key numbers against last week, what needs you and online views |
+| Amicable | `/dashboard/assistant` | The voice and chat assistant, see [Amicable](#amicable) |
+| AI Tools | `/dashboard/ai-tools` | The week's recommendations, **Monday Brief** and **Neighbor Swap** ([owner assistants](#owner-assistants)), [Voice Inbox](#voice-inbox), **Business tools**, and switches for the tools below |
+| Inbox | `/dashboard/inbox` | Website chat and receptionist conversations, [Reply Radar](#reply-radar) and what slow replies cost |
+| Customers | `/dashboard/customers` | Customer records, [What customers keep saying](#what-customers-keep-saying) (full view at `/dashboard/customers/themes`), ratings, reviews and counts |
+| Appointments, Lead Pipeline, Listings | `/dashboard/appointments` … | Bookings; for real estate, leads and property listings |
+| Promotions | `/dashboard/promotions` | [Promotions](#promotions) with **Quiet-Hour Fill** and **Proof it worked**, and the writing tools |
+| Website | `/dashboard/website` | **Website Studio** (`/dashboard/website/studio`), a preview, the directory listing, [visitor insights](#visitor-insights) and the customer links |
+| Analytics | `/dashboard/analytics` | The date picker with CSV and PDF export, this week against last, busy hours, website and listing, and your orders and sales |
+| Kitchen Display, Menu | `/dashboard/kitchen`, `/dashboard/menu` | Restaurants only |
+| Tasks & Reminders, Documents, Finance | `/dashboard/tasks` … | To-dos; document writing and review; invoices, quotes, receipts and expenses |
+| Settings | `/dashboard/settings` | Business details, the assistant, account and sign-in, data uploads, where messages come from, and your page's hours, photos and contact details |
 
-The old addresses `/account/analytics`, `/account/radar` and `/account/voice` redirect to their tabs. `/account` sends a signed-in owner to the dashboard.
+Old addresses (`/account/analytics`, `/account/radar`, `/account/voice`, `/app/…`) redirect. `/account` sends a signed-in owner to the dashboard.
+
+### Amicable
+
+The business workspace and voice assistant come from [Amicable](https://github.com/Sur-Tech/Gaicom-Hackathon-2026) (Team Red Stormz), vendored in [`amicable/`](amicable/). Its server runs inside this app and is reachable only through `lib/server/amicable/service.ts`, which applies the same rules as every other owner page: our sign-in only, the business from the session, another business answers 404.
+
+- **One workspace per business**, made from its listing and website details on the first visit, and deleted when the claim is released.
+- **Where the halves meet:** orders and paid invoices count as sales in Analytics (a register CSV, if uploaded, replaces them); an approved Voice Inbox to-do or restock becomes a task; saying “take a note” to Amicable writes to the Voice Inbox.
+- **Customer pages** (off until the owner turns the tool on): `/ask/<slug>` (chat), `/order/<slug>` (pickup orders, needs a menu) and `/call/<slug>` (a receptionist simulated in the browser, no phone line). The directory doesn't link to them: share them from **Website**.
+- **Not offered:** inviting teammates, since only a business's owner gets a dashboard here. The terminal voice client in `amicable-embedded/voice/` signs in with an Amicable password, which no longer exists here.
+- **Limits:** 120 AI requests an hour per business (1,500 a day across the server); speech has its own allowance. Menu templates are for pizzerias. Unknown opening hours start as Monday–Friday 9–5 until changed in Settings.
 
 ### Continue with Google
 
@@ -510,7 +525,7 @@ The `POST` and `DELETE` routes need a same-site `Origin` header (browsers send i
 
 The numbers on the [owner dashboard](#owner-dashboard), answering "is my business doing well, and what should I do this week?". Signing in at `/account` (choosing a business if you have several) opens it.
 
-| Section | Tab | What it shows |
+| Section | Page | What it shows |
 |---|---|---|
 | Today at a glance | Overview | Visits, revenue and online views today, and a one-line headline |
 | What to do this week | AI Tools | Up to three recommendations, each with the numbers behind it and a **Do it for me** button |
@@ -522,7 +537,7 @@ The numbers on the [owner dashboard](#owner-dashboard), answering "is my busines
 | Customers | Customers | New and returning, repeat rate, top days |
 | Your data | Settings | Where every number comes from, and CSV upload for what's missing |
 
-The date buttons (today, 7 days, 30 days, custom up to 180 days back) apply to busy times, reviews, website and customers. Today, the weekly comparison and promotions have their own fixed periods and say so. **Download CSV** and **Download PDF** on the Analytics tab export the signed-in business only. A short tour shows on the first visit.
+The date buttons (today, 7 days, 30 days, custom up to 180 days back) apply to busy times, reviews, website and customers. Today, the weekly comparison and promotions have their own fixed periods and say so. **Download CSV** and **Download PDF** on the Analytics page export the signed-in business only. A short tour shows on the first visit.
 
 ### Demo it with two owners
 
@@ -612,12 +627,12 @@ npm run test:e2e     # includes e2e/analytics.spec.ts
 
 ## Voice Inbox
 
-**`/dashboard/ai-tools/voice`**, for signed-in business owners: say what happened, and get four things to approve. Open it from the **Voice Inbox** card on the dashboard's **AI Tools** tab.
+**`/dashboard/ai-tools/voice`**, for signed-in business owners: say what happened, and get four things to approve. Open it from the **Voice Inbox** card on the dashboard's **AI Tools** page.
 
-1. Tap the mic and talk for up to 60 seconds. Your browser turns speech into text, shown as live captions and then in a box you can correct. No microphone or no speech support: type in the same box.
+1. Say “take a note” to Amicable (**Talk to Amicable**, needs AI keys) and then what happened, or type it in the box.
 2. **Gemini** reads the note and plans it. The **writers** (Groq, Gemini, NVIDIA, OpenRouter) write the four outputs: a prioritized **to-do list**, **restock and supply** notes, **draft replies** to any customer or lead you mentioned, and a **post for tomorrow**.
 3. Code checks every draft against your words and your business profile, then **Gemini** reviews and scores it. A refused draft gets one rewrite; if it still fails, you get the plain version built from your own sentences, and the page says so.
-4. Every item has **Approve**, **Edit** and **Dismiss**. **Nothing is ever sent or posted**: approving a reply or a post offers a **Copy** button, and you send it yourself.
+4. Every item has **Approve**, **Edit** and **Dismiss**. **Nothing is ever sent or posted**: approving a reply or a post offers a **Copy** button, and you send it yourself. An approved to-do or restock is added to **Tasks & Reminders**.
 
 If a note is empty or just noise you're asked to try again; if it's too vague you get one clarifying question, never a second.
 
@@ -630,18 +645,17 @@ npm run analytics:seed                  # invented demo owners; safe to repeat
 MAIL_PROVIDER=console npm run dev       # sign-in codes print here, under [mail:console]
 ```
 
-In Chrome, open `http://localhost:3000/account`, sign in as `maria.demo@example.com`, pick **Hearth & Crumb Bakery**, close the dashboard's first-visit tour, then open **AI Tools** → **Voice Inbox**. Tap the mic once beforehand and allow it, so the permission prompt doesn't eat into the demo.
+In Chrome, open `http://localhost:3000/account`, sign in as `maria.demo@example.com`, pick **Hearth & Crumb Bakery**, close the dashboard's first-visit tour, then open **AI Tools** → **Voice Inbox**. To speak the note, press **Talk to Amicable** once beforehand and allow the microphone.
 
 | Time | Do | Say or show |
 |---|---|---|
-| 0:00 | Tap the mic and speak | _“We sold out of sourdough by noon today. Mrs. Alvarez called asking about catering for her office party, her number is 973-555-0142. Order more flour from the supplier tomorrow. And remind me to prep extra starter tonight.”_ |
-| 0:15 | Tap to stop, glance at the text, press **Sort this out** | Fix any misheard word first |
-| 0:30 | **To-do list** and **Restock and supplies** | The call back is near the top; sourdough sold out, flour to order |
+| 0:00 | Say “take a note”, or paste it in the box | _“We sold out of sourdough by noon today. Mrs. Alvarez called asking about catering for her office party, her number is 973-555-0142. Order more flour from the supplier tomorrow. And remind me to prep extra starter tonight.”_ |
+| 0:30 | **To-do list** and **Restock and supplies** | The call back is near the top; sourdough sold out, flour to order. **Approve** one and it's in Tasks |
 | 0:35 | **Replies to send** | A draft to Mrs. Alvarez with no price or date you didn't give |
 | 0:40 | **Post for tomorrow** | Mentions the sell-out, never the customer. Press **Approve**: “Nothing has been posted”, and **Copy** appears |
 | 0:50 | **Edit** the reply, **Dismiss** one item | You have the last word on everything |
 
-If the room is noisy or offline, paste the same note into the box. With no AI keys the same four sections are built straight from your words, at once. With keys, how long it takes depends on the free providers; after 50 seconds the server stops waiting and uses your words. Delete the note afterwards with the bin button.
+With no AI keys the same four sections are built straight from your words, at once. With keys, how long it takes depends on the free providers; after 50 seconds the server stops waiting and uses your words. Delete the note afterwards with the bin button.
 
 ### How it stays safe
 
@@ -659,11 +673,11 @@ If the room is noisy or offline, paste the same note into the box. With no AI ke
 | `PATCH /api/voice/items` `{ entryId, itemId, action }` | `approve`, `edit` (with `title`, `text`), `dismiss` or `restore` |
 | `DELETE /api/voice` `{ entryId }` | Delete a note and its drafts |
 
-No new environment variables or paid services. Tests: `npm test` (`voice` and `voice-checks`: access between businesses, instructions hidden in a note, a provider failing mid-run) and `npm run test:e2e` (`e2e/voice.spec.ts`, which runs the demo above with a stand-in microphone and fake AI).
+No new environment variables or paid services. Tests: `npm test` (`voice` and `voice-checks`: access between businesses, instructions hidden in a note, a provider failing mid-run) and `npm run test:e2e` (`e2e/voice.spec.ts`, which runs the demo above with a typed note and fake AI).
 
 ## Reply Radar
 
-On the dashboard's **Customers** tab (`/dashboard/customers`), for signed-in business owners: your customer messages, most pressing first, each with a reply drafted in your voice. **Overview** says how many are waiting. Where messages come from is set on the **Settings** tab.
+On the dashboard's **Inbox** page (`/dashboard/inbox`), for signed-in business owners: your customer messages, most pressing first, each with a reply drafted in your voice. **Overview** says how many are waiting. Where messages come from is set on the **Settings** tab.
 
 **Nothing is ever sent without your tap.**
 
@@ -704,7 +718,7 @@ npm run analytics:seed                  # invented demo owners; safe to repeat
 MAIL_PROVIDER=console npm run dev       # sign-in codes print here, under [mail:console]
 ```
 
-Open `http://localhost:3000/account`, sign in as `maria.demo@example.com`, pick **Hearth & Crumb Bakery**, close the dashboard's first-visit tour, then open the **Customers** tab.
+Open `http://localhost:3000/account`, sign in as `maria.demo@example.com`, pick **Hearth & Crumb Bakery**, close the dashboard's first-visit tour, then open **Inbox**.
 
 | Time | Do | Say or show |
 |---|---|---|
@@ -715,7 +729,7 @@ Open `http://localhost:3000/account`, sign in as `maria.demo@example.com`, pick 
 | 0:50 | The spam: **Dismiss** | Its instruction to the AI was ignored, and flagged |
 | 0:55 | The counter | Nothing waiting; the average has moved |
 
-The three are marked **Example**: **Send** only marks them answered and nothing is emailed. **Reload the example messages** (on the **Settings** tab) starts over. They are offered to demo businesses only. With no AI keys the same ranking appears at once with plain drafts. With keys, speed depends on the free providers; after 50 seconds the server stops waiting and finishes with plain drafts.
+The three are marked **Example**: **Send** only marks them answered and nothing is emailed. **Reload the example messages** (on the **Settings** page) starts over. They are offered to demo businesses only. With no AI keys the same ranking appears at once with plain drafts. With keys, speed depends on the free providers; after 50 seconds the server stops waiting and finishes with plain drafts.
 
 ### How it stays safe
 
@@ -761,7 +775,7 @@ Tests: `npm test` (`radar`, `radar-ai`: access between businesses, instructions 
 
 ## What customers keep saying
 
-A card on the **Overview** and **Customers** tabs, with a full view at `/dashboard/customers/themes`: the top praise, the top complaints and **one thing to fix**, from the signed-in owner's own reviews. There is nothing to set up: it starts reading as soon as there are reviews, and only reads new or edited ones after that. It is read-only: nothing is posted, replied to or sent.
+A card on the **Overview** and **Customers** pages, with a full view at `/dashboard/customers/themes`: the top praise, the top complaints and **one thing to fix**, from the signed-in owner's own reviews. There is nothing to set up: it starts reading as soon as there are reviews, and only reads new or edited ones after that. It is read-only: nothing is posted, replied to or sent.
 
 **AI only tags; code does all the counting.**
 
@@ -790,7 +804,7 @@ On one Node.js server, everything is stored as JSON files under `SITES_DATA_DIR`
 On **Vercel**, whose disk is temporary and not shared between copies, connect a free Neon Postgres database (Storage tab). It provides `DATABASE_URL`, and the same files are then kept as rows in one table, `essex_files`, made on first use (`lib/server/storage/files.ts`). Set `SITES_DATA_DIR=/tmp/essex-data`; it names the rows' folder and holds only rate-limit counts and logs. Off Vercel, a database is used only with `DATA_STORE=database` as well, so a copied connection string never points a laptop at live accounts.
 
 ```bash
-npm ci            # Node 22 or newer
+npm ci            # Node 22.13 or newer
 npm run build
 npm start         # listens on 0.0.0.0, port $PORT (3000 if unset)
 ```
@@ -815,7 +829,7 @@ Refused in production: `localhost` addresses for `APP_URL` or `ALLOWED_ORIGINS`,
 
 Four AI helpers on the owner dashboard, each run by the same orchestrator (`lib/server/ai/engine.ts`) and each from the business's own stored data:
 
-| Assistant | Tab | What it does | What it never does |
+| Assistant | Page | What it does | What it never does |
 |---|---|---|---|
 | **Monday Brief** | AI Tools | What went well, what to watch and what to try this week, from the business's own numbers. Every number opens to show which stored figure it is | Type a number itself: models write `{fact_id}` and code fills in the value |
 | **Quiet-Hour Fill** | Promotions | Finds the slowest two hours in the visit data, drafts an offer (one discount, 5–30%) and a post | Put anything on the listing until the owner taps **Approve**; **Undo** takes it off |
@@ -875,18 +889,21 @@ components/account  Sign up or sign in, enter the code, business chooser, user v
 lib/account         Request and response shapes shared with the browser
 lib/server/account  Sign-in service, sessions, tenant rule
 lib/server/mail     Mailer interface: SMTP, Resend, development console
-app/dashboard       Owner dashboard: one page per tab
-components/dashboard   Tab bar, shared data, the seven tabs
-lib/dashboard       Tab addresses and keyboard rules
+app/(site), app/(business)   Customer pages and the business end, each with its own page frame
+components/business     The business end: sign-in gate, pages that join both halves
+components/dashboard   Shared data and our parts of each page
+lib/dashboard       Page addresses
+amicable/           Amicable's server and screens (their tests run with npm test)
+lib/server/amicable, app/api/b, app/api/public, app/api/amicable   The only way into Amicable
 app/api/analytics   Owner Analytics API
 components/analytics   Analytics cards, charts, uploads, tour
 lib/analytics       Dashboard shapes shared with the browser
 lib/server/analytics   Adapters, data store, calculations, benchmarks, AI steps, exports
 app/api/voice       Voice Inbox API (page under app/dashboard/ai-tools/voice)
-components/voice      Microphone, captions, draft cards
+components/voice      Note box and draft cards
 lib/voice, lib/server/voice   Shared shapes; note cleaning, fact checks, plain rules, storage, access
 app/api/radar, app/b/[slug]/contact   Reply Radar API and website form
-components/radar       Counter, ranked messages, voice sample, sources (shown on dashboard tabs)
+components/radar       Counter, ranked messages, voice sample, sources (shown on the Inbox and Settings pages)
 lib/radar, lib/server/radar   Shared shapes; sorting rules, reply checks, Gmail, storage, access
 scripts/claims.mts, mail-check.mts, seed-analytics.mts   Claim review, email test, demo owners
 lib/sites         Shared data model, renderer, checks, templates

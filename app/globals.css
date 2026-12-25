@@ -1,63 +1,44 @@
 @import "tailwindcss";
+/* The business end has its own stylesheet, so its classes never reach the customer pages. */
+@source not "../amicable";
+@source not "../amicable-embedded";
 
-/* ── Design tokens ───────────────────────────────────────────────────────── */
+/* ── Design tokens ───────────────────────────────────────────────────────
+   Amicable's theme: near-black, red and glass. The values come from
+   amicable-embedded/src/styles/theme.css, so the customer pages and the business end
+   look like one product. Dark only, on purpose, as in Amicable.
+   Surfaces are solid (not see-through) so sheets and bars stay readable over the map. */
 :root {
-  --bg: #f9f4e9;
-  --surface: #fffdf7;
-  --surface-2: #f2ead9;
-  --surface-3: #e7deca;
-  --fg: #242b21;
-  --fg-muted: #625d51;
-  --line: rgb(76 61 39 / 0.17);
-  --line-strong: rgb(76 61 39 / 0.34);
-  --accent: #30533f;
-  --accent-hover: #234032;
-  --accent-fg: #fffaf0;
-  --accent-soft: #e6ecdc;
-  --clay: #a13e25;
-  --clay-hover: #84321e;
-  --on-clay: #fffaf0;
-  --hero-glow: #f3dfb8;
-  --danger: #a8322d;
-  --glass: rgb(249 244 233 / 0.95);
-  --glass-strong: rgb(255 253 247 / 0.94);
-  --shadow-color: 52 39 19;
-  --gm-attribution: #5e5e5e;
-  /* Charts. The pair was checked for colour-blind and contrast separation on these surfaces. */
-  --viz-1: #0a7a5a;
-  --viz-2: #e8710a;
-  --viz-muted: #c7c7cc;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1c231d;
-    --surface: #252e25;
-    --surface-2: #2d372c;
-    --surface-3: #384537;
-    --fg: #faf0dd;
-    --fg-muted: #c4bdac;
-    --line: rgb(250 240 221 / 0.16);
-    --line-strong: rgb(250 240 221 / 0.30);
-    --accent: #b3d3a9;
-    --accent-hover: #cde5c3;
-    --accent-fg: #1a2d20;
-    --accent-soft: #354936;
-    --clay: #eea583;
-    --clay-hover: #ffc2a5;
-    --on-clay: #341d15;
-    --hero-glow: #39392b;
-    --danger: #ff847b;
-    --glass: rgb(28 35 29 / 0.95);
-    --glass-strong: rgb(37 46 37 / 0.94);
-    --shadow-color: 0 0 0;
-    --gm-attribution: #fff;
-    --viz-1: #1f9e74;
-    --viz-2: #e76624;
-    --viz-muted: #48484a;
-    color-scheme: dark;
-  }
+  --bg: #0a0a0a;
+  --surface: #151010;
+  --surface-2: #1d1515;
+  --surface-3: #2a2020;
+  --fg: #f5f5f5;
+  --fg-muted: #b4aeae;
+  --line: rgb(255 255 255 / 0.12);
+  --line-strong: rgb(255 60 60 / 0.38);
+  /* The lighter red with near-black on it reads both as text and as a button. */
+  --accent: #ff6b6b;
+  --accent-hover: #ff3b3b;
+  --accent-fg: #160404;
+  --accent-soft: rgb(255 59 59 / 0.16);
+  --clay: #ff3b3b;
+  --clay-hover: #ff6b6b;
+  --on-clay: #160404;
+  --hero-glow: #3a0a0a;
+  --bg-glow: #3a0a0a;
+  --blob: #ff3b3b;
+  --blob-2: #7a1010;
+  --danger: #ff8f8f;
+  --glass: rgb(18 10 10 / 0.88);
+  --glass-strong: rgb(18 10 10 / 0.94);
+  --shadow-color: 0 0 0;
+  --gm-attribution: #fff;
+  /* Charts: red and blue stay apart for colour-blind readers. */
+  --viz-1: #ff6b6b;
+  --viz-2: #93b4ff;
+  --viz-muted: #5a4f4f;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -80,10 +61,9 @@
   --color-glass: var(--glass);
   --color-glass-strong: var(--glass-strong);
 
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial,
-    sans-serif;
-  --font-display: var(--essex-display, Georgia), "Times New Roman", serif;
+  /* Amicable's fonts: Outfit for text, Josefin Sans for headings. */
+  --font-sans: "Outfit Variable", Outfit, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Josefin Sans", ui-sans-serif, system-ui, sans-serif;
 
   --shadow-soft: 0 1px 2px rgb(var(--shadow-color) / 0.04), 0 4px 16px rgb(var(--shadow-color) / 0.05);
   --shadow-lift: 0 2px 6px rgb(var(--shadow-color) / 0.05), 0 18px 40px rgb(var(--shadow-color) / 0.1);
@@ -131,8 +111,47 @@ html {
   scroll-behavior: smooth;
 }
 
+/* On <html>, so the glow covers the whole window even when a page is short. */
+html {
+  background: radial-gradient(circle at 20% 20%, var(--bg-glow), var(--bg) 60%) fixed, var(--bg);
+}
+
+/* Glass only reads as glass with something behind it: two soft red blobs, fixed behind everything. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(110px);
+}
+body::before {
+  width: 46vw;
+  height: 46vw;
+  top: -14vw;
+  right: -12vw;
+  background: var(--blob);
+  opacity: 0.16;
+}
+body::after {
+  width: 38vw;
+  height: 38vw;
+  bottom: -16vw;
+  left: 8vw;
+  background: var(--blob-2);
+  opacity: 0.35;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 body {
-  background: var(--bg);
+  background: transparent;
   color: var(--fg);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -211,19 +230,19 @@ body {
   position: absolute;
   inset: 0.65rem 0.5rem 0.55rem 1.1rem;
   border-radius: 0.4rem;
-  background: #3a5b45;
+  background: #7a1010;
   transform: rotate(2.5deg);
-  box-shadow: 0 6px 13px rgb(23 35 25 / 0.12);
+  box-shadow: 0 6px 13px rgb(0 0 0 / 0.4);
 }
 
 .local-postcard-frame {
   position: relative;
   height: 100%;
   padding: 0.45rem 0.45rem 0.62rem;
-  border: 1px solid #e4d8c0;
+  border: 1px solid rgb(255 60 60 / 0.35);
   border-radius: 0.4rem;
-  background: #fff8e9;
-  box-shadow: 0 10px 30px rgb(47 30 13 / 0.20);
+  background: #1d1515;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
   transform: rotate(-2deg);
 }
 
@@ -257,13 +276,10 @@ body {
 }
 
 .site-footer {
-  --fg: #fff5e2;
-  --fg-muted: #d7ddce;
-  --accent: #d5e3c8;
-  --accent-fg: #203b2c;
-  --line: rgb(255 245 226 / 0.20);
   color: var(--fg);
-  background: #234233;
+  background: var(--glass);
+  border-top: 1px solid rgb(255 60 60 / 0.25);
+  backdrop-filter: blur(16px);
 }
 
 /* Map credit and zoom buttons, themed to match the page. */
@@ -282,11 +298,9 @@ body {
 .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib a {
   color: var(--fg);
 }
-@media (prefers-color-scheme: dark) {
-  .maplibregl-map .maplibregl-ctrl-group {
-    background: var(--surface-3);
-  }
-  .maplibregl-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-    filter: invert(1);
-  }
+.maplibregl-map .maplibregl-ctrl-group {
+  background: var(--surface-3);
+}
+.maplibregl-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
 }

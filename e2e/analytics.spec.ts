@@ -6,7 +6,7 @@ import type { APIRequestContext } from "@playwright/test";
 
 import type { Dashboard, InsightsView } from "../lib/analytics/types.ts";
 import { SEEDED_SITE } from "./global-setup";
-import { expect, openDirectoryFor, openTab, test } from "./helpers";
+import { expect, expectBusiness, openDirectoryFor, openTab, panel, sectionLink, test } from "./helpers";
 
 /**
  * Owner Analytics against the real app: three seeded demo owners (see
@@ -179,7 +179,7 @@ test("Maria signs in, reads the week, acts on it, and exports it", async ({ page
   await tour.getByRole("button", { name: "Got it" }).click();
   await expect(tour).toBeHidden();
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Hearth & Crumb Bakery" })).toBeVisible();
+  await expectBusiness(page, "Hearth & Crumb Bakery");
   await expect(tour).toBeHidden();
   await page.getByRole("button", { name: "Show the tour" }).click();
   await page.keyboard.press("Escape");
@@ -288,7 +288,7 @@ test("Maria signs in, reads the week, acts on it, and exports it", async ({ page
 
   // The second business, chosen by name; the first one's numbers don't linger.
   await page.getByLabel("Business shown").selectOption({ label: "Juniper Lane Café" });
-  await expect(page.getByRole("heading", { level: 1, name: "Juniper Lane Café" })).toBeVisible();
+  await expectBusiness(page, "Juniper Lane Café");
   await openTab(page, "Promotions");
   await expect(section("Promotion results").getByRole("article", { name: "Study hour refill" })).toBeVisible();
   await expect(page.getByText("Free bun with any coffee")).toHaveCount(0);
@@ -297,7 +297,7 @@ test("Maria signs in, reads the week, acts on it, and exports it", async ({ page
   await page.setViewportSize({ width: 360, height: 780 });
   for (const tab of ["Overview", "Analytics", "Customers", "Promotions", "AI Tools", "Website", "Settings"] as const) {
     await openTab(page, tab);
-    await expect(page.getByRole("tabpanel").getByRole("status").filter({ hasText: /^Loading/ })).toHaveCount(0);
+    await expect(panel(page).getByRole("status").filter({ hasText: /^Loading/ })).toHaveCount(0);
     // Charts redraw a frame after the width changes, so this waits for them to settle.
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), tab).toBeLessThanOrEqual(0);
   }
@@ -309,7 +309,7 @@ test("Maria signs in, reads the week, acts on it, and exports it", async ({ page
 });
 
 test("nothing from one owner's visit is left on screen for the next person at the same browser", async ({ page }) => {
-  const sams = page.locator("header, main").getByText(/Willow & Shear|sam\.demo/);
+  const sams = page.locator("aside, header, main").getByText(/Willow & Shear|sam\.demo/);
   await page.addInitScript(() => localStorage.setItem("el.analytics.tour", "done"));
   const signIn = async (email: string) => {
     await page.getByRole("button", { name: "Use email code" }).click();
@@ -320,15 +320,14 @@ test("nothing from one owner's visit is left on screen for the next person at th
   };
   await page.goto("/account");
   await signIn("sam.demo@example.com");
-  await expect(page.getByRole("heading", { level: 1, name: "Willow & Shear Hair Studio" })).toBeVisible();
+  await expectBusiness(page, "Willow & Shear Hair Studio");
 
   for (const tab of ["Customers", "Promotions", "Settings"] as const) await openTab(page, tab);
 
   // The session ends elsewhere. The next tab shows only the way to sign in: nothing of Sam's is left, even hidden.
   await page.context().clearCookies();
-  await page.getByRole("tab", { name: "Promotions" }).click();
+  await sectionLink(page, "Promotions").click();
   await expect(page.getByRole("heading", { level: 1, name: "Sign in to see your numbers" })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(sams).toHaveCount(0);
 
   // Someone else signs in at the same browser, without a reload in between.
@@ -339,7 +338,7 @@ test("nothing from one owner's visit is left on screen for the next person at th
   });
   await page.getByRole("main").getByRole("link", { name: "Owner sign in" }).click();
   await signIn("priya.demo@example.com");
-  await expect(page.getByRole("heading", { level: 1, name: "Northfield Family Apothecary" })).toBeVisible();
+  await expectBusiness(page, "Northfield Family Apothecary");
   await expect(page.getByTestId("loading").filter({ visible: true })).toHaveCount(1);
   await expect(sams).toHaveCount(0);
 });
@@ -352,15 +351,14 @@ test("when someone else signs in elsewhere, the next tab shows only their busine
   await page.goto("/dashboard");
   for (const tab of ["Customers", "Promotions", "Website", "Settings"] as const) {
     await openTab(page, tab);
-    await expect(page.getByRole("tabpanel").getByRole("status").filter({ hasText: /^Loading/ })).toHaveCount(0);
+    await expect(panel(page).getByRole("status").filter({ hasText: /^Loading/ })).toHaveCount(0);
   }
-  await expect(page.getByRole("heading", { level: 1, name: "Willow & Shear Hair Studio" })).toBeVisible();
+  await expectBusiness(page, "Willow & Shear Hair Studio");
 
   await become("Priya");
   await openTab(page, "Promotions");
-  await expect(page.getByRole("heading", { level: 1, name: "Northfield Family Apothecary" })).toBeVisible();
+  await expectBusiness(page, "Northfield Family Apothecary");
   await expect(page.getByRole("region", { name: "Promotion results" }).getByRole("article", { name: "Flu season bundle" })).toBeVisible();
-  // Not on screen, and not tucked away in a tab kept for later either. The header has caught up too.
-  await expect(page.getByRole("banner").getByRole("link", { name: /priya\.demo/ })).toBeVisible();
-  await expect(page.locator("header, main").getByText(/Willow & Shear|sam\.demo|New client blow-out/)).toHaveCount(0);
+  // Not on screen, and not tucked away anywhere for later either.
+  await expect(page.locator("aside, header, main").getByText(/Willow & Shear|sam\.demo|New client blow-out/)).toHaveCount(0);
 });

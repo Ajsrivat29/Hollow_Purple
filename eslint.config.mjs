@@ -19,6 +19,12 @@ const eslintConfig = defineConfig([
     ".e2e-data/**",
     "test-results/**",
     "playwright-report/**",
+    // Amicable (merged in from its own repository: the standalone app and the copy built into
+    // this site), which follows its own conventions.
+    // The code that connects it to Essex Local lives in lib/ and is linted like the rest.
+    "amicable/**",
+    "amicable-embedded/**",
+    "public/amicable/**",
   ]),
   {
     // Playwright fixtures call a function named `use`, which React's hooks rule mistakes for a hook.

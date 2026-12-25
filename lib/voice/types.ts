@@ -108,4 +108,6 @@ export interface VoiceInboxResponse {
 }
 export interface VoiceEntryResponse {
   entry: VoiceEntry;
+  /** Set when the change was saved but the matching task couldn't be. */
+  warning?: string;
 }

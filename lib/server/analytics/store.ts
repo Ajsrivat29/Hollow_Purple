@@ -60,6 +60,16 @@ const profileSchema = z.object({
 export type Profile = z.infer<typeof profileSchema>;
 export type DemoPromo = z.infer<typeof demoPromoSchema>;
 
+const saleSchema = z.object({
+  status: z.string(),
+  total_cents: z.number().nullish(),
+  created_at: z.number().nullish(),
+  paid_at: z.number().nullish(),
+  customer_id: z.string().nullish(),
+});
+/** The parts of the workspace snapshot (lib/server/amicable/persist.ts) that count as sales. */
+const workspaceSchema = z.object({ businessId: z.string(), tables: z.object({ orders: z.array(saleSchema).optional(), invoices: z.array(saleSchema).optional() }) });
+
 const uploadSchema = z.object({ importedAt: z.string(), rows: z.array(z.unknown()) });
 
 /** Live events stop growing here; the oldest half is then dropped. */
@@ -145,6 +155,18 @@ export function createAnalyticsStore(dir: string, warn: (line: string) => void =
           }
           await appendFile(eventsFile, rows.map((row) => `${JSON.stringify(metricRowSchema.parse(row))}\n`).join(""));
         });
+      },
+
+      /** Sales recorded in the workspace itself: orders that weren't cancelled, and paid invoices and receipts. */
+      async recordedSales(): Promise<MetricRow[]> {
+        const saved = workspaceSchema.safeParse(await readJson(path.join(root, "amicable", "state.json")));
+        if (!saved.success || saved.data.businessId !== id) return [];
+        const { orders = [], invoices = [] } = saved.data.tables;
+        const sales = [
+          ...orders.filter((o) => o.status !== "cancelled").map((o) => ({ ts: o.created_at, cents: o.total_cents, who: o.customer_id })),
+          ...invoices.filter((i) => i.status === "paid").map((i) => ({ ts: i.paid_at, cents: i.total_cents, who: i.customer_id })),
+        ];
+        return own(sales.map((s) => ({ business_id: id, ts: s.ts, source: "pos", metric: "sale", value: (s.cents ?? NaN) / 100, origin: "live", who: s.who ?? undefined })));
       },
 
       async upload(source: UploadSource): Promise<{ importedAt: string; rows: MetricRow[] } | null> {

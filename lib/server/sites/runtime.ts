@@ -9,6 +9,7 @@ import { countableBusiness, countVisit, createInsights, type Insights, type Visi
 import { createAccountService, type AccountService } from "../account/service.ts";
 import { ACCOUNT_COOKIE, createAccountSessions, type AccountSessions } from "../account/session.ts";
 import { createToolsDoor, type ToolsDoor } from "../account/tools-door.ts";
+import type { AmicableService } from "../amicable/service.ts";
 import { createUsers } from "../account/users.ts";
 import { createIngest, type Ingest, type Visitor } from "../analytics/ingest.ts";
 import { createAnalyticsService, type AnalyticsService } from "../analytics/service.ts";
@@ -45,6 +46,8 @@ interface Runtime {
   radar: RadarService;
   assist: AssistService;
   themes: ThemesService;
+  /** Amicable's workspace and assistant. Loaded on first use: it brings its own database. */
+  amicable: () => Promise<AmicableService>;
   /** Who may use the Business tools. */
   toolsDoor: ToolsDoor;
   ingest: Ingest;
@@ -240,7 +243,29 @@ function create(): Runtime {
       console.log(`[ai-step] req=${e.requestId} step=${e.step} provider=${e.provider} model=${e.model} fellBack=${e.fellBack} calls=${e.calls}`),
   });
   const google = env.google ? createGoogleClient(env.google) : null;
-  return { service, account, accountSessions, google, analytics, voice, radar, assist, themes, toolsDoor, ingest, insights, store, secret, env, limiter, ai: aiClient };
+
+  let amicableReady: Promise<AmicableService> | null = null;
+  const amicable = () =>
+    (amicableReady ??= import("../amicable/service.ts").then(({ createAmicableService }) =>
+      createAmicableService({
+        store,
+        sessions: accountSessions,
+        limiter,
+        analytics: analyticsStore,
+        voice,
+        dataDir,
+        claimReview: env.claimReview,
+        mailer,
+        // Checked with the other settings above.
+        appUrl: process.env.APP_URL?.trim().replace(/\/+$/, "") || "http://localhost:3000",
+        listing: async (businessId) => {
+          const [listing, place] = [await publicListing(businessId), await listingFor(businessId)];
+          return { ...listing, categoryId: place.categoryId };
+        },
+        log: (line) => console.log(line),
+      }),
+    ));
+  return { amicable, service, account, accountSessions, google, analytics, voice, radar, assist, themes, toolsDoor, ingest, insights, store, secret, env, limiter, ai: aiClient };
 }
 
 export function getRuntime(): Runtime {

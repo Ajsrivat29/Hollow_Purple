@@ -8,7 +8,6 @@ import { memo, useEffect, useRef } from "react";
 
 import { CategoryIcon, cn } from "@/components/ui";
 import { TOWN_BY_ID } from "@/config/towns";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { Bounds, PlaceSummary, TownId } from "@/lib/types";
 
 // MapLibre 6 runs its tile parsing in a worker whose URL the bundler must resolve.
@@ -133,7 +132,7 @@ const PlaceMarker = memo(function PlaceMarker({
 });
 
 export function FreeMap({ places, town, highlightedId, visibleVersion, onMarkerClick, onMarkerHover, onFail }: Props) {
-  const dark = useMediaQuery("(prefers-color-scheme: dark)");
+  const dark = true; // the site is dark-only, like Amicable
   const loaded = useRef(false);
 
   return (

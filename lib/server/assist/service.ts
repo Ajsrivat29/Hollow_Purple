@@ -108,7 +108,7 @@ export function createAssistService(deps: AssistDeps) {
 
     if (feature === "brief") {
       const hasData = (["foot_traffic", "pos", "reviews", "web"] as const).some((source) => snap.sources[source].rows.length > 0);
-      if (!hasData || facts.facts.length < 2) return { ready: false, why: "There isn’t enough data for a brief yet. Add your foot traffic, sales or reviews on the Settings tab." };
+      if (!hasData || facts.facts.length < 2) return { ready: false, why: "There isn’t enough data for a brief yet. Add your foot traffic, sales or reviews on the Settings page." };
       const weekOf = addDays(today, -weekdayOf(today));
       return {
         ready: true,
@@ -122,7 +122,7 @@ export function createAssistService(deps: AssistDeps) {
     if (feature === "quiet") {
       const heat = snap.dashboard.heatmap;
       const quiet = heat?.quietest;
-      if (!heat || !quiet) return { ready: false, why: "Quiet-Hour Fill needs about two weeks of visits by the hour. Upload a door-counter or check-in CSV on the Settings tab." };
+      if (!heat || !quiet) return { ready: false, why: "Quiet-Hour Fill needs about two weeks of visits by the hour. Upload a door-counter or check-in CSV on the Settings page." };
       const window: QuietView["window"] = {
         label: quiet.label,
         average: quiet.average,
@@ -167,7 +167,7 @@ export function createAssistService(deps: AssistDeps) {
     const promotion = promotionId ? promos.find((p) => p.id === promotionId) : promos[0];
     if (!promotion) throw new HttpError(404, "NOT_FOUND", "That promotion isn’t on this business.");
     const numbers = proofNumbers(promotion, snap.sources, now());
-    if (!numbers) return { ready: false, why: `Nothing has been recorded for “${promotion.title}” yet. Views are counted on your listing; log each use on the Promotions tab.` };
+    if (!numbers) return { ready: false, why: `Nothing has been recorded for “${promotion.title}” yet. Views are counted on your listing; log each use on the Promotions page.` };
     const input = { promotion, numbers };
     return {
       ready: true,

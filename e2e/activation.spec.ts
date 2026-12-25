@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { ABOUT, cardFor, expect, openDirectoryFor, openTab, skipTour, test, verifyOnPage } from "./helpers";
+import { ABOUT, cardFor, expect, openDirectoryFor, openTab, panel, skipTour, test, verifyOnPage } from "./helpers";
 
 /**
  * "Owner activated": after an owner signs up, the public site never invites
@@ -81,9 +81,9 @@ test("activating a business removes every public invitation, for good", async ({
   await page.goto("/dashboard");
   for (const tab of ["Overview", "Analytics", "Customers", "Promotions", "AI Tools", "Website", "Settings"] as const) {
     await openTab(page, tab);
-    await expect(page.getByRole("tabpanel").getByRole("status").filter({ hasText: /^Loading/ })).toHaveCount(0);
-    await expect(page.getByRole("tabpanel").getByRole("link", { name: /free website|create|claim|sign up/i })).toHaveCount(0);
-    await expect(page.getByRole("tabpanel").getByRole("button", { name: /free website|create|claim|sign up/i })).toHaveCount(0);
+    await expect(panel(page).getByRole("status").filter({ hasText: /^Loading/ })).toHaveCount(0);
+    await expect(panel(page).getByRole("link", { name: /free website|create|claim|sign up/i })).toHaveCount(0);
+    await expect(panel(page).getByRole("button", { name: /free website|create|claim|sign up/i })).toHaveCount(0);
   }
   // Their dashboard has Website Studio, with nothing called "create".
   await openTab(page, "Website");

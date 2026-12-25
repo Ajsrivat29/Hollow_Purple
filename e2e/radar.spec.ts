@@ -7,7 +7,7 @@ import { DEMO_OWNERS } from "../lib/server/analytics/seed.ts";
 import { createOtpService, normalizeContact } from "../lib/server/sites/otp.ts";
 import type { RadarBoard } from "../lib/radar/types.ts";
 import { SEEDED_SITE } from "./global-setup.ts";
-import { expect, openTab, test } from "./helpers";
+import { expect, expectBusiness, openTab, test } from "./helpers";
 
 /**
  * Reply Radar against the real app, with the fake AI and a stand-in Google. The
@@ -43,8 +43,8 @@ test("the demo: three messages are ranked and answered in under a minute", async
   await empty(page);
 
   await page.goto("/dashboard");
-  await openTab(page, "Customers");
-  await expect(page.getByRole("heading", { level: 1, name: "Hearth & Crumb Bakery" })).toBeVisible();
+  await openTab(page, "Inbox");
+  await expectBusiness(page, "Hearth & Crumb Bakery");
 
   const started = Date.now();
   await page.getByRole("button", { name: "Load the three example messages" }).click();
@@ -112,7 +112,7 @@ test("a visitor's message from the website reaches the owner, who edits, snoozes
   await expect(page.locator("body")).not.toContainText("Omar");
 
   await page.goto("/account/radar");
-  await expect(page).toHaveURL(/\/dashboard\/customers$/);
+  await expect(page).toHaveURL(/\/dashboard\/inbox$/);
   const omar = card(page, "Omar");
   await expect(omar).toContainText("Not sorted yet");
   await page.getByRole("button", { name: "Check now · 1 new" }).click();
@@ -151,7 +151,8 @@ test("a visitor's message from the website reaches the owner, who edits, snoozes
   await page.getByRole("button", { name: "Delete all Reply Radar data" }).click();
   await page.getByRole("button", { name: "Delete everything" }).click();
   await said(page, /has been deleted/);
-  await openTab(page, "Customers");
+  await openTab(page, "Inbox");
+  await page.getByText("Your reply voice").click();
   await expect(page.getByLabel("A short sample of how you write")).toBeVisible();
 });
 
@@ -168,7 +169,7 @@ test("Gmail connects read-only through consent, brings mail in, and disconnects 
   await expect(page.getByText("Gmail is connected, read-only.", { exact: false })).toBeVisible();
   await expect(page).toHaveURL(/\/dashboard\/settings$/);
   await expect(page.getByText("Reading priya.shop@gmail.com", { exact: false })).toBeVisible();
-  await openTab(page, "Customers");
+  await openTab(page, "Inbox");
   await page.getByRole("button", { name: "Check now" }).click();
   const gina = card(page, "Gina Mailer");
   await expect(gina).toContainText("Gmail");
@@ -179,7 +180,7 @@ test("Gmail connects read-only through consent, brings mail in, and disconnects 
   await page.getByRole("button", { name: "Disconnect and delete its messages" }).click();
   await said(page, /Gmail disconnected/);
   await expect(page.getByRole("button", { name: "Connect Gmail" })).toBeVisible();
-  await openTab(page, "Customers");
+  await openTab(page, "Inbox");
   await expect(gina).toHaveCount(0);
   await empty(page);
 });
@@ -188,7 +189,7 @@ test("fits a small phone, with Send, Edit and Snooze on one thumb-sized row", as
   await page.setViewportSize({ width: 360, height: 740 });
   await signIn(page, MARIA);
   await empty(page);
-  await page.goto("/dashboard/customers");
+  await page.goto("/dashboard/inbox");
   const { promise: examplesReady, resolve: releaseExamples } = Promise.withResolvers<void>();
   await page.route("**/api/radar/demo", async (route) => {
     await examplesReady;

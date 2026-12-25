@@ -48,14 +48,31 @@ export async function landOnDashboard(page: Page) {
   await expect(page).toHaveURL(/\/dashboard$/);
 }
 
-/** Marks the dashboard's first-visit tour as seen, for tests that aren't about it: it would cover the tabs. */
+/** Marks the dashboard's first-visit tour as seen, for tests that aren't about it: it would cover the page. */
 export const skipTour = (page: Page) => page.addInitScript(() => localStorage.setItem("el.analytics.tour", "done"));
 
-/** Opens a dashboard tab by clicking it. */
-export async function openTab(page: Page, name: "Overview" | "Analytics" | "Customers" | "Promotions" | "AI Tools" | "Website" | "Settings") {
-  const tab = page.getByRole("tab", { name, exact: true });
-  await tab.click();
-  await expect(tab).toHaveAttribute("aria-selected", "true");
+export type SectionName = "Overview" | "Amicable" | "AI Tools" | "Inbox" | "Customers" | "Appointments" | "Promotions" | "Website" | "Analytics" | "Tasks & Reminders" | "Documents" | "Finance" | "Settings";
+
+/** A section's link in the dashboard's left menu. The Inbox link carries a count of who is waiting. */
+export const sectionLink = (page: Page, name: SectionName) =>
+  page.getByRole("navigation", { name: "Business sections" }).getByRole("link", { name: name === "Inbox" ? /^Inbox/ : name, exact: true });
+
+/** The dashboard is open on this business: its name sits at the top of the menu. */
+export async function expectBusiness(page: Page, name: string) {
+  await expect(page.locator(".sidebar .biz-name, .sidebar #biz-switch option:checked")).toHaveText(name);
+}
+
+/** The open dashboard page, without the menu around it. */
+export const panel = (page: Page) => page.locator("#main");
+
+/** Opens a dashboard section from the left menu, which on a narrow screen has to be opened first. */
+export async function openTab(page: Page, name: SectionName) {
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  const link = sectionLink(page, name);
+  await expect(link).toBeAttached();
+  if (await menu.isVisible()) await menu.click();
+  await link.click();
+  await expect(link).toHaveAttribute("aria-current", "page");
 }
 
 /** The same thing over the API, for tests that don't need the page. */

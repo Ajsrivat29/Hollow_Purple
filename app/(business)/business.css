@@ -1,0 +1,212 @@
+/*
+ * The business end's stylesheet: Amicable's red, black and glass theme, with our
+ * own components' Tailwind classes drawn in the same colours. It has its own page
+ * frame (app/(business)/layout.tsx), so none of this reaches the customer pages.
+ *
+ * Layers, weakest first: their stylesheets, then a plain reset for our components
+ * (anything inside .essex), then Tailwind's utilities.
+ */
+@layer theme, base, amicable, essex, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../../components";
+@source "../../lib";
+@source "../../amicable-embedded/src/pages/app/overview";
+@source "../../amicable-embedded/src/pages/app/InsightsPage.tsx";
+
+@import "../../amicable-embedded/src/styles/restaurant.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/app.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/glass.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/theme.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/dark.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/memory.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/amicable-voice.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/workspace.css" layer(amicable);
+@import "../../amicable-embedded/src/styles/charts.css" layer(amicable);
+
+/* One set of colour names for both halves. --c-* are Amicable's, flat black inside the workspace. */
+@theme inline {
+  --color-bg: var(--c-bg, var(--bg));
+  --color-surface: var(--c-surface, var(--glass-bg));
+  --color-surface-2: var(--c-surface-2, var(--glass-bg-2));
+  --color-surface-3: var(--c-line-2, var(--line-2));
+  --color-fg: var(--c-ink, var(--text));
+  --color-muted: var(--c-ink-2, var(--text-2));
+  --color-line: var(--c-line, var(--line));
+  --color-line-strong: var(--c-line-2, var(--line-2));
+  /* The lighter red, with near-black on it: readable both as text and as a button. */
+  --color-accent: var(--c-brand, var(--accent-text));
+  --color-accent-hover: var(--c-olive-2, var(--accent));
+  --color-accent-fg: #160404;
+  --color-accent-soft: var(--c-brand-soft, var(--accent-soft));
+  --color-clay: var(--c-accent, var(--accent-text));
+  --color-clay-hover: var(--c-olive-2, var(--accent));
+  --color-on-clay: #160404;
+  --color-danger: var(--c-red, var(--danger));
+  --color-glass: var(--glass-solid);
+  --color-glass-strong: var(--glass-solid);
+
+  /* Names their Overview charts use. */
+  --color-accent-text: var(--accent-text);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-on-accent: var(--on-accent);
+  --color-fg-2: var(--c-ink-2, var(--text-2));
+  --color-fg-3: var(--c-ink-2, var(--text-3));
+  --color-line-2: var(--c-line-2, var(--line-2));
+  --color-glass-2: var(--glass-bg-2);
+  --color-glass-border: var(--glass-border);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-danger-soft: var(--danger-soft);
+  --radius-glass: var(--glass-radius);
+  --shadow-glass: var(--glass-shadow);
+  --text-title-sm: 30px;
+  --text-title-sm--line-height: 38px;
+
+  --font-sans: var(--font);
+  --font-display: var(--font-display);
+
+  /* Their corners are tighter than ours. */
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+
+  --shadow-soft: inset 0 1px 0 rgba(255, 240, 235, 0.03);
+  --shadow-lift: 0 18px 40px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 8px 30px rgb(0 0 0 / 0.6);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-up: fade-up 0.55s var(--ease-out-soft) both;
+  --animate-fade-in: fade-in 0.3s ease-out both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+}
+
+/* The same names for our components that read a colour directly rather than through a class. */
+.essex {
+  --surface: var(--c-surface, var(--glass-bg));
+  --surface-2: var(--c-surface-2, var(--glass-bg-2));
+  --line-strong: var(--c-line-2, var(--line-2));
+  --accent: var(--c-brand, var(--accent-text));
+}
+
+/* Chart colours for our components: red and blue stay apart for colour-blind readers. */
+:root {
+  --viz-1: #ff5a48;
+  --viz-2: #7aa2ff;
+  --viz-muted: #4a3d3d;
+  --gm-attribution: #fff;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility glass {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+@utility glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+}
+@utility fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+}
+
+/*
+ * Our components expect Tailwind's reset. Theirs must keep their own styles, so
+ * the reset applies only inside .essex.
+ */
+@layer essex {
+  :where(.essex, .essex *), :where(.essex *)::before, :where(.essex *)::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  :where(.essex) :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; font-family: inherit; letter-spacing: inherit; line-height: inherit; }
+  :where(.essex) :where(a) { color: inherit; text-decoration: inherit; }
+  :where(.essex) :where(button, input, select, textarea, optgroup) { font: inherit; letter-spacing: inherit; color: inherit; border-radius: 0; background-color: transparent; opacity: 1; }
+  :where(.essex) :where(ol, ul, menu) { list-style: none; }
+  :where(.essex) :where(img, svg, video, canvas, iframe) { display: block; vertical-align: middle; }
+  :where(.essex) :where(img, video) { max-width: 100%; height: auto; }
+  :where(.essex) :where(table) { border-collapse: collapse; text-indent: 0; border-color: inherit; }
+  :where(.essex) :where([hidden]) { display: none; }
+  /* body.platform a is theirs and more specific than the reset above: links take their colour from their classes. */
+  body.platform .essex a { color: inherit; }
+}
+
+/* The glow behind the Website Studio and business tools headings. */
+.essex .local-hero { background-image: radial-gradient(ellipse at 85% 26%, var(--accent-soft), transparent 62%); }
+
+/* A wide chart or table scrolls inside its own box instead of widening the page on a phone. */
+.shell .content { grid-template-columns: minmax(0, 1fr); }
+
+.sidebar a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+
+/* Our cards and buttons take their tighter corners. */
+@layer utilities {
+  .essex .rounded-\[22px\], .essex .rounded-\[24px\], .essex .rounded-\[28px\] { border-radius: 10px; }
+  .essex :is(a, button).rounded-full { border-radius: 8px; }
+}
+
+.essex :focus-visible { outline-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-delay: 0ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A laptop is short: the greeting folds into a slim strip so the Overview's numbers and reviews stay in view. */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .shell .content:has(.dash-hero) {
+    padding-top: 12px;
+    gap: 10px;
+  }
+
+  .shell .dash-hero {
+    min-height: 0;
+    padding: 10px 20px;
+  }
+
+  .shell .dash-hero h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .shell .dash-hero .live {
+    display: none;
+  }
+
+  .shell .dash-hero .sub {
+    margin: 2px 0 0;
+  }
+}

@@ -7,7 +7,6 @@ import { HtmlMarker } from "@/components/map/HtmlMarker";
 import { DARK_MAP_STYLE, LIGHT_MAP_STYLE } from "@/components/map/mapStyles";
 import { cn } from "@/components/ui";
 import { TOWN_BY_ID } from "@/config/towns";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { PlaceSummary, TownId } from "@/lib/types";
 
 const BROWSER_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY?.trim() ?? "";
@@ -119,7 +118,7 @@ const Marker = memo(function Marker({
 });
 
 export function GoogleMap({ places, town, highlightedId, visibleVersion, onMarkerClick, onMarkerHover, onFail }: Props) {
-  const dark = useMediaQuery("(prefers-color-scheme: dark)");
+  const dark = true; // the site is dark-only, like Amicable
 
   // Google calls this global when it rejects the key.
   useEffect(() => {

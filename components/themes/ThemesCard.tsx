@@ -39,7 +39,7 @@ function Top({ theme, kind }: { theme: ThemeView | undefined; kind: "praise" | "
   );
 }
 
-/** The short version, for the Overview and Customers tabs. */
+/** The short version, for the Overview and Customers pages. */
 export function ThemesCard() {
   const { state, loadError, reload, refresh, working, error } = useThemes();
   const result = state?.result;

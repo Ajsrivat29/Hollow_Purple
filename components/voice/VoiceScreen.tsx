@@ -1,17 +1,18 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Mic } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { describeError, signedOut } from "@/components/account/api";
 import { smallButton } from "@/components/analytics/parts";
+import { primaryButton } from "@/components/builder/fields";
 import { SiteApiError } from "@/components/builder/api";
 import { Card, Notice } from "@/components/builder/fields";
 import { usePaged } from "@/components/dashboard/parts";
 import { useStore } from "@/components/dashboard/store";
 import { cn } from "@/components/ui";
-import { tabHref } from "@/lib/dashboard/tabs";
+import { tabHref, VOICE_NOTE_EVENT } from "@/lib/dashboard/tabs";
 import type { SubmitOutcome, VoiceEntry, VoiceInbox } from "@/lib/voice/types";
 import { voiceApi } from "./api";
 import { Capture } from "./Capture";
@@ -22,15 +23,15 @@ import { EntryCard } from "./EntryCard";
  *
  * Next.js keeps a page's state while you're elsewhere in the app, which here
  * would bring back one owner's notes after another signs in, so everything is
- * thrown away (and the microphone let go) whenever the page is left.
+ * thrown away whenever the page is left.
  */
-export function VoiceScreen() {
+export function VoiceScreen({ onTalk }: { /** Starts Amicable listening. Left out where it can't. */ onTalk?: (() => void) | undefined }) {
   const [visit, setVisit] = useState(0);
   useLayoutEffect(() => () => setVisit((v) => v + 1), []);
-  return <Screen key={visit} />;
+  return <Screen key={visit} onTalk={onTalk} />;
 }
 
-function Screen() {
+function Screen({ onTalk }: { onTalk?: (() => void) | undefined }) {
   const { onSignedOut, recheck } = useStore();
   const [inbox, setInbox] = useState<VoiceInbox | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -68,6 +69,12 @@ function Screen() {
     );
     return () => controller.abort();
   }, [version, refused]);
+
+  // Amicable saved a note while this page was open.
+  useEffect(() => {
+    window.addEventListener(VOICE_NOTE_EVENT, reload);
+    return () => window.removeEventListener(VOICE_NOTE_EVENT, reload);
+  }, [reload]);
 
   useEffect(() => {
     if (!arrived.current) return;
@@ -108,10 +115,10 @@ function Screen() {
     reload();
   }, [reload]);
 
-  async function submit(text: string, source: VoiceEntry["source"]) {
+  async function submit(text: string) {
     setNotice(null);
     try {
-      const outcome = await voiceApi.submit(text, source);
+      const outcome = await voiceApi.submit(text, "typed");
       if (outcome.outcome === "retry") return { retry: outcome.message };
       onOutcome(outcome);
       return {};
@@ -131,11 +138,11 @@ function Screen() {
             <ArrowLeft className="size-4" aria-hidden="true" />
             AI Tools
           </Link>
-          <h2 ref={title} tabIndex={-1} className="text-[19px] font-semibold tracking-tight outline-offset-4">
+          <h1 ref={title} tabIndex={-1} className="text-[19px] font-semibold tracking-tight outline-offset-4">
             Voice Inbox
-          </h2>
+          </h1>
           <p className="text-[14px] text-muted">
-            Say what happened. You get a to-do list, supply notes, reply drafts and a post for tomorrow. Nothing is sent or posted: you approve each one, then copy it yourself.
+            Say or type what happened. You get a to-do list, supply notes, reply drafts and a post for tomorrow. Approved to-dos and restocks go to Tasks. Nothing is sent or posted: you copy replies and posts yourself.
           </p>
         </div>
 
@@ -144,9 +151,18 @@ function Screen() {
         {!inbox && !failure && <div key="capture-loading" aria-hidden="true" className="h-[410px] animate-pulse rounded-[22px] border border-line bg-surface-2" />}
         {inbox && (
           <Card key="capture">
-            <Capture label="Your note" micLabel="Tap to talk" submitLabel="Sort this out" busyLabel="Working…" onSubmit={submit} />
+            {onTalk && (
+              <div className="mb-4 flex flex-wrap items-center gap-3 border-b border-line pb-4">
+                <button type="button" className={primaryButton} onClick={onTalk}>
+                  <Mic className="size-4" aria-hidden="true" />
+                  Talk to Amicable
+                </button>
+                <p className="min-w-0 flex-1 text-[13px] text-muted">Say “take a note”, then what happened.</p>
+              </div>
+            )}
+            <Capture label="Your note" submitLabel="Sort this out" busyLabel="Working…" onSubmit={submit} />
             <p className="mt-3 text-[12px] leading-snug text-muted">
-              Your browser turns speech into text, and some browsers send the audio to their maker to do that (Chrome sends it to Google). Essex Local keeps only the text, which you can delete.
+              When you speak, your browser turns it into text, and some browsers send the audio to their maker to do that (Chrome sends it to Google). Essex Local keeps only the text, which you can delete.
             </p>
           </Card>
         )}

@@ -299,7 +299,7 @@ describe("Monday Brief", () => {
     await tenant.saveProfile({ ...(await tenant.profile())!, demo: null });
     const state = await assist.state(maria, caller, "brief");
     expect(state).toMatchObject({ ready: false, result: null, aiConfigured: true });
-    expect(state.why).toMatch(/Settings tab/);
+    expect(state.why).toMatch(/Settings page/);
     expect(await status(run(maria, "brief"))).toBe(409);
     expect(calls).toHaveLength(0);
   });

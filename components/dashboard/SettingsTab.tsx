@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { accountApi, describeError } from "@/components/account/api";
@@ -11,17 +10,12 @@ import { DataSources } from "@/components/analytics/DataSources";
 import { Card, Notice, secondaryButton } from "@/components/builder/fields";
 import { Sources } from "@/components/radar/Sources";
 import { Spinner } from "@/components/ui";
-import { tabHref } from "@/lib/dashboard/tabs";
 import type { RadarBoard } from "@/lib/radar/types";
-import type { SiteStateResponse } from "@/lib/sites/api";
-import { assetUrlFor, displayAddress, displayPhone, orderedHours } from "@/lib/sites/format";
 import { Box, LoadError, TabSkeleton } from "./parts";
-import { useDashboard, useRadar, useSite, useStore } from "./store";
-
-const inlineLink = "font-semibold text-accent underline underline-offset-2";
+import { useDashboard, useRadar, useStore } from "./store";
 
 const GMAIL_ANSWERS: Record<string, { tone: "ok" | "info" | "error"; text: string }> = {
-  connected: { tone: "ok", text: "Gmail is connected, read-only. Tap “Check now” on the Customers tab to bring messages in." },
+  connected: { tone: "ok", text: "Gmail is connected, read-only. Tap “Check now” in your Inbox to bring messages in." },
   cancelled: { tone: "info", text: "Gmail wasn’t connected. Nothing changed." },
   no_access: { tone: "error", text: "Google didn’t grant permission to read your mail, so Gmail wasn’t connected." },
   failed: { tone: "error", text: "Connecting Gmail didn’t work. Please try again." },
@@ -33,7 +27,7 @@ function Profile() {
   return (
     <Card>
       <article aria-label={business.name}>
-        <h2 className="text-[17px] font-semibold tracking-tight">Profile</h2>
+        <h2 className="text-[17px] font-semibold tracking-tight">Account</h2>
         <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[14px]">
           <dt className="text-muted">Business</dt>
           <dd className="break-words">{business.name}</dd>
@@ -80,7 +74,7 @@ function SignIn() {
           <p className="font-semibold break-all">{account.name ? `${account.name} · ${account.email}` : account.email}</p>
           <p className="text-[13px] text-muted">
             Stays signed in until {new Date(account.sessionExpiresAt).toLocaleDateString("en-US", { month: "long", day: "numeric" })}.
-            {account.choices.length > 1 && ` ${account.choices.length} businesses use this email: switch between them at the top.`}
+            {account.choices.length > 1 && ` ${account.choices.length} businesses use this email: switch between them at the top of the menu.`}
           </p>
         </div>
         <ChangeEmail onChanged={setAccount} onSignOut={() => void signOut()} onSignedOut={onSignedOut} />
@@ -96,65 +90,14 @@ function SignIn() {
   );
 }
 
-/** What the owner has put on their page. Changed in Website Studio, so only shown here. */
-function Listing({ businessId, state }: { businessId: string; state: SiteStateResponse }) {
-  const facts = state.draft?.facts;
-  const hours = orderedHours(facts?.hours);
-  const photos = [...(facts?.logo ? [facts.logo] : []), ...(facts?.photos ?? [])];
-  return (
-    <Box title="Hours, photos and contact">
-      {facts ? (
-        <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[14px]">
-          <dt className="text-muted">Address</dt>
-          <dd className="break-words">{facts.address ? displayAddress(facts.address) : "Not added"}</dd>
-          <dt className="text-muted">Phone</dt>
-          <dd>{facts.phone ? displayPhone(facts.phone) : "Not added"}</dd>
-          <dt className="text-muted">Hours</dt>
-          <dd>
-            {hours.length
-              ? hours.map((day) => (
-                  <span key={day.day} className="flex justify-between gap-3">
-                    <span>{day.label}</span>
-                    <span className="text-muted">{day.range}</span>
-                  </span>
-                ))
-              : "Not added"}
-          </dd>
-          <dt className="text-muted">Photos</dt>
-          <dd>
-            {photos.length ? (
-              <span className="flex flex-wrap gap-2">
-                {photos.map((photo) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- owner uploads served by our own route
-                  <img key={photo.id} src={assetUrlFor(businessId, photo.id)} alt={photo.alt || "Your photo"} className="size-14 rounded-xl bg-surface-2 object-cover" />
-                ))}
-              </span>
-            ) : (
-              "None added"
-            )}
-          </dd>
-        </dl>
-      ) : (
-        <p className="mt-2 text-[14px] text-muted">Nothing saved yet. Your hours, photos, address and phone are added in Website Studio.</p>
-      )}
-      <p className="mt-3 text-[14px]">
-        <Link href={tabHref("website")} className={inlineLink}>
-          Change these on the Website tab
-        </Link>
-      </p>
-    </Box>
-  );
-}
-
 export function SettingsTab() {
-  const { business, onSignedOut, changed } = useStore();
+  const { onSignedOut, changed } = useStore();
   const numbers = useDashboard({ range: "30d" });
   const radar = useRadar();
-  const site = useSite();
   const [said, setSaid] = useState("");
   // Google's answer to connecting Gmail arrives in the address. This only renders in the browser.
   const [gmailAnswer] = useState(() => new URLSearchParams(window.location.search).get("gmail"));
-  const ready = Boolean((numbers.data || numbers.error) && (radar.data || radar.error) && (site.data || site.error));
+  const ready = Boolean((numbers.data || numbers.error) && (radar.data || radar.error));
 
   // Shown once, then taken out of the address.
   useEffect(() => {
@@ -209,11 +152,6 @@ export function SettingsTab() {
               <LoadError title="Message sources didn’t load" message={radar.error ?? ""} onRetry={radar.retry} />
             )}
           </div>
-          {site.data ? (
-            <Listing businessId={business.businessId} state={site.data} />
-          ) : (
-            <LoadError title="Your listing details didn’t load" message={site.error ?? ""} onRetry={site.retry} />
-          )}
         </div>
       </div>
     </div>

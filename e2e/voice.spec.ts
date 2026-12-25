@@ -6,11 +6,11 @@ import { createAccountSessions } from "../lib/server/account/session.ts";
 import { DEMO_OWNERS } from "../lib/server/analytics/seed.ts";
 import { createOtpService, normalizeContact } from "../lib/server/sites/otp.ts";
 import type { SubmitOutcome, VoiceInbox } from "../lib/voice/types.ts";
-import { expect, openTab, test } from "./helpers";
+import { expect, expectBusiness, openTab, panel, sectionLink, test } from "./helpers";
 
 /**
- * Voice Inbox against the real app, with the fake AI and a stand-in for the
- * browser's speech recogniser. The first test is the demo script from the README.
+ * Voice Inbox against the real app, with the fake AI. The first test is the demo
+ * script from the README.
  */
 const SECRET = "e2e-session-secret-0123456789abcdef0123456789";
 const SAME_ORIGIN = { origin: "http://localhost:3100" };
@@ -35,45 +35,6 @@ async function signIn(page: Page, owner: (typeof DEMO_OWNERS)[number]) {
   await page.context().addCookies([{ name: "el_account", value: await sessionFor(owner), url: "http://localhost:3100" }]);
 }
 
-/** Like Chrome, only one recogniser has the microphone: starting another aborts the first. */
-async function fakeMicrophone(page: Page, phrases: string[]) {
-  await page.addInitScript((said) => {
-    let holder: { id: number; abort: () => void } | null = null;
-    let made = 0;
-    class Recognizer {
-      id = ++made;
-      onresult: ((event: unknown) => void) | null = null;
-      onerror: ((event: { error: string }) => void) | null = null;
-      onend: (() => void) | null = null;
-      start() {
-        if (holder && holder.id !== this.id) holder.abort();
-        holder = {
-          id: this.id,
-          abort: () =>
-            void setTimeout(() => {
-              this.onerror?.({ error: "aborted" });
-              this.onend?.();
-            }, 10),
-        };
-        const hear = (transcript: string, isFinal: boolean) => this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript }], { isFinal })] });
-        setTimeout(() => hear(said[0].slice(0, 22), false), 100);
-        said.forEach((phrase, i) => setTimeout(() => hear(phrase, true), 700 + i * 150));
-      }
-      stop() {
-        if (holder?.id === this.id) holder = null;
-        setTimeout(() => this.onend?.(), 20);
-      }
-      abort() {
-        if (holder?.id === this.id) holder = null;
-      }
-    }
-    Object.assign(window, { SpeechRecognition: Recognizer, webkitSpeechRecognition: Recognizer });
-  }, phrases);
-}
-
-const noMicrophone = (page: Page) =>
-  page.addInitScript(() => Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: undefined }));
-
 /** Removes whatever notes an earlier test or run left for this owner. */
 async function empty(page: Page) {
   const res = await page.request.get("/api/voice");
@@ -84,7 +45,6 @@ async function empty(page: Page) {
 }
 
 test("the demo: a baker speaks and has four outputs to approve in under a minute", async ({ page }) => {
-  await fakeMicrophone(page, SPOKEN);
   // The dashboard's first-visit tour has its own test.
   await page.addInitScript(() => localStorage.setItem("el.analytics.tour", "done"));
   await signIn(page, MARIA);
@@ -94,21 +54,13 @@ test("the demo: a baker speaks and has four outputs to approve in under a minute
   await openTab(page, "AI Tools");
   await page.getByRole("link", { name: /Voice Inbox/ }).click();
   await expect(page).toHaveURL(/\/dashboard\/ai-tools\/voice$/);
-  await expect(page.getByRole("tab", { name: "AI Tools" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("heading", { level: 1, name: "Hearth & Crumb Bakery" })).toBeVisible();
+  await expect(sectionLink(page, "AI Tools")).toBeVisible();
+  await expectBusiness(page, "Hearth & Crumb Bakery");
 
   const started = Date.now();
-  // By keyboard alone: Enter starts the mic, Escape stops it.
-  const mic = page.getByRole("button", { name: "Tap to talk" });
-  await mic.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("captions")).toContainText("Live captions");
-  await expect(page.getByTestId("captions")).toContainText("we sold out");
-  const box = page.getByLabel("Your note");
-  await expect(box).toHaveValue(/prep extra starter tonight\.$/);
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Tap to talk" })).toBeVisible();
-  await expect(box).toHaveValue(/^We sold out of sourdough by noon today\. Mrs\. Alvarez/);
+  // Speaking is Amicable's job now, so this page starts it or takes typing.
+  await expect(page.getByRole("button", { name: "Talk to Amicable" }).first()).toBeVisible();
+  await page.getByLabel("Your note").fill(`${SPOKEN.map((s) => s[0].toUpperCase() + s.slice(1)).join(". ")}.`);
   await page.getByRole("button", { name: "Sort this out" }).click();
 
   const todo = page.getByRole("region", { name: "To-do list" });
@@ -142,6 +94,14 @@ test("the demo: a baker speaks and has four outputs to approve in under a minute
   await supply.getByRole("button", { name: "Dismiss: Flour" }).click();
   await expect(supply).toContainText("Dismissed:");
 
+  // An approved to-do is waiting in Tasks.
+  await todo.getByRole("article").first().getByRole("button", { name: /^Approve: / }).click();
+  await expect(todo).toContainText("Approved and added to your Tasks.");
+  await openTab(page, "Tasks & Reminders");
+  await expect(panel(page)).toContainText("Call Mrs. Alvarez about catering");
+  await expect(panel(page)).toContainText("from Voice Inbox");
+  await page.goBack();
+
   await page.reload();
   await expect(post).toContainText("Approved.");
   await expect(replies).toContainText("I will ring you this afternoon.");
@@ -153,34 +113,11 @@ test("the demo: a baker speaks and has four outputs to approve in under a minute
   await expect(page.getByText(/No notes yet/)).toBeVisible();
 });
 
-test("a second mic takes over cleanly from the first", async ({ page }) => {
-  await fakeMicrophone(page, ["the thing from before needs doing"]);
-  await signIn(page, SAM);
-  await empty(page);
-  await page.goto("/account/voice");
-  await expect(page).toHaveURL(/\/dashboard\/ai-tools\/voice$/);
-  await page.getByLabel("Your note").fill("the thing from before needs doing");
-  await page.getByRole("button", { name: "Sort this out" }).click();
-  await expect(page.getByRole("heading", { name: "One quick question" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Tap to talk" }).click();
-  await page.getByRole("button", { name: "Tap to answer" }).click();
-  await expect(page.getByRole("textbox", { name: "Your answer" })).toHaveValue("The thing from before needs doing.");
-  // The first has let go and stays let go; only the second is listening.
-  await expect(page.getByRole("button", { name: "Tap to talk" })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("button", { name: "Stop recording" })).toHaveCount(1);
-  await page.getByRole("button", { name: "Stop recording" }).click();
-  await expect(page.getByRole("button", { name: "Tap to answer" })).toBeVisible();
-  await empty(page);
-});
-
-test("typing works without a microphone: a friendly retry, then one question", async ({ page }) => {
+test("a typed note on a small phone: a friendly retry, then one question", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await noMicrophone(page);
   await signIn(page, SAM);
   await empty(page);
   await page.goto("/dashboard/ai-tools/voice");
-  await expect(page.getByText("This browser can’t turn speech into text. Type your note instead.")).toBeVisible();
 
   const box = page.getByLabel("Your note");
   await box.fill("um uh um");

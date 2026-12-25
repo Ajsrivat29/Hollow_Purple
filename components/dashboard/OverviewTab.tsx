@@ -11,7 +11,7 @@ import { Tour } from "@/components/analytics/Tour";
 import { cn, Stars } from "@/components/ui";
 import type { AccountBusiness } from "@/lib/account/api";
 import type { CompareRow, Dashboard, Metric } from "@/lib/analytics/types";
-import { DATA_PATH, tabHref } from "@/lib/dashboard/tabs";
+import { DATA_PATH, INBOX_PATH, tabHref } from "@/lib/dashboard/tabs";
 import type { RadarBoard } from "@/lib/radar/types";
 import { ThemesCard } from "@/components/themes/ThemesCard";
 import { Box, DemoNote, LoadError, TabSkeleton } from "./parts";
@@ -89,7 +89,7 @@ interface Alert {
 function alertsFor(business: AccountBusiness, board: Dashboard, radar: RadarBoard | null): Alert[] {
   const alerts: Alert[] = [];
   const waiting = radar?.counter.waiting ?? 0;
-  if (waiting) alerts.push({ id: "radar", text: `${waiting} customer ${waiting === 1 ? "message is" : "messages are"} waiting for a reply`, href: tabHref("customers") });
+  if (waiting) alerts.push({ id: "radar", text: `${waiting} customer ${waiting === 1 ? "message is" : "messages are"} waiting for a reply`, href: INBOX_PATH });
   if (business.status === "taken_down") alerts.push({ id: "down", text: "Your website is offline", href: tabHref("website") });
   if (business.awaitingReview) alerts.push({ id: "review", text: "Your claim is waiting for review", href: tabHref("settings") });
   if (business.websiteStatus === "none") alerts.push({ id: "site", text: "No website yet", href: tabHref("website") });
@@ -233,7 +233,7 @@ function MainChart({ board }: { board: Dashboard }) {
           <p className="mt-1 max-w-sm text-muted">Views of your listing and website are counted automatically. Sharing your website’s link is the quickest way to get some.</p>
           <p className="mt-2">
             <Link href={tabHref("website")} className={inlineLink}>
-              Go to the Website tab
+              Go to your Website page
             </Link>
           </p>
         </div>
@@ -242,7 +242,7 @@ function MainChart({ board }: { board: Dashboard }) {
   );
 }
 
-/** The one-screen home. */
+/** The numbers at the top of the home page. */
 export function OverviewTab() {
   const { business } = useStore();
   const numbers = useDashboard({ range: "30d" });

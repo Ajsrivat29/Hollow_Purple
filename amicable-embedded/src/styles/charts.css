@@ -1,0 +1,16 @@
+/* ApexCharts tooltips and menus are built outside React: give them the glass look too. */
+.ov .apexcharts-tooltip.apexcharts-theme-dark {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  color: var(--text);
+}
+.ov .apexcharts-tooltip.apexcharts-theme-dark .apexcharts-tooltip-title {
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+.ov .apexcharts-text, .ov .apexcharts-legend-text { fill: var(--chart-label); color: var(--chart-label) !important; }

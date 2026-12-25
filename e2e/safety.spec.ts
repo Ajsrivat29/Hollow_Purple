@@ -71,9 +71,13 @@ test.describe("only the verified owner can act", () => {
   });
 
   test("a wrong code does not verify", async ({ request }) => {
-    const id = "demo-ros-grocer";
-    await request.post("/api/sites/verify/request", { data: { businessId: id, contact: "wrongcode@example.com" } });
-    const res = await request.post("/api/sites/verify/confirm", { data: { businessId: id, contact: "wrongcode@example.com", code: "000000" } });
+    // A listing no other test claims: a claimed one answers 409 before any code is checked.
+    const id = "demo-liv-urgent";
+    const sent = await request.post("/api/sites/verify/request", { data: { businessId: id, contact: "wrongcode@example.com" } });
+    expect(sent.ok(), `${sent.status()} ${await sent.text()}`).toBe(true);
+    const { devCode } = await sent.json() as { devCode: string };
+    const code = devCode === "000000" ? "111111" : "000000";
+    const res = await request.post("/api/sites/verify/confirm", { data: { businessId: id, contact: "wrongcode@example.com", code } });
     expect(res.status()).toBe(400);
     expect((await request.get(`/api/sites/${id}`)).status()).toBe(401);
   });

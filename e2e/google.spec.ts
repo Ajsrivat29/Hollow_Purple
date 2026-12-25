@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { SEEDED_OTHER_MAIL, SEEDED_PAIR } from "./global-setup";
-import { expect, landOnDashboard, openTab, skipTour, test, verifyOverApi } from "./helpers";
+import { expect, expectBusiness, landOnDashboard, openTab, skipTour, test, verifyOverApi } from "./helpers";
 
 /**
  * "Continue with Google", against a local stand-in for Google: a user sees no
@@ -45,11 +45,11 @@ test("a new Google account is a user: public view, a header with name and role, 
   await expect(page.getByRole("heading", { level: 1, name: "Your dashboard" })).toBeVisible();
   await expect(page.getByText("Role: User")).toBeVisible();
   await expect(page.getByRole("article")).toHaveCount(0);
-  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Business sections" })).toHaveCount(0);
   for (const path of ["/dashboard", "/account/analytics", "/dashboard/settings"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { name: "This page isn’t available" })).toBeVisible();
-    await expect(page.getByRole("tab")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Business sections" })).toHaveCount(0);
   }
   expect((await page.request.get("/api/analytics/dashboard")).status()).toBe(404);
 
@@ -89,10 +89,12 @@ test("an owner lands on their own dashboard and can't see or change anyone else'
 
   await continueWithGoogle(page, mine.email.toUpperCase(), "Chris Chemist");
   await landOnDashboard(page);
-  await expect(page.getByRole("heading", { level: 1, name: mine.name })).toBeVisible();
+  await expectBusiness(page, mine.name);
   await openTab(page, "Settings");
   await expect(page.getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("article", { name: mine.name })).toBeVisible();
+  // The customer pages still know who this is, and lead back here.
+  await page.goto("/");
   await expect(header(page).getByRole("link", { name: /Chris Chemist.*Owner/ })).toHaveAttribute("href", "/dashboard");
 
   await page.goto(`/build/${theirs.id}`);
@@ -172,6 +174,7 @@ test("a mailbox Google doesn't run opens its business only after one email code"
   await landOnDashboard(page);
   await openTab(page, "Settings");
   await expect(page.getByRole("article", { name: "Sal & Rosa's Brick Oven" })).toBeVisible();
+  await page.goto("/");
   await expect(header(page).getByRole("link", { name: /Olive Oven.*Owner|Owner/ })).toBeVisible();
 });
 
@@ -222,7 +225,7 @@ test("the corner card takes an owner straight to their own shop's dashboard", as
   await page.goto("/");
   await card(page).click();
   await landOnDashboard(page);
-  await expect(page.getByRole("heading", { level: 1, name: shop.name })).toBeVisible();
+  await expectBusiness(page, shop.name);
   await expect(card(page)).toHaveCount(0);
 });
 

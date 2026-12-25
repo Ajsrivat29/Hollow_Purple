@@ -122,7 +122,9 @@ function Item({ entryId, item, onEntry, onSignedOut, onStale }: { entryId: strin
     setBusy(change.action);
     setError(null);
     try {
-      onEntry((await voiceApi.act(change)).entry);
+      const out = await voiceApi.act(change);
+      onEntry(out.entry);
+      if (out.warning) setError(out.warning);
       setEditing(false);
       refocus();
     } catch (err) {
@@ -201,7 +203,7 @@ function Item({ entryId, item, onEntry, onSignedOut, onStale }: { entryId: strin
               <div className="mt-2.5">
                 <p className="flex items-start gap-1.5 text-[14px] font-medium" role="status">
                   <Check className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-                  {sendable ? `Approved. Nothing has been ${item.kind === "post" ? "posted" : "sent"}: copy it and ${item.kind === "post" ? "post" : "send"} it yourself.` : "Approved."}
+                  {sendable ? `Approved. Nothing has been ${item.kind === "post" ? "posted" : "sent"}: copy it and ${item.kind === "post" ? "post" : "send"} it yourself.` : error ? "Approved." : "Approved and added to your Tasks."}
                 </p>
                 <div className={cn(row, "mt-2 items-center")}>
                   <CopyButton item={item} />
@@ -276,9 +278,9 @@ export function EntryCard({
     }
   }
 
-  async function answer(text: string, source: VoiceEntry["source"]) {
+  async function answer(text: string) {
     try {
-      const outcome = await voiceApi.answer(entry.id, text, source);
+      const outcome = await voiceApi.answer(entry.id, text, "typed");
       if (outcome.outcome === "retry") return { retry: outcome.message };
       onOutcome(outcome);
       return {};
@@ -348,7 +350,7 @@ export function EntryCard({
             <div>
               <h3 className="text-[16px] font-semibold">One quick question</h3>
               <p className="mt-1 mb-3 text-[15px]">{entry.question}</p>
-              <Capture label="Your answer" micLabel="Tap to answer" submitLabel="Send answer" busyLabel="Working…" onSubmit={answer} />
+              <Capture label="Your answer" submitLabel="Send answer" busyLabel="Working…" onSubmit={answer} />
             </div>
           ) : (
             <>

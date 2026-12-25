@@ -46,6 +46,8 @@ export function buildAppCsp(options: SecurityHeaderOptions): string {
     // Verified business photos/logos come from arbitrary public HTTPS business websites.
     `img-src 'self' data: blob: https:${extra}`,
     "font-src 'self' data: https://fonts.gstatic.com",
+    // Amicable plays generated speech and recorded voice samples from in-page blob: URLs.
+    "media-src 'self' blob:",
     `connect-src 'self' https://accounts.google.com/gsi/ https://tiles.openfreemap.org https://maps.googleapis.com https://maps.gstatic.com${extra}`,
     `frame-src 'self' https://accounts.google.com/gsi/${extra}`,
     "worker-src 'self' blob:",

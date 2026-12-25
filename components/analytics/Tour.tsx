@@ -10,9 +10,9 @@ export const TOUR_KEY = "el.analytics.tour";
 
 const STEPS = [
   { title: "Start at the top", text: "The cards show this week’s key numbers. “Today at a glance” answers one question: how is it going?" },
-  { title: "Then pick one thing to do", text: "The AI Tools tab has up to three ideas under “What to do this week”. Each shows the numbers behind it, and says what its button will do before you press it." },
-  { title: "Dig in when you have time", text: "The tabs hold busy hours and your website numbers, customer messages and reviews, and your deals. Analytics lets you change the dates or download a file." },
-  { title: "Add what’s missing", text: "Anything marked “Not connected” can be filled in under “Your data” on the Settings tab. Only you can see your numbers." },
+  { title: "Then pick one thing to do", text: "The AI Tools page has up to three ideas under “What to do this week”. Each shows the numbers behind it, and says what its button will do before you press it." },
+  { title: "Dig in when you have time", text: "The menu on the left holds busy hours and your website numbers, customer messages and reviews, and your deals. Analytics lets you change the dates or download a file." },
+  { title: "Add what’s missing", text: "Anything marked “Not connected” can be filled in under “Your data” on the Settings page. Only you can see your numbers." },
 ];
 
 const remember = () => {

@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { expect, openDirectoryFor, openTab, skipTour, test, verifyOverApi, landOnDashboard } from "./helpers";
+import { expect, expectBusiness, landOnDashboard, openDirectoryFor, openTab, sectionLink, skipTour, test, verifyOverApi } from "./helpers";
 
 /**
  * The owner's account against the real app: find your business → enter the
@@ -85,7 +85,7 @@ test("email → code → dashboard → builder → sign out", async ({ page, req
 
   // Straight to this shop's dashboard: this owner's business on every tab, and nothing of the other's.
   await landOnDashboard(page);
-  await expect(page.getByRole("heading", { level: 1, name: mine.name })).toBeVisible();
+  await expectBusiness(page, mine.name);
   const card = page.getByRole("article", { name: mine.name });
   await openTab(page, "Settings");
   await expect(card.getByText(mine.email)).toBeVisible();
@@ -193,7 +193,7 @@ async function signInThroughPage(page: Page, email: string) {
   await askForCode(page, email);
   await page.getByRole("button", { name: "Verify code" }).click();
   await landOnDashboard(page);
-  await expect(page.getByRole("tab", { name: "Overview" })).toBeVisible();
+  await expect(sectionLink(page, "Overview")).toBeVisible();
 }
 
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);

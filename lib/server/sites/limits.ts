@@ -105,6 +105,22 @@ export const POLICIES = {
   radarFormIp: { max: 5, windowMs: HOUR },
   radarFormBusiness: { max: 30, windowMs: DAY },
   radarFormGlobal: { max: 400, windowMs: DAY },
+  /** Amicable: the owner's workspace (its screens check for new alerts every few seconds). */
+  amicableIp: { max: 4_000, windowMs: HOUR },
+  amicableRead: { max: 3_000, windowMs: HOUR },
+  amicableWrite: { max: 600, windowMs: HOUR },
+  /** Requests that may call a model: per business, and for everyone in a day. */
+  amicableAiBusiness: { max: 120, windowMs: HOUR },
+  amicableAiGlobal: { max: 1_500, windowMs: DAY },
+  /** Amicable speaking: one request a sentence, so counted apart from the model allowance. */
+  amicableSpeechBusiness: { max: 900, windowMs: HOUR },
+  amicableSpeechGlobal: { max: 6_000, windowMs: DAY },
+  /** A business's public chat, call and ordering pages: per address, and model turns for everyone. */
+  amicablePublicIp: { max: 600, windowMs: HOUR },
+  amicablePublicAiBusiness: { max: 120, windowMs: HOUR },
+  /** Email Amicable sends for an owner. */
+  amicableSendBusiness: { max: 50, windowMs: DAY },
+  amicableSendGlobal: { max: 200, windowMs: DAY },
   /** Anonymous clicks reported by listings and published pages. */
   trackIp: { max: 240, windowMs: HOUR },
   trackBusiness: { max: 3000, windowMs: DAY },

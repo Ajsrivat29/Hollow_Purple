@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowRight, BriefcaseBusiness, Clock, Globe, Mic, type LucideIcon } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, Mic, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-import { STUDIO } from "@/components/account/status";
 import { AssistPanel } from "@/components/assist/AssistPanel";
 import { Recommendations } from "@/components/analytics/Recommendations";
-import { tabHref, VOICE_PATH } from "@/lib/dashboard/tabs";
+import { BUSINESS_TOOLS_PATH, VOICE_PATH } from "@/lib/dashboard/tabs";
 import { DemoNote, TabSkeleton } from "./parts";
 import { useDashboard, useInsights, useStore } from "./store";
 
@@ -31,7 +30,7 @@ function ToolCard({ href, icon: Icon, title, text }: { href: string; icon: Lucid
 }
 
 export function AiToolsTab() {
-  const { business, onSignedOut, changed } = useStore();
+  const { onSignedOut, changed } = useStore();
   const numbers = useDashboard({ range: "30d" });
   const { insights, retry, set } = useInsights();
   if (!numbers.data && !numbers.error) return <TabSkeleton tab="ai-tools" label="Loading your tools…" />;
@@ -40,10 +39,8 @@ export function AiToolsTab() {
       <DemoNote demo={numbers.data?.demo ?? false} />
       <Recommendations insights={insights} onRetry={retry} onInsights={set} onDataChanged={() => changed()} onSignedOut={onSignedOut} />
       <ul aria-label="Tools" className="grid gap-3 md:grid-cols-2">
-        <ToolCard href={VOICE_PATH} icon={Mic} title="Voice Inbox" text="Say what happened. Get to-dos, supply notes, replies and a post to approve." />
-        <ToolCard href={tabHref("website")} icon={Globe} title="Website Studio" text={`${STUDIO[business.websiteStatus].detail} Opens on the Website tab.`} />
-        <ToolCard href={`/business-tools/${encodeURIComponent(business.businessId)}`} icon={BriefcaseBusiness} title="Business tools" text="Find a nearby shop to team up with, and draft a joint promotion. Only you can open this." />
-        <ToolCard href={tabHref("promotions")} icon={Clock} title="Quiet-Hour Fill and Proof it worked" text="Draft an offer for your slowest hours, and see whether a promotion worked. On the Promotions tab." />
+        <ToolCard href={VOICE_PATH} icon={Mic} title="Voice Inbox" text="Tell Amicable what happened, or type it. Get to-dos, supply notes, replies and a post to approve." />
+        <ToolCard href={BUSINESS_TOOLS_PATH} icon={BriefcaseBusiness} title="Business tools" text="Find a nearby shop to team up with, and draft a joint promotion. Only you can open this." />
       </ul>
       <div className="grid gap-3 lg:grid-cols-2">
         <AssistPanel feature="brief" />

@@ -57,11 +57,8 @@ for (const size of SIZES) {
       await expect(box).toContainText(/Based on \d+ reviews, last updated /);
       await expect(box).toContainText("AI tagged");
       expect((await overflow(page)).x).toBeLessThanOrEqual(0);
-      // On a laptop the whole Overview, card included, still shows without scrolling.
-      if (size.name === "laptop") {
-        await expect.poll(async () => (await overflow(page)).y).toBeLessThanOrEqual(0);
-        await expect(box).toBeInViewport({ ratio: 1 });
-      }
+      // On a laptop the card shows without scrolling; the workspace's own cards follow below it.
+      if (size.name === "laptop") await expect(box).toBeInViewport({ ratio: 1 });
       await noAxeViolations(page, '[data-testid="themes-card"]');
       await page.screenshot({ path: `test-results/themes-overview-${size.name}.png` });
       await box.screenshot({ path: `test-results/themes-card-${size.name}.png` });

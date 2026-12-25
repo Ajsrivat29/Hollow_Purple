@@ -7,6 +7,7 @@ import { STUDIO, statusOf } from "@/components/account/status";
 import { Card, primaryButton, secondaryButton } from "@/components/builder/fields";
 import { Preview } from "@/components/builder/Preview";
 import { cn } from "@/components/ui";
+import { STUDIO_PATH } from "@/lib/dashboard/tabs";
 import { Box, LoadError } from "./parts";
 import { useSite, useStore } from "./store";
 
@@ -30,7 +31,7 @@ export function WebsiteTab() {
           <p className="text-[14px] text-muted">{studio.detail}</p>
           {business.awaitingReview && business.status !== "claimed" && <p className="text-[14px] text-muted">New changes go public once your claim is approved.</p>}
           <div className="mt-3 flex flex-wrap gap-2">
-            <Link href={`/build/${encodeURIComponent(business.businessId)}`} className={primaryButton}>
+            <Link href={STUDIO_PATH} className={primaryButton}>
               <Pencil className="size-4" aria-hidden="true" />
               {studio.action}
             </Link>
