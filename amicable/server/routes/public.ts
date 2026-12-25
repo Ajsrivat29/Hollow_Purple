@@ -99,7 +99,7 @@ export function publicRoutes(app: FastifyInstance, s: Services, agent: CustomerA
         history: z.array(z.object({ role: z.enum(["caller", "agent"]), text: z.string().max(1500) })).max(30),
       }).nullish(),
     }), req.body);
-    return agent.turn(req.params.sid, b.id, text, resume ?? null);
+    return agent.turn(req.params.sid, b.id, text, resume ?? null, req.ip);
   });
 
   app.post<S<{ sid: string }>>("/api/public/:slug/agent/:sid/end", async (req) => agent.end(req.params.sid, biz(req).id));

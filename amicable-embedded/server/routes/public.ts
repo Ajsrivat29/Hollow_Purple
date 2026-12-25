@@ -101,7 +101,7 @@ export function publicRoutes(app: FastifyInstance, s: Services, agent: CustomerA
         history: z.array(z.object({ role: z.enum(["caller", "agent"]), text: z.string().max(1500) })).max(30),
       }).nullish(),
     }), req.body);
-    return agent.turn(req.params.sid, b.id, text, resume ?? null);
+    return agent.turn(req.params.sid, b.id, text, resume ?? null, req.ip);
   });
 
   // What the team has written back in this chat. `thread` is the random id only this customer was given.

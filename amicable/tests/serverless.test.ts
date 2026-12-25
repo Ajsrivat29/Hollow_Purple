@@ -27,6 +27,28 @@ describe("a call or chat continues on another instance", () => {
   });
 });
 
+describe("resumed chats are held to the same limits as new ones", () => {
+  it("one visitor can't fill a business's chat slots by resuming made-up conversations", async () => {
+    const { scriptedClient, text } = await import("./helpers");
+    const env = await makeEnv({ client: scriptedClient(() => text("Hello!")).client });
+    const r = await restaurant(env.s, "Slice Spot");
+    const resumed = (ip: string) =>
+      env.app.inject({
+        method: "POST", url: `/api/public/${r.business.slug}/agent/${crypto.randomUUID()}/turn`, remoteAddress: ip,
+        payload: { text: "Hi", resume: { channel: "chat", callerNumber: null, history: [{ role: "caller", text: "Hi" }] } },
+      });
+    const conversations = () => (env.s.db.prepare("SELECT COUNT(*) AS n FROM conversations").get() as { n: number }).n;
+
+    for (let i = 0; i < 3; i++) expect((await resumed("203.0.113.7")).statusCode).toBe(200);
+    const fourth = await resumed("203.0.113.7");
+    expect(fourth.statusCode).toBe(429);
+    expect(conversations()).toBe(3); // a refused one leaves no record behind
+
+    // Someone else is still served.
+    expect((await resumed("198.51.100.9")).statusCode).toBe(200);
+  });
+});
+
 describe("the owner's Amicable conversation continues on another instance", () => {
   const order = { name: "take_order", input: { customer_name: "John", phone: null, items: [{ item: "pepperonis", size: "large", quantity: 2 }], notes: null } };
 

@@ -364,10 +364,14 @@ ${menuForPrompt(caps.ordering)}`);
    * that never saw it. The page sends the recent transcript, so this instance picks the
    * conversation up instead of hanging up (the cart is rebuilt from the conversation).
    */
-  resume(sessionId: string, bid: string, r: { channel: Channel; callerNumber?: string | null; thread?: string | null; history: { role: "caller" | "agent"; text: string }[] }): void {
+  resume(sessionId: string, bid: string, r: { channel: Channel; callerNumber?: string | null; thread?: string | null; history: { role: "caller" | "agent"; text: string }[] }, clientKey: string | null = null): void {
     if (this.sessions.has(sessionId) || !/^[0-9a-f-]{36}$/i.test(sessionId)) return;
     if (!this.s.platform.isEnabled(bid, this.toolFor(r.channel))) return;
     const now = this.s.clock();
+    // New to this instance, so it takes a slot under the same limits as start(): anyone can
+    // send a made-up id with a transcript. Checked before anything is saved.
+    this.prune(now);
+    this.checkCapacity(bid, clientKey);
     const ws = this.s.workspace(bid);
     const callerNumber = r.callerNumber ?? null;
     // The same chat carries on in the same conversation, so the team's replies keep reaching it.
@@ -382,7 +386,7 @@ ${menuForPrompt(caps.ordering)}`);
     }
     const turns = said.filter((h) => h.role === "caller").length;
     this.sessions.set(sessionId, {
-      id: sessionId, bid, clientKey: null, channel: r.channel, conversationId, callerNumber, messages, draft: null, draftVersion: 0, draftTurn: -1, turn: Math.max(1, turns), lastUserText: "",
+      id: sessionId, bid, clientKey, channel: r.channel, conversationId, callerNumber, messages, draft: null, draftVersion: 0, draftTurn: -1, turn: Math.max(1, turns), lastUserText: "",
       busy: false, ended: false, closed: false, lastActivity: now, lastQuote: null, placed: null, bookings: [], messageTaken: false, customerName: null,
     });
     console.info(`[agent] ${r.channel} session ${sessionId.slice(0, 8)} resumed on this instance (${said.length} lines of history)`);
@@ -436,8 +440,8 @@ ${menuForPrompt(caps.ordering)}`);
     };
   }
 
-  async turn(sessionId: string, bid: string, rawText: string, resume?: Parameters<CustomerAgent["resume"]>[2] | null): Promise<{ reply: string; state: AgentState }> {
-    if (resume) this.resume(sessionId, bid, resume);
+  async turn(sessionId: string, bid: string, rawText: string, resume?: Parameters<CustomerAgent["resume"]>[2] | null, clientKey: string | null = null): Promise<{ reply: string; state: AgentState }> {
+    if (resume) this.resume(sessionId, bid, resume, clientKey);
     const s = this.get(sessionId, bid);
     if (s.ended) throw new AgentError(409, "This conversation has ended.");
     if (s.busy) throw new AgentError(409, "Still working on your last message.");

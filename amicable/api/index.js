@@ -8487,10 +8487,12 @@ ${caps.faq.trim()}`);
    * that never saw it. The page sends the recent transcript, so this instance picks the
    * conversation up instead of hanging up (the cart is rebuilt from the conversation).
    */
-  resume(sessionId, bid, r) {
+  resume(sessionId, bid, r, clientKey = null) {
     if (this.sessions.has(sessionId) || !/^[0-9a-f-]{36}$/i.test(sessionId)) return;
     if (!this.s.platform.isEnabled(bid, this.toolFor(r.channel))) return;
     const now = this.s.clock();
+    this.prune(now);
+    this.checkCapacity(bid, clientKey);
     const ws = this.s.workspace(bid);
     const callerNumber = r.callerNumber ?? null;
     const conversationId = ws.startConversation(r.channel === "phone" ? "phone" : "chat", { contact: callerNumber });
@@ -8508,7 +8510,7 @@ ${transcript}
     this.sessions.set(sessionId, {
       id: sessionId,
       bid,
-      clientKey: null,
+      clientKey,
       channel: r.channel,
       conversationId,
       callerNumber,
@@ -8584,8 +8586,8 @@ ${transcript}
       messageTaken: s.messageTaken
     };
   }
-  async turn(sessionId, bid, rawText, resume) {
-    if (resume) this.resume(sessionId, bid, resume);
+  async turn(sessionId, bid, rawText, resume, clientKey = null) {
+    if (resume) this.resume(sessionId, bid, resume, clientKey);
     const s = this.get(sessionId, bid);
     if (s.ended) throw new AgentError(409, "This conversation has ended.");
     if (s.busy) throw new AgentError(409, "Still working on your last message.");
@@ -10576,7 +10578,7 @@ function publicRoutes(app, s, agent, opts) {
         history: z5.array(z5.object({ role: z5.enum(["caller", "agent"]), text: z5.string().max(1500) })).max(30)
       }).nullish()
     }), req.body);
-    return agent.turn(req.params.sid, b.id, text, resume ?? null);
+    return agent.turn(req.params.sid, b.id, text, resume ?? null, req.ip);
   });
   app.post("/api/public/:slug/agent/:sid/end", async (req) => agent.end(req.params.sid, biz(req).id));
   app.get("/api/public/:slug/menu", async (req) => ordering(biz(req)).getMenu());
